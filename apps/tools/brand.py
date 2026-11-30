@@ -57,6 +57,26 @@ if app_id:
             t = re.sub(r'applicationId\s+"[^"]+"', f'applicationId "{app_id}"', t)
             g.write_text(t)
             break
+# one fixed signing key for every build (owner, 30 Nov 2026): updates install over the old app and the Google map key keeps working.
+# The key comes from the repo secrets (the build step writes it to ZR_KEY_FILE); with no key the build keeps the temporary key.
+import os
+kf = os.environ.get('ZR_KEY_FILE', '')
+if kf and os.path.exists(kf) and os.path.getsize(kf) > 0:
+    g = proj / 'android' / 'app' / 'build.gradle.kts'
+    if g.exists():
+        t = g.read_text()
+        if 'create("zarride")' not in t:
+            block = ('    signingConfigs {\n        create("zarride") {\n            storeFile = file(System.getenv("ZR_KEY_FILE"))\n'
+                     '            storePassword = System.getenv("ZR_KEY_PASS")\n            keyAlias = System.getenv("ZR_KEY_ALIAS") ?: "zarride"\n'
+                     '            keyPassword = System.getenv("ZR_KEY_PASS")\n        }\n    }\n\n    buildTypes {')
+            n = t.count('    buildTypes {')
+            t = t.replace('    buildTypes {', block, 1).replace('signingConfigs.getByName("debug")', 'signingConfigs.getByName("zarride")')
+            g.write_text(t)
+            print('signing: fixed ZarRide key' if n == 1 and 'getByName("zarride")' in t else 'signing: COULD NOT SET (gradle file changed)')
+    else:
+        print('signing: COULD NOT SET (no build.gradle.kts)')
+else:
+    print('signing: temporary key (no ZARRIDE_KEYSTORE secret yet)')
 # fingerprint / face unlock (local_auth) needs a FragmentActivity
 for ma in (proj / 'android/app/src/main').rglob('MainActivity.*'):
     m = ma.read_text()

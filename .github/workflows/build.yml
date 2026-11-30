@@ -38,6 +38,11 @@ jobs:
       - name: Create the Android project around our Dart code
         working-directory: apps/${{ matrix.app }}
         run: flutter create --platforms android --org com.zarrasha --project-name ${{ matrix.app == 'passenger' && 'zardrive' || 'zardrive_driver' }} .
+      - name: Fixed signing key (from the repo secrets, if added)
+        env:
+          KS: ${{ secrets.ZARRIDE_KEYSTORE }}
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/zarride.jks" && echo "ZR_KEY_FILE=$RUNNER_TEMP/zarride.jks" >> "$GITHUB_ENV" && echo "Signing key: fixed"; else echo "Signing key: temporary (secret ZARRIDE_KEYSTORE not added yet)"; fi
       - name: Add the app name, icon, id and permissions
         env:
           GOOGLE_MAPS_KEY: ${{ (matrix.tag == 'rides-beta' || matrix.tag == 'zarride-pilot') && secrets.GOOGLE_MAPS_KEY || '' }}
@@ -45,6 +50,7 @@ jobs:
       - name: Build APK
         working-directory: apps/${{ matrix.app }}
         env:
+          ZR_KEY_PASS: ${{ secrets.ZARRIDE_KEY_PASS }}
           FB_KEY: ${{ matrix.fbapp != '' && secrets.FIREBASE_API_KEY || '' }}   # update 446: Firebase push (client key from the repo secret; empty = push off)
           HAS_GMAP: ${{ (matrix.tag == 'rides-beta' || matrix.tag == 'zarride-pilot') && secrets.GOOGLE_MAPS_KEY != '' && '1' || '0' }}   # ZarRide apps (beta and live pilot): Google's free in-app map (owner, 30 Nov 2026); web pages keep ZarRide's own free map
         run: |
