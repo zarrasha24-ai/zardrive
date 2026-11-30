@@ -51,6 +51,7 @@ jobs:
           flutter pub get
           flutter analyze --no-fatal-infos --no-fatal-warnings || true
           echo "Google map in the app: $HAS_GMAP"
+          echo "Push in the app: $([ -n "$FB_KEY" ] && echo yes || echo no)"
           flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 ${{ matrix.defines }} --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }}
       - uses: actions/upload-artifact@v4
         with:
