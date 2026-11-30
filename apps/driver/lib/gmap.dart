@@ -128,6 +128,38 @@ Future<BitmapDescriptor> _dot(String key, Color bg, {String text = '', IconData?
   return d;
 }
 
+/// Update 466: top-view car or motorbike (turns with the rider's direction), like Uber.
+Future<BitmapDescriptor> _veh(String kind) async {
+  final key = 'veh_$kind';
+  final hit = _icons[key];
+  if (hit != null) return hit;
+  const size = 40.0, scale = 3.0;
+  const s = size * scale;
+  final rec = ui.PictureRecorder();
+  final c = Canvas(rec);
+  RRect rr(double x, double y, double w, double h, double r) => RRect.fromRectAndRadius(Rect.fromLTWH(x * scale, y * scale, w * scale, h * scale), Radius.circular(r * scale));
+  c.drawCircle(const Offset(s / 2, s / 2), s / 2, Paint()..color = Colors.white);
+  c.drawCircle(const Offset(s / 2, s / 2), s / 2 - 1.5 * scale, Paint()..color = _ink..style = PaintingStyle.stroke..strokeWidth = 2 * scale);
+  final ink = Paint()..color = _ink;
+  if (kind == 'bike') {
+    c.drawRRect(rr(18, 5.5, 4, 8, 2), ink);
+    c.drawRRect(rr(18, 26.5, 4, 8, 2), ink);
+    c.drawRRect(rr(16.2, 11.5, 7.6, 17, 3.8), Paint()..color = _red);
+    c.drawRRect(rr(11, 13, 18, 2.6, 1.3), ink);
+    c.drawCircle(const Offset(20 * scale, 22 * scale), 2.4 * scale, ink);
+  } else {
+    final glass = Paint()..color = const Color(0xFFA9BCCF);
+    c.drawRRect(rr(13, 6.5, 14, 27, 5.5), ink);
+    c.drawRRect(rr(15, 11, 10, 6.5, 2), glass);
+    c.drawRRect(rr(15, 25, 10, 4.5, 1.6), glass);
+  }
+  final img = await rec.endRecording().toImage(s.toInt(), s.toInt());
+  final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+  final d = BitmapDescriptor.bytes(bytes!.buffer.asUint8List(), width: size, height: size);
+  _icons[key] = d;
+  return d;
+}
+
 /// Markers and lines for what the page asked to show (pins: pickup/from = A, flag/to = B, car).
 Future<(Set<Marker>, Set<Polyline>, List<LatLng>)> buildScene(Map<String, dynamic> m) async {
   final pins = (m['pins'] is List ? m['pins'] as List : const []).whereType<Map>().toList();
@@ -140,9 +172,9 @@ Future<(Set<Marker>, Set<Polyline>, List<LatLng>)> buildScene(Map<String, dynami
     final k = '${p['kind'] ?? ''}';
     final BitmapDescriptor ic;
     if (k == 'car') {
-      ic = await _dot('car', _ink, icon: Icons.directions_car, size: 38);
+      ic = await _veh('car');
     } else if (k == 'bike') {   // update 459: bike rides show a motorbike (owner, 30 Nov 2026)
-      ic = await _dot('bike', _ink, icon: Icons.two_wheeler, size: 38);
+      ic = await _veh('bike');
     } else if (k == 'pickup' || k == 'from') {
       ic = await _dot('a', _ink, text: 'A');
     } else if (k == 'flag' || k == 'to') {
@@ -150,15 +182,20 @@ Future<(Set<Marker>, Set<Polyline>, List<LatLng>)> buildScene(Map<String, dynami
     } else {
       ic = await _dot('p', _red, text: '•', size: 26);
     }
-    mk.add(Marker(markerId: MarkerId('p${i++}'), position: pos, icon: ic, anchor: const Offset(0.5, 0.5), zIndex: k == 'car' || k == 'bike' ? 3.0 : 1.0));
+    mk.add(Marker(markerId: MarkerId('p${i++}'), position: pos, icon: ic, anchor: const Offset(0.5, 0.5), zIndex: k == 'car' || k == 'bike' ? 3.0 : 1.0, rotation: (k == 'car' || k == 'bike') && p['rot'] != null ? GBridge._num(p['rot'], 0) : 0, flat: k == 'car' || k == 'bike'));
   }
   final ls = <Polyline>{};
   var j = 0;
+  for (final l in (m['grey'] is List ? m['grey'] as List : const [])) {   // update 466: the part already driven
+    final pts = (l is List ? l : const []).whereType<List>().where((p) => p.length >= 2).map((p) => LatLng(GBridge._num(p[0], 0), GBridge._num(p[1], 0))).toList();
+    if (pts.length < 2) continue;
+    ls.add(Polyline(polylineId: PolylineId('g${j++}'), points: pts, color: const Color(0xFF9AA4AE), width: 5, zIndex: 0, jointType: JointType.round, startCap: Cap.roundCap, endCap: Cap.roundCap));
+  }
   for (final l in (m['lines'] is List ? m['lines'] as List : const [])) {
     final pts = (l is List ? l : const []).whereType<List>().where((p) => p.length >= 2).map((p) => LatLng(GBridge._num(p[0], 0), GBridge._num(p[1], 0))).toList();
     if (pts.length < 2) continue;
     all.addAll(pts);
-    ls.add(Polyline(polylineId: PolylineId('l${j++}'), points: pts, color: _red, width: 6, jointType: JointType.round, startCap: Cap.roundCap, endCap: Cap.roundCap));
+    ls.add(Polyline(polylineId: PolylineId('l${j++}'), points: pts, color: _red, width: 6, zIndex: 1, jointType: JointType.round, startCap: Cap.roundCap, endCap: Cap.roundCap));
   }
   return (mk, ls, all);
 }
@@ -503,9 +540,9 @@ class _TrackScreenState extends State<TrackScreen> {
       final k = '${p['kind'] ?? ''}';
       final BitmapDescriptor ic;
       if (k == 'car') {
-        ic = await _dot('car', _ink, icon: Icons.directions_car, size: 38);
+        ic = await _veh('car');
       } else if (k == 'bike') {   // update 459
-        ic = await _dot('bike', _ink, icon: Icons.two_wheeler, size: 38);
+        ic = await _veh('bike');
       } else if (k == 'pickup' || k == 'from') {
         ic = await _dot('a', _ink, text: 'A');
       } else if (k == 'flag' || k == 'to') {
@@ -513,15 +550,20 @@ class _TrackScreenState extends State<TrackScreen> {
       } else {
         ic = await _dot('p', _red, text: '•', size: 26);
       }
-      mk.add(Marker(markerId: MarkerId('p${i++}'), position: pos, icon: ic, anchor: const Offset(0.5, 0.5), zIndex: k == 'car' || k == 'bike' ? 3.0 : 1.0));
+      mk.add(Marker(markerId: MarkerId('p${i++}'), position: pos, icon: ic, anchor: const Offset(0.5, 0.5), zIndex: k == 'car' || k == 'bike' ? 3.0 : 1.0, rotation: (k == 'car' || k == 'bike') && p['rot'] != null ? GBridge._num(p['rot'], 0) : 0, flat: k == 'car' || k == 'bike'));
     }
     final ls = <Polyline>{};
     var j = 0;
+    for (final l in (m['grey'] is List ? m['grey'] as List : const [])) {   // update 466
+      final pts = _pts(l);
+      if (pts.length < 2) continue;
+      ls.add(Polyline(polylineId: PolylineId('g${j++}'), points: pts, color: const Color(0xFF9AA4AE), width: 5, zIndex: 0, jointType: JointType.round, startCap: Cap.roundCap, endCap: Cap.roundCap));
+    }
     for (final l in (m['lines'] is List ? m['lines'] as List : const [])) {
       final pts = _pts(l);
       if (pts.length < 2) continue;
       all.addAll(pts);
-      ls.add(Polyline(polylineId: PolylineId('l${j++}'), points: pts, color: _red, width: 6, jointType: JointType.round, startCap: Cap.roundCap, endCap: Cap.roundCap));
+      ls.add(Polyline(polylineId: PolylineId('l${j++}'), points: pts, color: _red, width: 6, zIndex: 1, jointType: JointType.round, startCap: Cap.roundCap, endCap: Cap.roundCap));
     }
     if (!mounted) return;
     setState(() { s = m; markers = mk; lines = ls; });
