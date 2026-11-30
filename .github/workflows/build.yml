@@ -52,7 +52,8 @@ jobs:
         env:
           ZR_KEY_PASS: ${{ secrets.ZARRIDE_KEY_PASS }}
           FB_KEY: ${{ matrix.fbapp != '' && secrets.FIREBASE_API_KEY || '' }}   # update 446: Firebase push (client key from the repo secret; empty = push off)
-          HAS_GMAP: ${{ (matrix.tag == 'rides-beta' || matrix.tag == 'zarride-pilot') && secrets.GOOGLE_MAPS_KEY != '' && '1' || '0' }}   # ZarRide apps (beta and live pilot): Google's free in-app map (owner, 30 Nov 2026); web pages keep ZarRide's own free map
+          HAS_GMAP: '0'   # owner, 30 Nov 2026: our own free map in the apps for now (Google draws no map until a billing account is linked); set back to the Google rule after billing
+          # was: HAS_GMAP: ${{ (matrix.tag == 'rides-beta' || matrix.tag == 'zarride-pilot') && secrets.GOOGLE_MAPS_KEY != '' && '1' || '0' }}   # ZarRide apps (beta and live pilot): Google's free in-app map (owner, 30 Nov 2026); web pages keep ZarRide's own free map
         run: |
           flutter pub get
           flutter analyze --no-fatal-infos --no-fatal-warnings || true
