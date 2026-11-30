@@ -62,6 +62,8 @@ jobs:
           cp apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk ${{ matrix.apk }}-old-phones.apk
           ls -la *.apk
       - name: Put the APK on its release
+        # the live pilot apps are published only on the owner's "publish" (a commit message with [pilot]); beta and test apps every push
+        if: ${{ matrix.tag != 'zarride-pilot' || contains(github.event.head_commit.message, '[pilot]') }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ matrix.tag }}

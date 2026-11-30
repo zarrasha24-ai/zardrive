@@ -24,6 +24,10 @@ gkey = os.environ.get('GOOGLE_MAPS_KEY', '').strip()
 if gkey and 'com.google.android.geo.API_KEY' not in s:
     s = s.replace('<application', '<application', 1)
     s = re.sub(r'(<application[^>]*>)', r'\1\n        <meta-data android:name="com.google.android.geo.API_KEY" android:value="' + gkey + '"/>', s, count=1)
+# ZarRide customer apps: venue poster links (zarride://open?v=…) open the app; the booking page sends Android Chrome here
+if app == 'passenger' and app_id and 'android:scheme="zarride"' not in s:
+    s = re.sub(r'(<activity[^>]*MainActivity[^>]*>)', r'\1\n            <intent-filter>\n                <action android:name="android.intent.action.VIEW"/>\n                <category android:name="android.intent.category.DEFAULT"/>\n                <category android:name="android.intent.category.BROWSABLE"/>\n                <data android:scheme="zarride" android:host="open"/>\n            </intent-filter>', s, count=1, flags=re.S)
+    print('zarride link:', 'android:scheme="zarride"' in s)
 man.write_text(s)
 res = proj / 'android/app/src/main/res'
 for d in ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']:

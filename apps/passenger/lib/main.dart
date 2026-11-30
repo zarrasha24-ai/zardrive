@@ -1,4 +1,7 @@
 // ZarDrive: the Android app opens the ZarDrive passenger screens, with location and phone links handled by Android.
+import 'dart:async';
+
+import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -120,14 +123,40 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   // open the app at once; the location question is asked at the same time, not before.
   // With Google's map the page is told (ZRGMap/2 in the browser name) that the app draws the map underneath.
+  // ZarRideApp/1 in the browser name tells the booking page it is already inside the app (no "Get the App", no app-open hop).
+  // A venue poster, group or car link opened from Android Chrome arrives as zarride://open?v=… and opens that booking page here.
   Future<void> _start() async {
-    if (gmapOn) {
-      try {
-        final ua = await web.getUserAgent();
-        await web.setUserAgent('${ua ?? ''} ZRGMap/2'.trim());
-      } catch (_) {}
-    }
-    await web.loadRequest(Uri.parse(startUrl));
+    try {
+      final ua = await web.getUserAgent();
+      await web.setUserAgent('${ua ?? ''}${gmapOn ? ' ZRGMap/2' : ''} ZarRideApp/1'.trim());
+    } catch (_) {}
+    Uri first = Uri.parse(startUrl);
+    try {
+      final l = await _links.getInitialLink();
+      final t = l == null ? null : _deepTarget(l);
+      if (t != null) first = t;
+    } catch (_) {}
+    _linkSub = _links.uriLinkStream.listen((l) {
+      final t = _deepTarget(l);
+      if (t != null) web.loadRequest(t);
+    }, onError: (_) {});
+    await web.loadRequest(first);
+  }
+
+  final AppLinks _links = AppLinks();
+  StreamSubscription<Uri>? _linkSub;
+
+  // only zarride://open with one known, checked value; anything else is ignored
+  Uri? _deepTarget(Uri l) {
+    if (l.scheme != 'zarride' || l.host != 'open') return null;
+    final q = l.queryParameters;
+    final base = startUrl.endsWith('rides/') ? '${startUrl.substring(0, startUrl.length - 'rides/'.length)}ride/' : null;
+    if (base == null) return null;
+    final v = q['v'] ?? '', r = q['r'] ?? '', g = q['g'] ?? '';
+    if (RegExp(r'^[A-Za-z0-9-]{1,20}$').hasMatch(v)) return Uri.parse(base).replace(queryParameters: {'v': v});
+    if (RegExp(r'^\d+\.[a-f0-9]{40}$').hasMatch(r)) return Uri.parse(base).replace(queryParameters: {'r': r});
+    if (RegExp(r'^[a-f0-9]{40}$').hasMatch(g)) return Uri.parse(base).replace(queryParameters: {'g': g});
+    return null;
   }
 
   @override
@@ -139,6 +168,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _linkSub?.cancel();
     super.dispose();
   }
 
