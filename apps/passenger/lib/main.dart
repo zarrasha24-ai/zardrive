@@ -120,8 +120,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     bio.load().then((_) { if (mounted) bio.unlock(appTitle); });
     _start();
-    Push.start((_) => _pushToPage());   // update 446: Firebase push
-    Permission.locationWhenInUse.request();
+    // one question at a time (owner, 30 Nov 2026: the rider app never asked for notifications): Android shows only one
+    // permission box at once, so location is asked first and the notification question right after it
+    Permission.locationWhenInUse.request().whenComplete(() => Push.start((_) => _pushToPage()));   // update 446: Firebase push
   }
 
   // open the app at once; the location question is asked at the same time, not before.
