@@ -141,6 +141,8 @@ Future<(Set<Marker>, Set<Polyline>, List<LatLng>)> buildScene(Map<String, dynami
     final BitmapDescriptor ic;
     if (k == 'car') {
       ic = await _dot('car', _ink, icon: Icons.directions_car, size: 38);
+    } else if (k == 'bike') {   // update 459: bike rides show a motorbike (owner, 30 Nov 2026)
+      ic = await _dot('bike', _ink, icon: Icons.two_wheeler, size: 38);
     } else if (k == 'pickup' || k == 'from') {
       ic = await _dot('a', _ink, text: 'A');
     } else if (k == 'flag' || k == 'to') {
@@ -148,7 +150,7 @@ Future<(Set<Marker>, Set<Polyline>, List<LatLng>)> buildScene(Map<String, dynami
     } else {
       ic = await _dot('p', _red, text: '•', size: 26);
     }
-    mk.add(Marker(markerId: MarkerId('p${i++}'), position: pos, icon: ic, anchor: const Offset(0.5, 0.5), zIndex: k == 'car' ? 3.0 : 1.0));
+    mk.add(Marker(markerId: MarkerId('p${i++}'), position: pos, icon: ic, anchor: const Offset(0.5, 0.5), zIndex: k == 'car' || k == 'bike' ? 3.0 : 1.0));
   }
   final ls = <Polyline>{};
   var j = 0;
@@ -509,7 +511,7 @@ class _TrackScreenState extends State<TrackScreen> {
       } else {
         ic = await _dot('p', _red, text: '•', size: 26);
       }
-      mk.add(Marker(markerId: MarkerId('p${i++}'), position: pos, icon: ic, anchor: const Offset(0.5, 0.5), zIndex: k == 'car' ? 3.0 : 1.0));
+      mk.add(Marker(markerId: MarkerId('p${i++}'), position: pos, icon: ic, anchor: const Offset(0.5, 0.5), zIndex: k == 'car' || k == 'bike' ? 3.0 : 1.0));
     }
     final ls = <Polyline>{};
     var j = 0;
