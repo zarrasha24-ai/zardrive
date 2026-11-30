@@ -504,6 +504,8 @@ class _TrackScreenState extends State<TrackScreen> {
       final BitmapDescriptor ic;
       if (k == 'car') {
         ic = await _dot('car', _ink, icon: Icons.directions_car, size: 38);
+      } else if (k == 'bike') {   // update 459
+        ic = await _dot('bike', _ink, icon: Icons.two_wheeler, size: 38);
       } else if (k == 'pickup' || k == 'from') {
         ic = await _dot('a', _ink, text: 'A');
       } else if (k == 'flag' || k == 'to') {
