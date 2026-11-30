@@ -15,15 +15,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { app: passenger, apk: ZarDrive, tag: test, label: ZarDrive, appid: '', defines: '' }
-          - { app: driver, apk: ZarDrive-Driver, tag: test, label: ZarDrive Driver, appid: '', defines: '' }
-          - { app: passenger, apk: Zarrasha-Rides, tag: rides-beta, label: ZarRide Beta, appid: com.zarrasha.rides,
+          - { app: passenger, apk: ZarDrive, fbapp: '', tag: test, label: ZarDrive, appid: '', defines: '' }
+          - { app: driver, apk: ZarDrive-Driver, fbapp: '', tag: test, label: ZarDrive Driver, appid: '', defines: '' }
+          - { app: passenger, apk: Zarrasha-Rides, fbapp: '1:540277230178:android:a8acf75a11ea355c411f3b', tag: rides-beta, label: ZarRide Beta, appid: com.zarrasha.rides,
               defines: '--dart-define=START_URL=https://admin.zarrasha.com/beta/rides/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Beta" --dart-define=BRAND_COLOR=4291559963' }
-          - { app: driver, apk: Zarrasha-Rides-Rider, tag: rides-beta, label: ZarRide Driver Beta, appid: com.zarrasha.rides.rider,
+          - { app: driver, apk: Zarrasha-Rides-Rider, fbapp: '1:540277230178:android:451b96300b524fdd411f3b', tag: rides-beta, label: ZarRide Driver Beta, appid: com.zarrasha.rides.rider,
               defines: '--dart-define=START_URL=https://admin.zarrasha.com/beta/rides-driver/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Driver Beta" --dart-define=BRAND_COLOR=4291559963' }
-          - { app: passenger, apk: ZarRide-Pilot, tag: zarride-pilot, label: ZarRide Pilot, appid: com.zarrasha.zarride.pilot,
+          - { app: passenger, apk: ZarRide-Pilot, fbapp: '1:540277230178:android:e2cf04684a1af561411f3b', tag: zarride-pilot, label: ZarRide Pilot, appid: com.zarrasha.zarride.pilot,
               defines: '--dart-define=START_URL=https://admin.zarrasha.com/rides/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define=APP_TITLE=ZarRide --dart-define="PILOT_TAG=PILOT TEST RUN" --dart-define=BRAND_COLOR=4291559963' }
-          - { app: driver, apk: ZarRide-Driver-Pilot, tag: zarride-pilot, label: ZarRide Driver Pilot, appid: com.zarrasha.zarride.driver.pilot,
+          - { app: driver, apk: ZarRide-Driver-Pilot, fbapp: '1:540277230178:android:410cd7e38073f5a6411f3b', tag: zarride-pilot, label: ZarRide Driver Pilot, appid: com.zarrasha.zarride.driver.pilot,
               defines: '--dart-define=START_URL=https://admin.zarrasha.com/rides-driver/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Driver" --dart-define="PILOT_TAG=PILOT TEST RUN" --dart-define=BRAND_COLOR=4291559963' }
     steps:
       - uses: actions/checkout@v5
@@ -45,12 +45,13 @@ jobs:
       - name: Build APK
         working-directory: apps/${{ matrix.app }}
         env:
+          FB_KEY: ${{ matrix.fbapp != '' && secrets.FIREBASE_API_KEY || '' }}   # update 446: Firebase push (client key from the repo secret; empty = push off)
           HAS_GMAP: ${{ (matrix.tag == 'rides-beta' || matrix.tag == 'zarride-pilot') && secrets.GOOGLE_MAPS_KEY != '' && '1' || '0' }}   # ZarRide apps (beta and live pilot): Google's free in-app map (owner, 30 Nov 2026); web pages keep ZarRide's own free map
         run: |
           flutter pub get
           flutter analyze --no-fatal-infos --no-fatal-warnings || true
           echo "Google map in the app: $HAS_GMAP"
-          flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 ${{ matrix.defines }} --dart-define=GMAP=$HAS_GMAP
+          flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 ${{ matrix.defines }} --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.apk }}-apk

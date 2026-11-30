@@ -1,7 +1,7 @@
 name: zardrive
 description: ZarDrive app for Android.
 publish_to: 'none'
-version: 0.4.1+6
+version: 0.4.2+7
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -13,6 +13,8 @@ dependencies:
   permission_handler: ^12.0.0
   google_maps_flutter: ^2.12.0
   url_launcher: ^6.3.1
+  firebase_core: ^3.15.2
+  firebase_messaging: ^15.2.10
   app_links: ^6.3.2
   local_auth: ^2.3.0
   shared_preferences: ^2.3.2

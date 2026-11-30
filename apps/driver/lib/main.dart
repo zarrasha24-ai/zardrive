@@ -9,6 +9,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import 'bio.dart';
 import 'gmap.dart';
+import 'push.dart';
 
 // The same app shell builds ZarDrive and the Zarrasha rides beta apps: values come from --dart-define at build time.
 const String startUrl = String.fromEnvironment('START_URL', defaultValue: 'https://zardrive.zarrasha.com/driver');
@@ -84,6 +85,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         onPageStarted: (_) { bridge?.pageStarted(); },
         onPageFinished: (_) {
           if (loading && mounted) setState(() { loading = false; });
+          _pushToPage();   // update 446: the page sends the push token to the server once signed in
         },
         onWebResourceError: (e) {
           if ((e.isForMainFrame ?? false) && mounted) setState(() { offline = true; loading = false; });
@@ -128,6 +130,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     bio.load().then((_) { if (mounted) bio.unlock(appTitle); });
     _start();
+    Push.start((_) => _pushToPage());   // update 446: Firebase push
     Permission.locationWhenInUse.request();
   }
 
@@ -141,6 +144,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       } catch (_) {}
     }
     await web.loadRequest(Uri.parse(startUrl));
+  }
+
+  // update 446: hand the push token to the page (only token characters ever go into the script)
+  void _pushToPage() {
+    final t = Push.token;
+    if (t == null || !RegExp(r'^[A-Za-z0-9:_\-]{20,255}$').hasMatch(t)) return;
+    web.runJavaScript("window.zrPushToken && window.zrPushToken('$t')").catchError((_) {});
   }
 
   @override
