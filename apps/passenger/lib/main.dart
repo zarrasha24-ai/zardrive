@@ -69,7 +69,15 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    web = WebViewController()
+    // update 506: Speak and the gate voice directions use the microphone: the page asks, the app asks Android, then lets the page use it
+    web = WebViewController(onPermissionRequest: (req) async {
+      if (req.types.contains(WebViewPermissionResourceType.microphone)) {
+        final s = await Permission.microphone.request();
+        if (s.isGranted) { await req.grant(); } else { await req.deny(); }
+      } else {
+        await req.deny();
+      }
+    })
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(gmapOn ? Colors.transparent : Colors.white)
       ..setNavigationDelegate(NavigationDelegate(
