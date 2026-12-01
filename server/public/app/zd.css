@@ -151,7 +151,7 @@ body.driver.night .kpi { background: #171B20; }
 .help-btn { border: 0; background: var(--chip); border-radius: 18px; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; font-size: 15px; }
 .sec { margin: 6px 0 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; }
 
-/* inDrive-style home and fare (21 Nov) */
+/* home and fare (21 Nov) */
 body.home { --sheet-top: 38vh; }
 body.farem { --sheet-top: 40vh; }
 .icon-btn.big { width: 56px; height: 56px; border-radius: 28px; }
@@ -181,7 +181,7 @@ body.farem { --sheet-top: 40vh; }
 .cash-ic { width: 44px; display: flex; justify-content: center; flex: none; }
 .icon-plain { width: 48px; height: 54px; border: 0; background: none; display: flex; align-items: center; justify-content: center; flex: none; }
 
-/* driver: inDrive-style top bar, request list, request detail, menu (21 Nov) */
+/* driver: top bar, request list, request detail, menu (21 Nov) */
 body.reqm { --sheet-top: 40vh; }
 body.driver.night #sheet { padding-left: 0; padding-right: 0; gap: 0; }
 body.driver.night #sheet > :not(.rq-list):not(.goal):not(.dtop):not(.dnav) { margin-left: 16px; margin-right: 16px; }

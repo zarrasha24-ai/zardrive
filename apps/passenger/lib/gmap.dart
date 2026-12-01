@@ -154,7 +154,7 @@ Future<BitmapDescriptor> _label(String text, bool dark) async {
   return d;
 }
 
-/// Update 466: top-view car or motorbike (turns with the rider's direction), like Uber.
+/// Update 466: top-view car or motorbike (turns with the rider's direction).
 Future<BitmapDescriptor> _veh(String kind) async {
   final key = 'veh_$kind';
   final hit = _icons[key];

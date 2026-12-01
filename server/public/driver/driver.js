@@ -111,7 +111,7 @@ function waiting() {
   }, 'full');
 }
 
-// ---------- home: online switch and ride requests (night mode, inDrive layout)
+// ---------- home: online switch and ride requests (night mode)
 async function home() {
   const my = ++D.seq;
   try { await refreshMe(); } catch (e) { return fail(e); }
