@@ -28,6 +28,8 @@ class GBridge {
   final layoutSeen = ValueNotifier<bool>(false);
   final insets = ValueNotifier<EdgeInsets>(EdgeInsets.zero);
   final scene = ValueNotifier<Map<String, dynamic>>(const {});
+  // update 489: night map for turn-by-turn (the page says when)
+  final night = ValueNotifier<bool>(false);
   final _cam = StreamController<Map<String, dynamic>>.broadcast();
 
   /** A new page is loading: until it reports its layout, the page takes every tap. */
@@ -68,6 +70,9 @@ class GBridge {
       case 'camera':
       case 'fit':
         _cam.add(m);
+        break;
+      case 'style':
+        night.value = m['night'] == 1 || m['night'] == true;
         break;
     }
   }
@@ -298,15 +303,19 @@ class _BaseMapState extends State<BaseMap> {
   void initState() {
     super.initState();
     widget.bridge.scene.addListener(_scene);
+    widget.bridge.night.addListener(_night);
     sub = widget.bridge._cam.stream.listen(_cmd);
   }
 
   @override
   void dispose() {
     widget.bridge.scene.removeListener(_scene);
+    widget.bridge.night.removeListener(_night);
     sub?.cancel();
     super.dispose();
   }
+
+  void _night() { if (mounted) setState(() {}); }
 
   Future<void> _scene() async {
     final v = ++ver;
@@ -321,7 +330,12 @@ class _BaseMapState extends State<BaseMap> {
     if (m['cmd'] == 'camera') {
       final t = LatLng(GBridge._num(m['lat'], 34.0086), GBridge._num(m['lng'], 71.5249));
       final z = GBridge._num(m['zoom'], 0);
-      await ctl.animateCamera(z > 0 ? CameraUpdate.newLatLngZoom(t, z) : CameraUpdate.newLatLng(t));
+      // update 489: turn-by-turn turns the map with the bike (bearing) and tilts it a little
+      if (m['bearing'] != null) {
+        await ctl.animateCamera(CameraUpdate.newCameraPosition(CameraPosition(target: t, zoom: z > 0 ? z : pos.zoom, bearing: GBridge._num(m['bearing'], 0), tilt: GBridge._num(m['tilt'], 0).clamp(0, 45).toDouble())));
+      } else {
+        await ctl.animateCamera(z > 0 ? CameraUpdate.newLatLngZoom(t, z) : CameraUpdate.newLatLng(t));
+      }
     } else {
       final pts = (m['points'] is List ? m['points'] as List : const []).whereType<List>().where((p) => p.length >= 2)
           .map((p) => LatLng(GBridge._num(p[0], 0), GBridge._num(p[1], 0))).toList();
@@ -340,6 +354,7 @@ class _BaseMapState extends State<BaseMap> {
         padding: pad,
         myLocationEnabled: true,
         trafficEnabled: true,   // update 470: traffic colours (free)
+        style: widget.bridge.night.value ? _nightStyle : null,   // update 489: night map
         myLocationButtonEnabled: false,
         zoomControlsEnabled: false,
         mapToolbarEnabled: false,
@@ -710,3 +725,6 @@ class _TrackScreenState extends State<TrackScreen> {
     );
   }
 }
+
+// update 489: night map for turn-by-turn (dark roads, quiet labels, no shop icons)
+const String _nightStyle = '[{"elementType":"geometry","stylers":[{"color":"#1d2433"}]},{"elementType":"labels.text.fill","stylers":[{"color":"#9aa4b5"}]},{"elementType":"labels.text.stroke","stylers":[{"color":"#1d2433"}]},{"featureType":"road","elementType":"geometry","stylers":[{"color":"#33405a"}]},{"featureType":"road.highway","elementType":"geometry","stylers":[{"color":"#45536f"}]},{"featureType":"water","stylers":[{"color":"#0e1626"}]},{"featureType":"poi","stylers":[{"visibility":"off"}]}]';
