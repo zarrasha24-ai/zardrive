@@ -251,7 +251,7 @@ Future<void> fitCamera(GoogleMapController c, List<LatLng> all) async {
     return;
   }
   try {
-    await c.animateCamera(CameraUpdate.newLatLngBounds(LatLngBounds(southwest: LatLng(s0, w0), northeast: LatLng(n0, e0)), 56));
+    await c.animateCamera(CameraUpdate.newLatLngBounds(LatLngBounds(southwest: LatLng(s0, w0), northeast: LatLng(n0, e0)), 30));   // update 475: closer fit
   } catch (_) {}
 }
 
