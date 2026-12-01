@@ -13,7 +13,8 @@ if 'ACCESS_FINE_LOCATION' not in s:
 s = re.sub(r'android:label="[^"]*"', f'android:label="{label}"', s, count=1)
 queries = ('<queries>\n        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>\n'
            '        <intent><action android:name="android.intent.action.DIAL"/><data android:scheme="tel"/></intent>\n'
-           '        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="tel"/></intent>\n')
+           '        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="tel"/></intent>\n'
+           '        <intent><action android:name="android.speech.RecognitionService"/></intent>\n')
 if '<queries>' in s:
     s = s.replace('<queries>', queries, 1)
 else:

@@ -1,11 +1,13 @@
 // ZarDrive: the Android app opens the ZarDrive passenger screens, with location and phone links handled by Android.
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -51,6 +53,35 @@ class Shell extends StatefulWidget {
 }
 
 class _ShellState extends State<Shell> with WidgetsBindingObserver {
+  final SpeechToText _stt = SpeechToText();
+  bool _sttReady = false;
+  Future<void> _toPage(String js) async { try { await web.runJavaScript(js); } catch (_) {} }
+  Future<void> _speak(String msg) async {
+    if (msg == 'stop') { try { await _stt.stop(); } catch (_) {} return; }
+    final mic = await Permission.microphone.request();
+    if (!mic.isGranted) { await _toPage("window.zrSpeech && zrSpeech(null, 'denied')"); return; }
+    if (!_sttReady) {
+      try {
+        _sttReady = await _stt.initialize(
+          onError: (e) => _toPage('window.zrSpeech && zrSpeech(null, ${jsonEncode(e.errorMsg)})'),
+          onStatus: (st) => _toPage('window.zrSpeechState && zrSpeechState(${jsonEncode(st)})'));
+      } catch (_) { _sttReady = false; }
+    }
+    if (!_sttReady) { await _toPage("window.zrSpeech && zrSpeech(null, 'unavailable')"); return; }
+    try {
+      await _stt.listen(
+        onResult: (r) {
+          if (!r.finalResult) return;
+          final words = r.alternates.map((a) => a.recognizedWords).where((w) => w.trim().isNotEmpty).toList();
+          if (words.isEmpty && r.recognizedWords.trim().isNotEmpty) words.add(r.recognizedWords);
+          _toPage('window.zrSpeech && zrSpeech(${jsonEncode(words)})');
+        },
+        localeId: 'en_PK',
+        listenFor: const Duration(seconds: 12),
+        pauseFor: const Duration(seconds: 3),
+      );
+    } catch (_) { await _toPage("window.zrSpeech && zrSpeech(null, 'unavailable')"); }
+  }
   final bio = BioLock(); // fingerprint / face unlock
   late final WebViewController web;
   bool loading = true;
@@ -125,6 +156,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     }
     // fingerprint / face unlock: the page's Settings switch talks to the app here
     web.addJavaScriptChannel('ZRBio', onMessageReceived: (m) => _bioMsg(m.message));
+    // update 507: Speak — one tap, the phone's own voice listening (Google), the words go back to the page
+    web.addJavaScriptChannel('ZRSpeak', onMessageReceived: (m) => _speak(m.message));
     WidgetsBinding.instance.addObserver(this);
     bio.load().then((_) { if (mounted) bio.unlock(appTitle); });
     _start();

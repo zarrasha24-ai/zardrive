@@ -1,7 +1,7 @@
 name: zardrive
 description: ZarDrive app for Android.
 publish_to: 'none'
-version: 0.4.6+11
+version: 0.4.7+12
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -18,6 +18,7 @@ dependencies:
   app_links: ^6.3.2
   local_auth: ^2.3.0
   shared_preferences: ^2.3.2
+  speech_to_text: ^7.0.0
   webview_flutter: ^4.13.0
   webview_flutter_android: ^4.7.0
 
