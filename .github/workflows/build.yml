@@ -82,6 +82,32 @@ jobs:
             ${{ matrix.apk }}.apk
             ${{ matrix.apk }}-old-phones.apk
 
+  gateway:
+    # update 501: ZarRide Gateway (Missed-Call Ride): a small Android app for one spare phone with the Zarrasha SIM. Not for Play (it reads calls and texts).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build the gateway APK
+        working-directory: apps/gateway
+        run: gradle --no-daemon assembleDebug
+      - name: Name the APK
+        run: cp apps/gateway/app/build/outputs/apk/debug/app-debug.apk ZarRide-Gateway.apk
+      - name: Put the APK on its release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: gateway
+          name: ZarRide Gateway (Missed-Call Ride)
+          prerelease: true
+          body: "ZarRide Gateway for Missed-Call Ride: install on one spare Android phone with the Zarrasha SIM, type the server address and the gateway key from ZarRide > Missed-Call Ride, allow calls and texts, tap Save and Start. Rebuilt on every push to main."
+          files: ZarRide-Gateway.apk
+
   server-tests:
     runs-on: ubuntu-latest
     steps:
