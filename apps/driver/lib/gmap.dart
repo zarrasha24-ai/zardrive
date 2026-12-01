@@ -128,6 +128,32 @@ Future<BitmapDescriptor> _dot(String key, Color bg, {String text = '', IconData?
   return d;
 }
 
+/// Update 470: a small text label on the map ("4 min" at the pick-up, "Arrive by 11:43" at the drop). Our own design.
+Future<BitmapDescriptor> _label(String text, bool dark) async {
+  final key = 'lbl_${dark ? 1 : 0}_$text';
+  final hit = _icons[key];
+  if (hit != null) return hit;
+  const scale = 3.0;
+  final tp = TextPainter(text: TextSpan(text: text, style: TextStyle(fontSize: 13 * scale, fontWeight: FontWeight.w700, color: dark ? Colors.white : _ink)), textDirection: TextDirection.ltr)..layout();
+  final w = tp.width + 20 * scale, h = tp.height + 14 * scale, tip = 7 * scale;
+  final rec = ui.PictureRecorder();
+  final c = Canvas(rec);
+  final body = RRect.fromRectAndRadius(Rect.fromLTWH(2 * scale, 2 * scale, w, h), const Radius.circular(12 * scale));
+  final shadow = Paint()..color = const Color(0x33000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2 * scale);
+  c.drawRRect(body.shift(const Offset(0, 1.5 * scale)), shadow);
+  final fill = Paint()..color = dark ? _ink : Colors.white;
+  c.drawRRect(body, fill);
+  final path = Path()..moveTo(2 * scale + w / 2 - tip, 2 * scale + h - 1)..lineTo(2 * scale + w / 2, 2 * scale + h + tip)..lineTo(2 * scale + w / 2 + tip, 2 * scale + h - 1)..close();
+  c.drawPath(path, fill);
+  tp.paint(c, Offset(2 * scale + 10 * scale, 2 * scale + 7 * scale));
+  final iw = (w + 4 * scale).ceil(), ih = (h + tip + 4 * scale).ceil();
+  final img = await rec.endRecording().toImage(iw, ih);
+  final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+  final d = BitmapDescriptor.bytes(bytes!.buffer.asUint8List(), width: iw / scale, height: ih / scale);
+  _icons[key] = d;
+  return d;
+}
+
 /// Update 466: top-view car or motorbike (turns with the rider's direction), like Uber.
 Future<BitmapDescriptor> _veh(String kind) async {
   final key = 'veh_$kind';
@@ -170,6 +196,10 @@ Future<(Set<Marker>, Set<Polyline>, List<LatLng>)> buildScene(Map<String, dynami
     final pos = LatLng(GBridge._num(p['lat'], 0), GBridge._num(p['lng'], 0));
     all.add(pos);
     final k = '${p['kind'] ?? ''}';
+    if (k == 'label') {   // update 470
+      mk.add(Marker(markerId: MarkerId('p${i++}'), position: pos, icon: await _label('${p['text'] ?? ''}', p['dark'] == true), anchor: const Offset(0.5, 1.0), zIndex: 4.0));
+      continue;
+    }
     final BitmapDescriptor ic;
     if (k == 'car') {
       ic = await _veh('car');
@@ -190,6 +220,11 @@ Future<(Set<Marker>, Set<Polyline>, List<LatLng>)> buildScene(Map<String, dynami
     final pts = (l is List ? l : const []).whereType<List>().where((p) => p.length >= 2).map((p) => LatLng(GBridge._num(p[0], 0), GBridge._num(p[1], 0))).toList();
     if (pts.length < 2) continue;
     ls.add(Polyline(polylineId: PolylineId('g${j++}'), points: pts, color: const Color(0xFF9AA4AE), width: 5, zIndex: 0, jointType: JointType.round, startCap: Cap.roundCap, endCap: Cap.roundCap));
+  }
+  for (final l in (m['dots'] is List ? m['dots'] as List : const [])) {   // update 470: dotted walk to the exact pin
+    final pts = (l is List ? l : const []).whereType<List>().where((p) => p.length >= 2).map((p) => LatLng(GBridge._num(p[0], 0), GBridge._num(p[1], 0))).toList();
+    if (pts.length < 2) continue;
+    ls.add(Polyline(polylineId: PolylineId('d${j++}'), points: pts, color: _ink, width: 4, zIndex: 2, patterns: [PatternItem.dot, PatternItem.gap(10)]));
   }
   for (final l in (m['lines'] is List ? m['lines'] as List : const [])) {
     final pts = (l is List ? l : const []).whereType<List>().where((p) => p.length >= 2).map((p) => LatLng(GBridge._num(p[0], 0), GBridge._num(p[1], 0))).toList();
@@ -304,6 +339,7 @@ class _BaseMapState extends State<BaseMap> {
         initialCameraPosition: pos,
         padding: pad,
         myLocationEnabled: true,
+        trafficEnabled: true,   // update 470: traffic colours (free)
         myLocationButtonEnabled: false,
         zoomControlsEnabled: false,
         mapToolbarEnabled: false,
@@ -538,6 +574,10 @@ class _TrackScreenState extends State<TrackScreen> {
       final pos = LatLng(GBridge._num(p['lat'], 0), GBridge._num(p['lng'], 0));
       all.add(pos);
       final k = '${p['kind'] ?? ''}';
+      if (k == 'label') {   // update 470
+        mk.add(Marker(markerId: MarkerId('p${i++}'), position: pos, icon: await _label('${p['text'] ?? ''}', p['dark'] == true), anchor: const Offset(0.5, 1.0), zIndex: 4.0));
+        continue;
+      }
       final BitmapDescriptor ic;
       if (k == 'car') {
         ic = await _veh('car');
@@ -558,6 +598,11 @@ class _TrackScreenState extends State<TrackScreen> {
       final pts = _pts(l);
       if (pts.length < 2) continue;
       ls.add(Polyline(polylineId: PolylineId('g${j++}'), points: pts, color: const Color(0xFF9AA4AE), width: 5, zIndex: 0, jointType: JointType.round, startCap: Cap.roundCap, endCap: Cap.roundCap));
+    }
+    for (final l in (m['dots'] is List ? m['dots'] as List : const [])) {   // update 470: dotted walk to the exact pin
+      final pts = (l is List ? l : const []).whereType<List>().where((p) => p.length >= 2).map((p) => LatLng(GBridge._num(p[0], 0), GBridge._num(p[1], 0))).toList();
+      if (pts.length < 2) continue;
+      ls.add(Polyline(polylineId: PolylineId('d${j++}'), points: pts, color: _ink, width: 4, zIndex: 2, patterns: [PatternItem.dot, PatternItem.gap(10)]));
     }
     for (final l in (m['lines'] is List ? m['lines'] as List : const [])) {
       final pts = _pts(l);
@@ -606,6 +651,7 @@ class _TrackScreenState extends State<TrackScreen> {
           initialCameraPosition: CameraPosition(target: markers.isNotEmpty ? markers.first.position : const LatLng(34.0086, 71.5249), zoom: 14),
           padding: const EdgeInsets.only(bottom: 150, top: 110),
           myLocationEnabled: true,
+          trafficEnabled: true,   // update 470
           myLocationButtonEnabled: false,
           zoomControlsEnabled: false,
           mapToolbarEnabled: false,
