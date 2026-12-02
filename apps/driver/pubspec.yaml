@@ -1,7 +1,7 @@
 name: zardrive_driver
 description: ZarDrive Driver app for Android.
 publish_to: 'none'
-version: 0.3.5+9
+version: 0.3.6+10
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -16,6 +16,8 @@ dependencies:
   firebase_messaging: ^15.2.10
   local_auth: ^2.3.0
   shared_preferences: ^2.3.2
+  speech_to_text: ^7.0.0
+  flutter_tts: ^4.2.0
   image_picker: ^1.1.2
   webview_flutter: ^4.13.0
   webview_flutter_android: ^4.7.0

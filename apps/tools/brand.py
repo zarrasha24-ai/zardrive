@@ -14,7 +14,8 @@ s = re.sub(r'android:label="[^"]*"', f'android:label="{label}"', s, count=1)
 queries = ('<queries>\n        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>\n'
            '        <intent><action android:name="android.intent.action.DIAL"/><data android:scheme="tel"/></intent>\n'
            '        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="tel"/></intent>\n'
-           '        <intent><action android:name="android.speech.RecognitionService"/></intent>\n')
+           '        <intent><action android:name="android.speech.RecognitionService"/></intent>\n'
+           '        <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>\n')
 if '<queries>' in s:
     s = s.replace('<queries>', queries, 1)
 else:
