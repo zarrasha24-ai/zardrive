@@ -52,6 +52,20 @@ class MainActivity : FlutterFragmentActivity() {
                         try { startActivity(Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE)); res.success(1) } catch (e: Exception) { res.success(0) }
                     } else res.success(0)
                 }
+                // order alerts: this phone's push address goes to Zarrasha once per login (same call as the Kotlin app)
+                "pushToken" -> {
+                    val push = call.argument<String>("push") ?: ""
+                    val tok = Store.token(a)
+                    val key = "$tok|$push"
+                    val pr = getSharedPreferences("zr", MODE_PRIVATE)
+                    if (tok.isNotEmpty() && push.isNotEmpty() && pr.getString("pushSent", "") != key) {
+                        kotlin.concurrent.thread {
+                            val code = Net.post(a, "/zr-rider/push-token", mapOf("token" to tok, "push_token" to push, "device" to "android-native"))
+                            if (code in 200..299) pr.edit().putString("pushSent", key).apply()
+                        }
+                    }
+                    res.success(null)
+                }
                 "background" -> { moveTaskToBack(true); res.success(null) }   // back on the main screen: keep running (duty continues)
                 else -> res.notImplemented()
             }

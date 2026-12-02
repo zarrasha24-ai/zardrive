@@ -100,6 +100,7 @@ if os.environ.get('FOOD') == '1' and app == 'driver':
              '        <receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>\n'
              f'        <activity android:name=".SetupActivity" android:exported="false" {th}/>\n'
              f'        <activity android:name=".PhoneCheckActivity" android:exported="false" {th}/>\n')
+    parts += '        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="orders"/>\n'   # order alerts ring loud
     m = m.replace('</application>', parts + '    </application>', 1)
     man.write_text(m)
     g = proj / 'android' / 'app' / 'build.gradle.kts'

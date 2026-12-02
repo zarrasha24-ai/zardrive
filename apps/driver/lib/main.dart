@@ -220,8 +220,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     await web.loadRequest(Uri.parse(startUrl));
   }
 
+  // food rider app: the phone's push address is sent to Zarrasha by the app itself (once per login)
+  void _foodPush() { final t = Push.token; if (foodApp && t != null && t.isNotEmpty) food.invokeMethod('pushToken', {'push': t}).catchError((_) {}); }
+
   // update 446: hand the push token to the page (only token characters ever go into the script)
   void _pushToPage() {
+    _foodPush();
     final t = Push.token;
     if (t == null || !RegExp(r'^[A-Za-z0-9:_\-]{20,255}$').hasMatch(t)) return;
     web.runJavaScript("window.zrPushToken && window.zrPushToken('$t')").catchError((_) {});
@@ -251,7 +255,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     int n(Object? v) => (v is num) ? v.toInt() : int.tryParse('$v') ?? 0;
     try {
       switch (m['cmd']) {
-        case 'f_session': await food.invokeMethod('session', {'token': (m['token'] ?? '').toString(), 'active': n(m['active']), 'carrying': n(m['carrying'])}); _pushToPage(); break;
+        case 'f_session': await food.invokeMethod('session', {'token': (m['token'] ?? '').toString(), 'active': n(m['active']), 'carrying': n(m['carrying'])}); _foodPush(); break;
         case 'f_logout': await food.invokeMethod('logout'); break;
         case 'f_check': await food.invokeMethod('phoneCheck'); break;
         case 'f_setup': await food.invokeMethod('setup'); break;
