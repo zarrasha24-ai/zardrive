@@ -77,7 +77,7 @@ jobs:
           fi
           if [ "$SB" = 1 ] && [ "$IS_PATCH" = 1 ]; then
             echo "Shorebird patch to the latest ${{ matrix.sb }} release"
-            shorebird patch android --release-version=latest --target-platform android-arm,android-arm64 ${{ matrix.defines }} --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }}
+            shorebird patch android --release-version=latest ${{ matrix.defines }} --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }}
             echo "NO_APK=1" >> "$GITHUB_ENV"
           elif [ "$SB" = 1 ]; then
             echo "Shorebird release (${{ matrix.sb }})"
