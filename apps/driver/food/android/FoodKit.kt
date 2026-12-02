@@ -1,0 +1,274 @@
+package __PKG__
+
+// Zarrasha Rider (Flutter, owner 2 Dec 2026): the food rider app's phone parts, moved from the Kotlin app so all riders
+// use one Flutter app with Google's map and Shorebird updates. Same behaviour as the Kotlin app: location shared only
+// while online or carrying an order (also with the phone locked), order alert channels, phone status, start after reboot.
+// New: battery saver — below 20 % battery (not charging) the waiting location is sent less often; never during a delivery.
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.location.Location
+import android.location.LocationManager
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.BatteryManager
+import android.os.Build
+import android.os.IBinder
+import android.os.Looper
+import android.os.PowerManager
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import java.io.DataOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.concurrent.thread
+
+object Channels {
+    const val ORDERS = "orders"     // new orders / cancellations – loud
+    const val ALERTS = "alerts"     // location off, setup problems – loud
+    const val DUTY = "duty"         // the fixed "Online · sharing location" notice – silent
+
+    fun create(c: Context) {
+        if (Build.VERSION.SDK_INT < 26) return
+        val nm = c.getSystemService(NotificationManager::class.java)
+        val alarm = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+        nm.createNotificationChannel(NotificationChannel(ORDERS, "New orders", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "New orders and cancellations"
+            setSound(alarm, attrs); enableVibration(true); vibrationPattern = longArrayOf(0, 600, 300, 600, 300, 600)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        })
+        nm.createNotificationChannel(NotificationChannel(ALERTS, "Important alerts", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "Location off and other problems that stop orders"; setSound(alarm, attrs); enableVibration(true)
+        })
+        nm.createNotificationChannel(NotificationChannel(DUTY, "On duty", NotificationManager.IMPORTANCE_LOW).apply {
+            description = "Shown while you are online and sharing location"; setShowBadge(false)
+        })
+    }
+}
+
+/** Small saved settings: login token (from the rider web app), online / carrying state, server address. */
+object Store {
+    private fun p(c: Context) = c.getSharedPreferences("zr", Context.MODE_PRIVATE)
+    fun token(c: Context) = p(c).getString("token", "") ?: ""
+    fun active(c: Context) = p(c).getBoolean("active", false)
+    fun carrying(c: Context) = p(c).getBoolean("carrying", false)
+    fun setupDone(c: Context) = p(c).getBoolean("setupDone", false)
+    fun lastSent(c: Context) = p(c).getLong("lastSent", 0L)
+    fun base(c: Context) = p(c).getString("base", "https://admin.zarrasha.com/beta") ?: "https://admin.zarrasha.com/beta"
+    fun push(c: Context) = p(c).getBoolean("push", false)
+    fun setBase(c: Context, b: String, push: Boolean) = p(c).edit().putString("base", b).putBoolean("push", push).apply()
+    fun setSession(c: Context, token: String, active: Boolean, carrying: Boolean) =
+        p(c).edit().putString("token", token).putBoolean("active", active).putBoolean("carrying", carrying).apply()
+    fun clear(c: Context) = p(c).edit().remove("token").putBoolean("active", false).putBoolean("carrying", false).apply()
+    fun setSetupDone(c: Context) = p(c).edit().putBoolean("setupDone", true).apply()
+    fun setLastSent(c: Context, t: Long) = p(c).edit().putLong("lastSent", t).apply()
+}
+
+/** What the phone allows right now (used by setup, phone check and the web app). */
+object Phone {
+    fun has(c: Context, perm: String) = ContextCompat.checkSelfPermission(c, perm) == PackageManager.PERMISSION_GRANTED
+    fun notifications(c: Context) = NotificationManagerCompat.from(c).areNotificationsEnabled() && (Build.VERSION.SDK_INT < 33 || has(c, Manifest.permission.POST_NOTIFICATIONS))
+    fun location(c: Context) = has(c, Manifest.permission.ACCESS_FINE_LOCATION) || has(c, Manifest.permission.ACCESS_COARSE_LOCATION)
+    fun precise(c: Context) = has(c, Manifest.permission.ACCESS_FINE_LOCATION)
+    fun background(c: Context) = Build.VERSION.SDK_INT < 29 || has(c, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+    fun gps(c: Context): Boolean = LocationManagerCompat.isLocationEnabled(c.getSystemService(Context.LOCATION_SERVICE) as LocationManager)
+    fun battery(c: Context): Boolean = Build.VERSION.SDK_INT < 23 || (c.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(c.packageName)
+    fun internet(c: Context): Boolean {
+        val cm = c.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val cap = cm.getNetworkCapabilities(cm.activeNetwork ?: return false) ?: return false
+        return cap.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+    /** Battery percent and charging (for the battery saver). */
+    fun charge(c: Context): Pair<Int, Boolean> {
+        val bm = c.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        val pct = try { bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) } catch (e: Exception) { 100 }
+        val charging = if (Build.VERSION.SDK_INT >= 23) bm.isCharging else false
+        return (if (pct in 0..100) pct else 100) to charging
+    }
+    /** Battery saver: below 20 % and not charging. */
+    fun saver(c: Context): Boolean { val (p, ch) = charge(c); return p in 0..19 && !ch }
+    fun version(c: Context): String = try { c.packageManager.getPackageInfo(c.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
+    fun allGood(c: Context) = notifications(c) && precise(c) && background(c) && gps(c) && battery(c)
+    fun json(c: Context): String {
+        val (pct, ch) = charge(c)
+        return "{\"native\":1,\"flutter\":1,\"version\":\"${version(c)}\",\"notifications\":${notifications(c)},\"location\":${location(c)}," +
+            "\"precise\":${precise(c)},\"background\":${background(c)},\"gps\":${gps(c)},\"battery\":${battery(c)},\"internet\":${internet(c)}," +
+            "\"push\":${push(c)},\"ok\":${allGood(c)},\"charge\":$pct,\"charging\":$ch,\"saver\":${saver(c)}}"
+    }
+    private fun push(c: Context) = Store.push(c)
+    fun device(c: Context): String {
+        fun q(s: String?) = "\"" + (s ?: "").replace("\\", "").replace("\"", "") + "\""
+        return "{\"make\":${q(Build.MANUFACTURER)},\"brand\":${q(Build.BRAND)},\"model\":${q(Build.MODEL)},\"os\":\"Android\",\"os_version\":${q(Build.VERSION.RELEASE)}," +
+            "\"sdk\":${Build.VERSION.SDK_INT},\"app\":\"native\",\"shell\":\"flutter\",\"app_version\":${q(version(c))}}"
+    }
+}
+
+/** Plain form POST to the Zarrasha API (same calls the rider web app makes). */
+object Net {
+    fun post(c: Context, path: String, fields: Map<String, String>): Int = try {
+        val body = fields.entries.joinToString("&") { URLEncoder.encode(it.key, "UTF-8") + "=" + URLEncoder.encode(it.value, "UTF-8") }
+        val con = URL(Store.base(c) + "/api/v1" + path).openConnection() as HttpURLConnection
+        con.requestMethod = "POST"; con.connectTimeout = 15000; con.readTimeout = 15000; con.doOutput = true
+        con.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+        con.setRequestProperty("Accept", "application/json"); con.setRequestProperty("X-localization", "en")
+        DataOutputStream(con.outputStream).use { it.write(body.toByteArray()) }
+        val code = con.responseCode
+        try { (if (code < 400) con.inputStream else con.errorStream)?.close() } catch (e: Exception) {}
+        con.disconnect(); code
+    } catch (e: Exception) { -1 }
+}
+
+/**
+ * Runs only while the rider is ONLINE (or carrying an order). Keeps a fixed notification and sends the phone's location to
+ * Zarrasha – also when the screen is locked. Online: every 60 s (or after 50 m); battery saver: every 2 minutes (or 100 m).
+ * Carrying an order: every 20 s, battery saver or not. Stops by itself when the rider goes offline or logs out.
+ */
+class LocationService : Service() {
+    companion object {
+        const val DUTY_ID = 7001
+        const val GPS_OFF_ID = 7002
+        fun sync(c: Context) {
+            val want = Store.token(c).isNotEmpty() && (Store.active(c) || Store.carrying(c)) && Phone.location(c)
+            val i = Intent(c, LocationService::class.java)
+            try { if (want) ContextCompat.startForegroundService(c, i) else c.stopService(i) } catch (e: Exception) {}
+        }
+    }
+
+    private val fused by lazy { LocationServices.getFusedLocationProviderClient(this) }
+    private var mode: String? = null
+    private var lastFix: Location? = null
+    private val cb = object : LocationCallback() { override fun onLocationResult(r: LocationResult) { val l = r.lastLocation ?: return; lastFix = l; send(l) } }
+    private val gpsWatch = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { checkGps() } }
+    private val powerWatch = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { request() } }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        Channels.create(this)
+        ContextCompat.registerReceiver(this, gpsWatch, IntentFilter(LocationManager.PROVIDERS_CHANGED_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(this, powerWatch, IntentFilter().apply { addAction(Intent.ACTION_BATTERY_LOW); addAction(Intent.ACTION_BATTERY_OKAY); addAction(Intent.ACTION_POWER_CONNECTED); addAction(Intent.ACTION_POWER_DISCONNECTED) }, ContextCompat.RECEIVER_EXPORTED)
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (Store.token(this).isEmpty() || !(Store.active(this) || Store.carrying(this)) || !Phone.location(this)) { stopSelf(); return START_NOT_STICKY }
+        val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
+        try { ServiceCompat.startForeground(this, DUTY_ID, dutyNotice(), type) } catch (e: Exception) { stopSelf(); return START_NOT_STICKY }
+        request(); checkGps()
+        return START_STICKY
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun request() {
+        val carrying = Store.carrying(this)
+        val saver = !carrying && Phone.saver(this)
+        val m = if (carrying) "carry" else if (saver) "saver" else "online"
+        if (mode == m) return
+        mode = m
+        try { fused.removeLocationUpdates(cb) } catch (e: Exception) {}
+        val every = when (m) { "carry" -> 20_000L; "saver" -> 120_000L; else -> 60_000L }
+        val req = LocationRequest.Builder(if (m == "saver") Priority.PRIORITY_BALANCED_POWER_ACCURACY else Priority.PRIORITY_HIGH_ACCURACY, every)
+            .setMinUpdateIntervalMillis(when (m) { "carry" -> 10_000L; "saver" -> 60_000L; else -> 30_000L })
+            .setMinUpdateDistanceMeters(when (m) { "carry" -> 0f; "saver" -> 100f; else -> 50f })
+            .setMaxUpdateDelayMillis(every).build()
+        try { fused.requestLocationUpdates(req, cb, Looper.getMainLooper()) } catch (e: SecurityException) { stopSelf() }
+        handler.removeCallbacks(beat); handler.postDelayed(beat, 60_000L)
+    }
+
+    private val handler = android.os.Handler(Looper.getMainLooper())
+    private val beat = object : Runnable {
+        override fun run() {
+            val l = lastFix
+            val gap = if (mode == "saver") 115_000L else 55_000L
+            if (l != null && System.currentTimeMillis() - Store.lastSent(this@LocationService) > gap) send(l)
+            handler.postDelayed(this, 60_000L)
+        }
+    }
+
+    private fun send(l: Location) {
+        val tok = Store.token(this)
+        if (tok.isEmpty()) { stopSelf(); return }
+        Store.setLastSent(this, System.currentTimeMillis())
+        thread {
+            val code = Net.post(this, "/delivery-man/record-location-data", mapOf("token" to tok, "latitude" to "%.6f".format(Locale.US, l.latitude),
+                "longitude" to "%.6f".format(Locale.US, l.longitude), "location" to ""))
+            if (code == 401) { Store.clear(this); stopSelf() }
+        }
+        @Suppress("DEPRECATION")
+        val mock = if (Build.VERSION.SDK_INT >= 31) l.isMock else l.isFromMockProvider
+        if (mock || System.currentTimeMillis() - lastPhone > 60_000L) phone(mock)
+        try { NotificationManagerCompat.from(this).notify(DUTY_ID, dutyNotice()) } catch (e: SecurityException) {}
+        request()
+    }
+
+    private var lastPhone = 0L
+    private fun phone(mock: Boolean = false) {
+        val tok = Store.token(this); if (tok.isEmpty()) return
+        lastPhone = System.currentTimeMillis()
+        val gps = Phone.gps(this); val net = Phone.internet(this)
+        thread { Net.post(this, "/zr-rider/phone", mapOf("token" to tok, "gps" to (if (gps) "1" else "0"), "net" to (if (net) "1" else "0"),
+            "mock" to (if (mock) "1" else "0"), "carrying" to (if (Store.carrying(this)) "1" else "0"))) }
+    }
+
+    private fun checkGps() {
+        phone()
+        val nm = NotificationManagerCompat.from(this)
+        if (Phone.gps(this)) { nm.cancel(GPS_OFF_ID); return }
+        val open = PendingIntent.getActivity(this, 2, Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
+        val n = NotificationCompat.Builder(this, Channels.ALERTS).setSmallIcon(R.drawable.ic_stat).setColor(0xFFCE0E2D.toInt())
+            .setContentTitle("📍 Location is OFF – orders paused").setContentText("Turn on your phone's location to keep getting orders.")
+            .setStyle(NotificationCompat.BigTextStyle().bigText("Turn on your phone's location to keep getting orders."))
+            .setPriority(NotificationCompat.PRIORITY_HIGH).setContentIntent(open).addAction(0, "Turn on", open).setAutoCancel(true).build()
+        try { nm.notify(GPS_OFF_ID, n) } catch (e: SecurityException) {}
+    }
+
+    private fun dutyNotice(): Notification {
+        val open = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
+        val last = Store.lastSent(this)
+        val txt = (if (last > 0) "Sharing location · last sent " + SimpleDateFormat("h:mm a", Locale.US).format(Date(last)) else "Sharing your location with dispatch") +
+            (if (mode == "saver") " · battery saver" else "")
+        return NotificationCompat.Builder(this, Channels.DUTY).setSmallIcon(R.drawable.ic_stat).setColor(0xFFCE0E2D.toInt())
+            .setContentTitle(if (Store.carrying(this)) "Zarrasha Rider · On delivery" else "Zarrasha Rider · Online").setContentText(txt)
+            .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(open).setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE).build()
+    }
+
+    override fun onDestroy() {
+        try { fused.removeLocationUpdates(cb) } catch (e: Exception) {}
+        handler.removeCallbacks(beat)
+        try { unregisterReceiver(gpsWatch) } catch (e: Exception) {}
+        try { unregisterReceiver(powerWatch) } catch (e: Exception) {}
+        NotificationManagerCompat.from(this).cancel(GPS_OFF_ID)
+        super.onDestroy()
+    }
+}
+
+/** After the phone restarts, start sharing again if the rider was online. */
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) { if (i.action == Intent.ACTION_BOOT_COMPLETED) LocationService.sync(c) }
+}

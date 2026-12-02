@@ -63,7 +63,7 @@ if app_id:
 # The key comes from the repo secrets (the build step writes it to ZR_KEY_FILE); with no key the build keeps the temporary key.
 import os
 kf = os.environ.get('ZR_KEY_FILE', '')
-if kf and os.path.exists(kf) and os.path.getsize(kf) > 0:
+if kf and os.path.exists(kf) and os.path.getsize(kf) > 0 and os.environ.get('FOOD') != '1':
     g = proj / 'android' / 'app' / 'build.gradle.kts'
     if g.exists():
         t = g.read_text()
@@ -79,6 +79,46 @@ if kf and os.path.exists(kf) and os.path.getsize(kf) > 0:
         print('signing: COULD NOT SET (no build.gradle.kts)')
 else:
     print('signing: temporary key (no ZARRIDE_KEYSTORE secret yet)')
+# Zarrasha Rider (food rider app in Flutter, owner 2 Dec 2026): the food app's phone parts (location while on duty, Setup,
+# Phone check, order alert channels, start after reboot) go into the Android project, and the app is signed with the same
+# fixed TEST key as the Kotlin Zarrasha Rider app, so it installs over it (same app id) and the rider stays signed in.
+if os.environ.get('FOOD') == '1' and app == 'driver':
+    kt = next((proj / 'android/app/src/main').rglob('MainActivity.kt'), None)
+    pkg = re.search(r'^package\s+([\w.]+)', kt.read_text(), re.M).group(1)
+    kit = proj / 'food' / 'android'
+    for f in ['FoodKit.kt', 'FoodScreens.kt', 'MainActivity.kt']:
+        (kt.parent / f).write_text((kit / f).read_text().replace('__PKG__', pkg))
+    (res / 'drawable').mkdir(parents=True, exist_ok=True)
+    shutil.copy(kit / 'ic_stat.xml', res / 'drawable' / 'ic_stat.xml')
+    m = man.read_text()
+    more = ['ACCESS_BACKGROUND_LOCATION', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_LOCATION', 'RECEIVE_BOOT_COMPLETED', 'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
+            'WAKE_LOCK', 'VIBRATE', 'CAMERA', 'USE_FULL_SCREEN_INTENT', 'ACCESS_NETWORK_STATE']
+    add = ''.join(f'    <uses-permission android:name="android.permission.{q}"/>\n' for q in more if f'android.permission.{q}"' not in m)
+    m = re.sub(r'(<manifest[^>]*>\n)', r'\1' + add, m, count=1)
+    th = 'android:theme="@android:style/Theme.Material.Light.NoActionBar"'
+    parts = ('        <service android:name=".LocationService" android:exported="false" android:foregroundServiceType="location"/>\n'
+             '        <receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>\n'
+             f'        <activity android:name=".SetupActivity" android:exported="false" {th}/>\n'
+             f'        <activity android:name=".PhoneCheckActivity" android:exported="false" {th}/>\n')
+    m = m.replace('</application>', parts + '    </application>', 1)
+    man.write_text(m)
+    g = proj / 'android' / 'app' / 'build.gradle.kts'
+    t = g.read_text()
+    if 'play-services-location' not in t:
+        t += ('\ndependencies {\n    implementation("com.google.android.gms:play-services-location:21.3.0")\n'
+              '    implementation("androidx.core:core-ktx:1.13.1")\n    implementation("androidx.activity:activity-ktx:1.9.3")\n}\n')
+    if 'create("food")' not in t:
+        ks = (kit / 'test-debug.keystore').resolve()
+        block = ('    signingConfigs {\n        create("food") {\n            storeFile = file("' + str(ks) + '")\n'
+                 '            storePassword = "android"\n            keyAlias = "androiddebugkey"\n            keyPassword = "android"\n        }\n    }\n\n    buildTypes {')
+        t = t.replace('    buildTypes {', block, 1).replace('signingConfigs.getByName("debug")', 'signingConfigs.getByName("food")')
+    g.write_text(t)
+    # open on the Zarrasha red at once (no white flash while Flutter starts)
+    for lb in res.rglob('launch_background.xml'):
+        x = lb.read_text()
+        x = re.sub(r'<item android:drawable="[^"]*"\s*/>', '<item><color android:color="#FFC91312"/></item>', x, count=1)
+        lb.write_text(x)
+    print('food rider app:', pkg, 'signing food test key' if 'getByName("food")' in t else 'signing NOT SET', 'location kit added')
 # fingerprint / face unlock (local_auth) needs a FragmentActivity
 for ma in (proj / 'android/app/src/main').rglob('MainActivity.*'):
     m = ma.read_text()

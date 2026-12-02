@@ -1,0 +1,66 @@
+package __PKG__
+
+// Zarrasha Rider (Flutter, owner 2 Dec 2026): the app screen. The Dart side runs the web screens, Google's map, fingerprint,
+// voice and Shorebird; this channel ("zr/food") gives it the phone parts of the food rider app.
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.WindowManager
+import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+
+class MainActivity : FlutterFragmentActivity() {
+    private var ch: MethodChannel? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Channels.create(this)
+        if (!Store.setupDone(this)) startActivity(Intent(this, SetupActivity::class.java))
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        val c = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zr/food")
+        ch = c
+        c.setMethodCallHandler { call, res ->
+            val a = this
+            when (call.method) {
+                "init" -> { Store.setBase(a, call.argument<String>("base") ?: Store.base(a), call.argument<Boolean>("push") ?: false); LocationService.sync(a); res.success(null) }
+                "session" -> {
+                    val t = call.argument<String>("token") ?: ""
+                    val active = (call.argument<Int>("active") ?: 0) == 1
+                    val carrying = (call.argument<Int>("carrying") ?: 0) == 1
+                    val changed = Store.token(a) != t || Store.active(a) != active || Store.carrying(a) != carrying
+                    Store.setSession(a, t, active, carrying)
+                    if (changed) LocationService.sync(a)
+                    res.success(null)
+                }
+                "logout" -> { Store.clear(a); LocationService.sync(a); res.success(null) }
+                "status" -> res.success(Phone.json(a))
+                "device" -> res.success(Phone.device(a))
+                "phoneCheck" -> { startActivity(Intent(a, PhoneCheckActivity::class.java)); res.success(null) }
+                "setup" -> { startActivity(Intent(a, SetupActivity::class.java)); res.success(null) }
+                "secure" -> {
+                    if ((call.argument<Int>("on") ?: 0) == 1) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    res.success(null)
+                }
+                "openUrl" -> {
+                    val u = try { Uri.parse(call.argument<String>("url") ?: "") } catch (e: Exception) { null }
+                    if (u != null && u.scheme == "https" && u.host == "admin.zarrasha.com") {
+                        try { startActivity(Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE)); res.success(1) } catch (e: Exception) { res.success(0) }
+                    } else res.success(0)
+                }
+                "background" -> { moveTaskToBack(true); res.success(null) }   // back on the main screen: keep running (duty continues)
+                else -> res.notImplemented()
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        LocationService.sync(this)
+        try { ch?.invokeMethod("resumed", null) } catch (e: Exception) {}
+    }
+}

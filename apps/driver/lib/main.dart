@@ -1,4 +1,5 @@
 // ZarDrive Driver: the Android app opens the ZarDrive driver screens, with location and phone links handled by Android.
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -23,6 +24,11 @@ const bool gmapOn = String.fromEnvironment('GMAP') == '1' || String.fromEnvironm
 // Pilot builds show a small "Pilot Test Run" label in the corner (empty in other builds)
 const String pilotTag = String.fromEnvironment('PILOT_TAG');
 const int brandColor = int.fromEnvironment('BRAND_COLOR', defaultValue: 0xFF111418);
+// FOOD=1: the Zarrasha Rider app for every rider (owner, 2 Dec 2026) — opens the Zarrasha Food rider screens and carries the food
+// app's phone parts (location while on duty, Setup, Phone check) through the "zr/food" channel; the page talks to it as window.ZRNative.
+const bool foodApp = String.fromEnvironment('FOOD') == '1';
+const String foodBase = String.fromEnvironment('FOOD_BASE', defaultValue: 'https://admin.zarrasha.com/beta');
+const MethodChannel food = MethodChannel('zr/food');
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -99,7 +105,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   bool offline = false;
   DateTime? lastBack;
 
-  bool _isOurs(Uri u) => u.host == ourHost || u.host.endsWith('openstreetmap.org') || u.host == 'unpkg.com' || u.host.endsWith('googleapis.com') || u.host.endsWith('gstatic.com') || u.host.endsWith('google.com');
+  bool _isOurs(Uri u) => (foodApp && u.host.endsWith('zarrasha.com')) || u.host == ourHost || u.host.endsWith('openstreetmap.org') || u.host == 'unpkg.com' || u.host.endsWith('googleapis.com') || u.host.endsWith('gstatic.com') || u.host.endsWith('google.com');
 
   Future<void> _openOutside(Uri u) async {
     if (!await launchUrl(u, mode: LaunchMode.externalApplication)) {
@@ -129,6 +135,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         onPageStarted: (_) { bridge?.pageStarted(); },
         onPageFinished: (_) {
           if (loading && mounted) setState(() { loading = false; });
+          if (foodApp) _natToPage();
           _pushToPage();   // update 446: the page sends the push token to the server once signed in
         },
         onWebResourceError: (e) {
@@ -164,10 +171,21 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       );
     }
     if (gmapOn) {
-      final b = bridge = GBridge(web, () => context);
-      web.addJavaScriptChannel('ZRNative', onMessageReceived: (m) => b.onMessage(m.message));
+      bridge = GBridge(web, () => context);
       // tells the page from the very start that the app draws Google's map underneath (version 2)
       web.addJavaScriptChannel('ZRGMap2', onMessageReceived: (_) {});
+    }
+    // one channel for the page: food rider commands start with "f_" (session, phone check …); the rest are map commands
+    if (gmapOn || foodApp) {
+      web.addJavaScriptChannel('ZRNative', onMessageReceived: (m) {
+        if (foodApp && m.message.startsWith('{"cmd":"f_')) { _foodMsg(m.message); return; }
+        bridge?.onMessage(m.message);
+      });
+    }
+    if (foodApp) {
+      food.setMethodCallHandler((c) async { if (c.method == 'resumed') { await _natToPage(); await _toPage('window.ZRNativeChanged && window.ZRNativeChanged()'); } return null; });
+      food.invokeMethod('init', {'base': foodBase, 'push': Push.on}).catchError((_) {});
+      _natT = Timer.periodic(const Duration(seconds: 30), (_) => _natToPage());
     }
     // fingerprint / face unlock: the page's Settings switch talks to the app here
     web.addJavaScriptChannel('ZRBio', onMessageReceived: (m) => _bioMsg(m.message));
@@ -177,18 +195,26 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     bio.load().then((_) { if (mounted) bio.unlock(appTitle); });
     _start();
-    // one question at a time (owner, 30 Nov 2026: the rider app never asked for notifications): Android shows only one
-    // permission box at once, so location is asked first and the notification question right after it
-    Permission.locationWhenInUse.request().whenComplete(() => Push.start((_) => _pushToPage()));   // update 446: Firebase push
+    if (foodApp) {
+      // the food app's own Setup screen asks for the permissions one at a time; push starts after the first screen is shown
+      Future.delayed(const Duration(seconds: 3), () => Push.start((_) => _pushToPage()));
+    } else {
+      // one question at a time (owner, 30 Nov 2026: the rider app never asked for notifications): Android shows only one
+      // permission box at once, so location is asked first and the notification question right after it
+      Permission.locationWhenInUse.request().whenComplete(() => Push.start((_) => _pushToPage()));   // update 446: Firebase push
+    }
   }
 
   // open the app at once; the location question is asked at the same time, not before.
   // With Google's map the page is told (ZRGMap/2 in the browser name) that the app draws the map underneath.
   Future<void> _start() async {
-    if (gmapOn) {
+    if (gmapOn || foodApp) {
       try {
         final ua = await web.getUserAgent();
-        await web.setUserAgent('${ua ?? ''} ZRGMap/2'.trim());
+        var tag = gmapOn ? ' ZRGMap/2' : '';
+        // the food rider screens know the phone app by this name (version shown on the admin's Device page)
+        if (foodApp) { final st = await _nat('status'); final v = (st['version'] ?? '').toString(); tag += ' ZarrashaRiderNative/${v.isEmpty ? '2' : v} ZarrashaRiderFlutter'; }
+        await web.setUserAgent('${ua ?? ''}$tag'.trim());
       } catch (_) {}
     }
     await web.loadRequest(Uri.parse(startUrl));
@@ -207,8 +233,38 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (s == AppLifecycleState.resumed) { bio.resumed(); if (bio.locked.value) bio.unlock(appTitle); }
   }
 
+  // ---- food rider app (owner, 2 Dec 2026): the page's window.ZRNative.* calls arrive here as {"cmd":"f_…"} messages
+  Timer? _natT;
+  Future<Map<String, dynamic>> _nat(String m) async {
+    try { final r = await food.invokeMethod<String>(m); return r == null ? <String, dynamic>{} : jsonDecode(r) as Map<String, dynamic>; } catch (_) { return <String, dynamic>{}; }
+  }
+  /// Phone status (permissions, GPS, battery saver) and the phone's make / model go to the page, which reads them as ZRNative.status() / device().
+  Future<void> _natToPage() async {
+    if (!foodApp) return;
+    final st = await _nat('status'), dev = await _nat('device');
+    // battery saver flag for every screen (the ZarRide trip map follows less often below 20 % battery)
+    await _toPage('window.zrSaver = ${st['saver'] == true}; window.zrNatSet && window.zrNatSet(${jsonEncode({'st': st, 'dev': dev, 'ver': st['version'] ?? ''})})');
+  }
+  Future<void> _foodMsg(String raw) async {
+    Map<String, dynamic> m;
+    try { m = jsonDecode(raw) as Map<String, dynamic>; } catch (_) { return; }
+    int n(Object? v) => (v is num) ? v.toInt() : int.tryParse('$v') ?? 0;
+    try {
+      switch (m['cmd']) {
+        case 'f_session': await food.invokeMethod('session', {'token': (m['token'] ?? '').toString(), 'active': n(m['active']), 'carrying': n(m['carrying'])}); _pushToPage(); break;
+        case 'f_logout': await food.invokeMethod('logout'); break;
+        case 'f_check': await food.invokeMethod('phoneCheck'); break;
+        case 'f_setup': await food.invokeMethod('setup'); break;
+        case 'f_secure': await food.invokeMethod('secure', {'on': n(m['on'])}); break;
+        case 'f_open': await food.invokeMethod('openUrl', {'url': (m['url'] ?? '').toString()}); break;
+        case 'f_hello': await _natToPage(); break;
+      }
+    } catch (_) { /* the phone could not do it; the page carries on */ }
+  }
+
   @override
   void dispose() {
+    _natT?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -244,6 +300,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           handled = false;
         }
         if (handled) return;
+        // food rider app: like the Kotlin app, back on the main screen keeps the app running (duty and location continue)
+        if (foodApp) { try { await food.invokeMethod('background'); } catch (_) {} return; }
         final now = DateTime.now();
         if (lastBack != null && now.difference(lastBack!) < const Duration(seconds: 2)) {
           SystemNavigator.pop();
