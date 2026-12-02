@@ -16,14 +16,14 @@ jobs:
       matrix:
         include:
           - { app: passenger, apk: ZarDrive, fbapp: '', tag: test, label: ZarDrive, appid: '', defines: '' }
-          - { app: driver, apk: ZarDrive-Driver, fbapp: '', tag: test, label: ZarDrive Driver, appid: '', defines: '' }
+          - { app: driver, apk: ZarDrive-Driver, fbapp: '', tag: test, label: ZarDrive Driver, appid: '', defines: '', sb: beta }
           - { app: passenger, apk: Zarrasha-Rides, fbapp: '1:540277230178:android:a8acf75a11ea355c411f3b', tag: rides-beta, label: ZarRide Beta, appid: com.zarrasha.rides,
               defines: '--dart-define=START_URL=https://admin.zarrasha.com/beta/rides/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Beta" --dart-define=BRAND_COLOR=4291559963' }
-          - { app: driver, apk: Zarrasha-Rides-Rider, fbapp: '1:540277230178:android:451b96300b524fdd411f3b', tag: rides-beta, label: ZarRide Driver Beta, appid: com.zarrasha.rides.rider,
+          - { app: driver, apk: Zarrasha-Rides-Rider, fbapp: '1:540277230178:android:451b96300b524fdd411f3b', tag: rides-beta, label: ZarRide Driver Beta, appid: com.zarrasha.rides.rider, sb: beta,
               defines: '--dart-define=START_URL=https://admin.zarrasha.com/beta/rides-driver/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Driver Beta" --dart-define=BRAND_COLOR=4291559963' }
           - { app: passenger, apk: ZarRide-Pilot, fbapp: '1:540277230178:android:e2cf04684a1af561411f3b', tag: zarride-pilot, label: ZarRide Pilot, appid: com.zarrasha.zarride.pilot,
               defines: '--dart-define=START_URL=https://admin.zarrasha.com/rides/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define=APP_TITLE=ZarRide --dart-define="PILOT_TAG=PILOT TEST RUN" --dart-define=BRAND_COLOR=4291559963' }
-          - { app: driver, apk: ZarRide-Driver-Pilot, fbapp: '1:540277230178:android:410cd7e38073f5a6411f3b', tag: zarride-pilot, label: ZarRide Driver Pilot, appid: com.zarrasha.zarride.driver.pilot,
+          - { app: driver, apk: ZarRide-Driver-Pilot, fbapp: '1:540277230178:android:410cd7e38073f5a6411f3b', tag: zarride-pilot, label: ZarRide Driver Pilot, appid: com.zarrasha.zarride.driver.pilot, sb: live,
               defines: '--dart-define=START_URL=https://admin.zarrasha.com/rides-driver/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Driver" --dart-define="PILOT_TAG=PILOT TEST RUN" --dart-define=BRAND_COLOR=4291559963' }
     steps:
       - uses: actions/checkout@v5
@@ -47,31 +47,64 @@ jobs:
         env:
           GOOGLE_MAPS_KEY: ${{ (matrix.tag == 'rides-beta' || matrix.tag == 'zarride-pilot') && secrets.GOOGLE_MAPS_KEY || '' }}
         run: python3 apps/tools/brand.py ${{ matrix.app }} "${{ matrix.label }}" "${{ matrix.appid }}"
+      - name: Shorebird app id (rider app)
+        # owner, 2 Dec 2026: Flutter apps are built with Shorebird so small changes reach phones without a new version
+        if: ${{ matrix.app == 'driver' }}
+        run: cp apps/driver/shorebird-${{ matrix.sb }}.yaml apps/driver/shorebird.yaml
+      - uses: shorebirdtech/setup-shorebird@v1
+        if: ${{ matrix.app == 'driver' && matrix.tag != 'test' }}
+        with:
+          cache: true
       - name: Build APK
         working-directory: apps/${{ matrix.app }}
         env:
           ZR_KEY_PASS: ${{ secrets.ZARRIDE_KEY_PASS }}
           FB_KEY: ${{ matrix.fbapp != '' && secrets.FIREBASE_API_KEY || '' }}   # update 446: Firebase push (client key from the repo secret; empty = push off)
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+          IS_PATCH: ${{ contains(github.event.head_commit.message, '[patch]') && '1' || '0' }}
+          IS_PILOT: ${{ contains(github.event.head_commit.message, '[pilot]') && '1' || '0' }}
           HAS_GMAP: ${{ (matrix.tag == 'rides-beta' || matrix.tag == 'zarride-pilot') && secrets.GOOGLE_MAPS_KEY != '' && '1' || '0' }}   # ZarRide apps (beta and live pilot): Google's free in-app map (owner, 30 Nov 2026); web pages keep ZarRide's own free map
         run: |
           flutter pub get
           flutter analyze --no-fatal-infos --no-fatal-warnings || true
           echo "Google map in the app: $HAS_GMAP"
           echo "Push in the app: $([ -n "$FB_KEY" ] && echo yes || echo no)"
-          flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 ${{ matrix.defines }} --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }}
+          # Shorebird (rider beta every push; rider live only with [pilot]): a commit with [patch] sends a patch to phones on the latest
+          # release instead of a new APK; any other commit makes a new Shorebird release (the APK riders install). Other apps: plain build.
+          SB=0
+          if [ "${{ matrix.app }}" = driver ] && [ "${{ matrix.tag }}" != test ] && [ -n "$SHOREBIRD_TOKEN" ]; then
+            if [ "${{ matrix.tag }}" = rides-beta ] || [ "$IS_PILOT" = 1 ]; then SB=1; fi
+          fi
+          if [ "$SB" = 1 ] && [ "$IS_PATCH" = 1 ]; then
+            echo "Shorebird patch to the latest ${{ matrix.sb }} release"
+            shorebird patch android --release-version=latest --target-platform android-arm,android-arm64 ${{ matrix.defines }} --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }}
+            echo "NO_APK=1" >> "$GITHUB_ENV"
+          elif [ "$SB" = 1 ]; then
+            echo "Shorebird release (${{ matrix.sb }})"
+            shorebird release android --artifact apk --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }} ${{ matrix.defines }} --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }}
+            mkdir -p build/app/outputs/flutter-apk
+            A=$(ls build/app/outputs/flutter-apk/app-release.apk build/app/outputs/apk/release/app-release.apk 2>/dev/null | head -1)
+            echo "Shorebird APK: $A"; ls -la build/app/outputs/flutter-apk/ || true
+            cp "$A" build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            cp "$A" build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+          else
+            flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 ${{ matrix.defines }} --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }}
+          fi
       - uses: actions/upload-artifact@v4
+        if: ${{ env.NO_APK != '1' }}
         with:
           name: ${{ matrix.apk }}-apk
           path: apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-*-release.apk
           retention-days: 30
       - name: Name the APK for the release
+        if: ${{ env.NO_APK != '1' }}
         run: |
           cp apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk ${{ matrix.apk }}.apk
           cp apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk ${{ matrix.apk }}-old-phones.apk
           ls -la *.apk
       - name: Put the APK on its release
         # the live pilot apps are published only on the owner's "publish" (a commit message with [pilot]); beta and test apps every push
-        if: ${{ matrix.tag != 'zarride-pilot' || contains(github.event.head_commit.message, '[pilot]') }}
+        if: ${{ env.NO_APK != '1' && (matrix.tag != 'zarride-pilot' || contains(github.event.head_commit.message, '[pilot]')) }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ matrix.tag }}
