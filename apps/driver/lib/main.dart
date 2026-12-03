@@ -296,7 +296,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // owner (3 Dec 2026): the phone's button bar under the footer is Zarrasha red too, like the customer app
       value: const SystemUiOverlayStyle(statusBarColor: red, statusBarIconBrightness: Brightness.light, statusBarBrightness: Brightness.dark,
-          systemNavigationBarColor: red, systemNavigationBarIconBrightness: Brightness.light, systemNavigationBarDividerColor: red),
+          systemNavigationBarColor: red, systemNavigationBarIconBrightness: Brightness.light, systemNavigationBarDividerColor: red,
+          systemNavigationBarContrastEnforced: false, systemStatusBarContrastEnforced: false),   // owner: solid red like the customer app (no light layer from Android)
       child: ColoredBox(color: red, child: SafeArea(child: ColoredBox(color: Colors.white, child: child))),
     );
   }
