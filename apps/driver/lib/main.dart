@@ -294,9 +294,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (!foodApp) return SafeArea(child: child);
     const red = Color(0xFFC91312);
     return AnnotatedRegion<SystemUiOverlayStyle>(
+      // owner (3 Dec 2026): the phone's button bar under the footer is Zarrasha red too, like the customer app
       value: const SystemUiOverlayStyle(statusBarColor: red, statusBarIconBrightness: Brightness.light, statusBarBrightness: Brightness.dark,
-          systemNavigationBarColor: Colors.white, systemNavigationBarIconBrightness: Brightness.dark),
-      child: ColoredBox(color: red, child: SafeArea(bottom: false, child: ColoredBox(color: Colors.white, child: SafeArea(top: false, child: child)))),
+          systemNavigationBarColor: red, systemNavigationBarIconBrightness: Brightness.light, systemNavigationBarDividerColor: red),
+      child: ColoredBox(color: red, child: SafeArea(child: ColoredBox(color: Colors.white, child: child))),
     );
   }
 
