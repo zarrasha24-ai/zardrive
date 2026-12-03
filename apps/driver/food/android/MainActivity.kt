@@ -17,6 +17,13 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Channels.create(this)
+        // owner (3 Dec 2026): status bar and phone button bar solid Zarrasha red with white icons, like the customer app (also when no Shorebird patch has arrived)
+        try {
+            val red = 0xFFC91312.toInt()
+            window.statusBarColor = red; window.navigationBarColor = red
+            if (android.os.Build.VERSION.SDK_INT >= 29) { window.isNavigationBarContrastEnforced = false; window.isStatusBarContrastEnforced = false }
+            androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply { isAppearanceLightStatusBars = false; isAppearanceLightNavigationBars = false }
+        } catch (e: Throwable) {}
         if (!Store.setupDone(this)) startActivity(Intent(this, SetupActivity::class.java))
     }
 
