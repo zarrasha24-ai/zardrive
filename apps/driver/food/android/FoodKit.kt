@@ -289,3 +289,59 @@ class LocationService : Service() {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) { if (i.action == Intent.ACTION_BOOT_COMPLETED) LocationService.sync(c) }
 }
+
+/**
+ * Owner, 3 Dec 2026 ("installed but no notification sound", "no ringing tone"): Zarrasha sends food orders to this app as
+ * data-only messages (the Kotlin app showed them itself). This service takes the place of the Firebase plugin's own one,
+ * hands every message to Flutter as before, and also shows it: new orders, offers and ride requests ring with the phone's
+ * ringtone until opened (at most 30 seconds), also on a locked screen; other news uses the normal order sound.
+ */
+class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessagingService() {
+    override fun onMessageReceived(m: com.google.firebase.messaging.RemoteMessage) {
+        try { super.onMessageReceived(m) } catch (e: Exception) { }
+        try { show(m) } catch (e: Exception) { }
+    }
+
+    private fun show(m: com.google.firebase.messaging.RemoteMessage) {
+        val d = m.data
+        val title = (m.notification?.title ?: d["title"] ?: "").trim()
+        val body = (m.notification?.body ?: d["body"] ?: "").trim()
+        if (title.isEmpty() && body.isEmpty()) return
+        if (Build.VERSION.SDK_INT >= 33 && !Phone.has(this, Manifest.permission.POST_NOTIFICATIONS)) return
+        Channels.create(this)
+        val type = d["type"] ?: ""
+        val ride = type == "request" || type == "call"   // ride requests and ZarRide calls; other trip news uses the order sound
+        val ring = ride || type in setOf("new", "offer", "test", "assigned", "open") ||
+            Regex("new order|open order|new ride", RegexOption.IGNORE_CASE).containsMatchIn(title)
+        val channel = when { ride -> Channels.RIDES; ring -> Channels.FOOD; else -> Channels.ORDERS }
+        val key = d["trip"] ?: d["order_id"] ?: title
+        val id = 7000 + (key.hashCode() and 0xFFFF)
+        val open = PendingIntent.getActivity(this, id, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val b = NotificationCompat.Builder(this, channel).setSmallIcon(R.drawable.ic_stat).setColor(0xFFCE0E2D.toInt())
+            .setContentTitle(title).setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setPriority(NotificationCompat.PRIORITY_MAX).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setCategory(if (ring) NotificationCompat.CATEGORY_CALL else NotificationCompat.CATEGORY_MESSAGE)
+            .setAutoCancel(true).setContentIntent(open)
+        if (Build.VERSION.SDK_INT < 26) {   // older phones: sound and vibration come from the notification itself
+            b.setSound(RingtoneManager.getDefaultUri(if (ring) RingtoneManager.TYPE_RINGTONE else RingtoneManager.TYPE_NOTIFICATION))
+                .setVibrate(longArrayOf(0, 800, 400, 800, 400, 800))
+        }
+        if (ring) b.setTimeoutAfter(30_000L)
+        val n = b.build()
+        if (ring) n.flags = n.flags or Notification.FLAG_INSISTENT   // keeps ringing until opened or swiped (30 s at most)
+        if (ring) wake()
+        NotificationManagerCompat.from(this).notify(id, n)
+    }
+
+    /** Lights the screen for a moment so a locked phone shows the alert. */
+    @SuppressLint("WakelockTimeout")
+    private fun wake() {
+        try {
+            @Suppress("DEPRECATION")
+            val w = (getSystemService(Context.POWER_SERVICE) as PowerManager).newWakeLock(
+                PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "zarrasha:alert")
+            w.acquire(10_000L)
+        } catch (e: Exception) { }
+    }
+}

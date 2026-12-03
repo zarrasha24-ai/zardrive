@@ -101,13 +101,20 @@ if os.environ.get('FOOD') == '1' and app == 'driver':
              f'        <activity android:name=".SetupActivity" android:exported="false" {th}/>\n'
              f'        <activity android:name=".PhoneCheckActivity" android:exported="false" {th}/>\n')
     parts += '        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="orders"/>\n'   # order alerts ring loud
+    # owner, 3 Dec 2026 (no ring): our push service shows data-only order alerts and rings for new orders / ride requests;
+    # it replaces the Firebase plugin's own service (which shows nothing) and still hands every message to Flutter.
+    parts += ('        <service android:name="io.flutter.plugins.firebase.messaging.FlutterFirebaseMessagingService" tools:node="remove"/>\n'
+              '        <service android:name=".ZrPushService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter></service>\n')
     m = m.replace('</application>', parts + '    </application>', 1)
+    if 'xmlns:tools=' not in m:
+        m = m.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
     man.write_text(m)
     g = proj / 'android' / 'app' / 'build.gradle.kts'
     t = g.read_text()
     if 'play-services-location' not in t:
         t += ('\ndependencies {\n    implementation("com.google.android.gms:play-services-location:21.3.0")\n'
-              '    implementation("androidx.core:core-ktx:1.13.1")\n    implementation("androidx.activity:activity-ktx:1.9.3")\n}\n')
+              '    implementation("androidx.core:core-ktx:1.13.1")\n    implementation("androidx.activity:activity-ktx:1.9.3")\n'
+              '    implementation("com.google.firebase:firebase-messaging:24.0.0")\n}\n')
     if 'create("food")' not in t:
         ks = (kit / 'test-debug.keystore').resolve()
         block = ('    signingConfigs {\n        create("food") {\n            storeFile = file("' + str(ks) + '")\n'
