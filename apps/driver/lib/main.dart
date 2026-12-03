@@ -288,6 +288,18 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         ),
       ]);
 
+  /// Zarrasha Rider (owner, 3 Dec 2026: "red colour on phone is gone, footer moved upward"): the status bar is Zarrasha red with
+  /// white icons, like the Kotlin app; the page sits between the status bar and the phone's buttons.
+  Widget _frame(Widget child) {
+    if (!foodApp) return SafeArea(child: child);
+    const red = Color(0xFFC91312);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(statusBarColor: red, statusBarIconBrightness: Brightness.light, statusBarBrightness: Brightness.dark,
+          systemNavigationBarColor: Colors.white, systemNavigationBarIconBrightness: Brightness.dark),
+      child: ColoredBox(color: red, child: SafeArea(bottom: false, child: ColoredBox(color: Colors.white, child: SafeArea(top: false, child: child)))),
+    );
+  }
+
   Widget _body(BuildContext context) {
     return PopScope(
       canPop: false,
@@ -318,8 +330,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       },
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: SafeArea(
-          child: Stack(children: [
+        body: _frame(Stack(children: [
             // Google's map is drawn only while the page uses it (the page turns it on in Settings); otherwise nothing runs underneath
             if (bridge != null)
               ValueListenableBuilder<bool>(
@@ -365,8 +376,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                   ),
                 ]),
               ),
-          ]),
-        ),
+          ])),
       ),
     );
   }
