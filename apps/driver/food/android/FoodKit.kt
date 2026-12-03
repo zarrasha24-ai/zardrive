@@ -52,6 +52,10 @@ object Channels {
     const val ORDERS = "orders"     // new orders / cancellations – loud
     const val ALERTS = "alerts"     // location off, setup problems – loud
     const val DUTY = "duty"         // the fixed "Online · sharing location" notice – silent
+    // owner, 3 Dec 2026 (no ring on a locked screen): the server sends ride requests to "zr_requests" and food orders to "stackfood".
+    // Without these channels Android put them in its quiet "Miscellaneous" channel. Now both ring with the phone's ringtone, vibrate hard and show on the lock screen.
+    const val RIDES = "zr_requests"
+    const val FOOD = "stackfood"
 
     fun create(c: Context) {
         if (Build.VERSION.SDK_INT < 26) return
@@ -65,6 +69,19 @@ object Channels {
         })
         nm.createNotificationChannel(NotificationChannel(ALERTS, "Important alerts", NotificationManager.IMPORTANCE_HIGH).apply {
             description = "Location off and other problems that stop orders"; setSound(alarm, attrs); enableVibration(true)
+        })
+        val ring = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) ?: alarm
+        val ringAttrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+        val buzz = longArrayOf(0, 800, 400, 800, 400, 800, 400, 800, 400, 800)
+        nm.createNotificationChannel(NotificationChannel(RIDES, "New Ride Requests", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "ZarRide requests: rings with your ringtone, also on a locked screen"
+            setSound(ring, ringAttrs); enableVibration(true); vibrationPattern = buzz; enableLights(true)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        })
+        nm.createNotificationChannel(NotificationChannel(FOOD, "New Food Orders", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "Zarrasha food orders: rings with your ringtone, also on a locked screen"
+            setSound(ring, ringAttrs); enableVibration(true); vibrationPattern = buzz; enableLights(true)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         })
         nm.createNotificationChannel(NotificationChannel(DUTY, "On duty", NotificationManager.IMPORTANCE_LOW).apply {
             description = "Shown while you are online and sharing location"; setShowBadge(false)
