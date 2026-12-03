@@ -9,6 +9,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:shorebird_code_push/shorebird_code_push.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import 'bio.dart';
@@ -135,7 +136,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         onPageStarted: (_) { bridge?.pageStarted(); },
         onPageFinished: (_) {
           if (loading && mounted) setState(() { loading = false; });
-          if (foodApp) _natToPage();
+          if (foodApp) { _natToPage(); _sbToPage(); }
           _pushToPage();   // update 446: the page sends the push token to the server once signed in
         },
         onWebResourceError: (e) {
@@ -183,9 +184,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       });
     }
     if (foodApp) {
-      food.setMethodCallHandler((c) async { if (c.method == 'resumed') { await _natToPage(); await _toPage('window.ZRNativeChanged && window.ZRNativeChanged()'); } return null; });
+      food.setMethodCallHandler((c) async { if (c.method == 'resumed') { await _natToPage(); await _toPage('window.ZRNativeChanged && window.ZRNativeChanged()'); _sbCheck(); } return null; });
       food.invokeMethod('init', {'base': foodBase, 'push': Push.on}).catchError((_) {});
       _natT = Timer.periodic(const Duration(seconds: 30), (_) => _natToPage());
+      _sbT = Timer.periodic(const Duration(minutes: 10), (_) => _sbCheck());
+      Future.delayed(const Duration(seconds: 8), _sbCheck);
     }
     // fingerprint / face unlock: the page's Settings switch talks to the app here
     web.addJavaScriptChannel('ZRBio', onMessageReceived: (m) => _bioMsg(m.message));
@@ -249,6 +252,31 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     // battery saver flag for every screen (the ZarRide trip map follows less often below 20 % battery)
     await _toPage('window.zrSaver = ${st['saver'] == true}; window.zrNatSet && window.zrNatSet(${jsonEncode({'st': st, 'dev': dev, 'ver': st['version'] ?? ''})})');
   }
+  // ---- Shorebird (owner, 3 Dec 2026: "check why Shorebird is not pushing the update"): the rider app keeps running for duty, so a downloaded
+  // patch was never applied. The app now checks and downloads, then the page offers "Update Ready · Restart Now"; the menu shows the patch number.
+  final _sb = ShorebirdUpdater();
+  Timer? _sbT;
+  int? _sbPatch;
+  bool _sbReady = false, _sbBusy = false;
+  Future<void> _sbToPage() async {
+    if (!foodApp) return;
+    await _toPage('window.zrAppUpd && window.zrAppUpd(${jsonEncode({'patch': _sbPatch, 'ready': _sbReady, 'on': _sb.isAvailable})})');
+  }
+  Future<void> _sbCheck() async {
+    if (!foodApp || _sbBusy) return;
+    _sbBusy = true;
+    try {
+      if (_sb.isAvailable) {
+        try { _sbPatch = (await _sb.readCurrentPatch())?.number; } catch (_) {}
+        var st = await _sb.checkForUpdate();
+        if (st == UpdateStatus.outdated) { try { await _sb.update(); } catch (_) {} st = await _sb.checkForUpdate(); }
+        _sbReady = st == UpdateStatus.restartRequired;
+      }
+    } catch (_) { /* no network or no patch service: try again later */ }
+    _sbBusy = false;
+    await _sbToPage();
+  }
+
   Future<void> _foodMsg(String raw) async {
     Map<String, dynamic> m;
     try { m = jsonDecode(raw) as Map<String, dynamic>; } catch (_) { return; }
@@ -262,6 +290,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         case 'f_secure': await food.invokeMethod('secure', {'on': n(m['on'])}); break;
         case 'f_open': await food.invokeMethod('openUrl', {'url': (m['url'] ?? '').toString()}); break;
         case 'f_hello': await _natToPage(); break;
+        case 'f_restart': await food.invokeMethod('restart'); break;   // Update Ready · Restart Now
+        case 'f_update': await _sbCheck(); break;
       }
     } catch (_) { /* the phone could not do it; the page carries on */ }
   }
@@ -269,6 +299,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void dispose() {
     _natT?.cancel();
+    _sbT?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

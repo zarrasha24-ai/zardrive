@@ -88,6 +88,8 @@ jobs:
           fi
           # owner rule (beta first): a [patch] reaches the live Zarrasha Rider only with [rider-live] (the owner's "publish")
           if [ "${{ matrix.tag }}" = rider-live ] && [ "$IS_PATCH" = 1 ] && [ "$IS_RLIVE" != 1 ]; then echo "Live patch waits for publish"; echo "NO_APK=1" >> "$GITHUB_ENV"; exit 0; fi
+          # owner rule (beta first): a new live Zarrasha Rider APK too only with [rider-live] (the owner's "publish")
+          if [ "${{ matrix.tag }}" = rider-live ] && [ "$IS_RLIVE" != 1 ]; then echo "Live APK waits for publish"; echo "NO_APK=1" >> "$GITHUB_ENV"; exit 0; fi
           if [ "$SB" = 1 ] && [ "$IS_PATCH" = 1 ]; then
             echo "Shorebird patch to the latest ${{ matrix.sb }} release"
             shorebird patch android --release-version=latest ${{ matrix.defines }} --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }}

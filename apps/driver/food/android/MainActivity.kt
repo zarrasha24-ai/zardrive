@@ -74,6 +74,15 @@ class MainActivity : FlutterFragmentActivity() {
                     res.success(null)
                 }
                 "background" -> { moveTaskToBack(true); res.success(null) }   // back on the main screen: keep running (duty continues)
+                // owner (3 Dec 2026): "Update Ready · Restart Now" — a fresh start applies the downloaded Shorebird patch; duty and location come back on open
+                "restart" -> {
+                    res.success(null)
+                    try {
+                        val li = packageManager.getLaunchIntentForPackage(packageName)
+                        if (li != null && li.component != null) startActivity(Intent.makeRestartActivityTask(li.component))
+                    } catch (e: Exception) {}
+                    android.os.Handler(mainLooper).postDelayed({ Runtime.getRuntime().exit(0) }, 400)
+                }
                 else -> res.notImplemented()
             }
         }

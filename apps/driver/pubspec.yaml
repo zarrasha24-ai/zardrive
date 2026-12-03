@@ -21,6 +21,7 @@ dependencies:
   image_picker: ^1.1.2
   webview_flutter: ^4.13.0
   webview_flutter_android: ^4.7.0
+  shorebird_code_push: ^2.0.0   # owner (3 Dec 2026): patches reach riders (Update Ready · Restart Now)
 
 flutter:
   uses-material-design: true
