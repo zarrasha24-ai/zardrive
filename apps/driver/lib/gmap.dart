@@ -33,9 +33,15 @@ class GBridge {
   final _cam = StreamController<Map<String, dynamic>>.broadcast();
 
   /** A new page is loading: until it reports its layout, the page takes every tap. */
-  void pageStarted() { layoutSeen.value = false; }
+  void pageStarted() { layoutSeen.value = false; _lastScene = ''; _lastLayout = ''; }
+
+  // update 580 (owner, 4 Dec 2026: the map moves slowly on a trip): the same drawing or tap areas sent again are skipped, so the
+  // map and the page above it are not rebuilt for nothing.
+  String _lastScene = '', _lastLayout = '';
 
   void onMessage(String raw) {
+    if (raw.startsWith('{"cmd":"scene"')) { if (raw == _lastScene) return; _lastScene = raw; }
+    if (raw.startsWith('{"cmd":"layout"')) { if (raw == _lastLayout) return; _lastLayout = raw; }
     Map<String, dynamic> m;
     try {
       m = Map<String, dynamic>.from(jsonDecode(raw) as Map);
@@ -305,6 +311,7 @@ class _BaseMapState extends State<BaseMap> {
     widget.bridge.scene.addListener(_scene);
     widget.bridge.night.addListener(_night);
     sub = widget.bridge._cam.stream.listen(_cmd);
+    if (widget.bridge.scene.value.isNotEmpty) _scene();   // update 580: a map opened again draws what the page already sent
   }
 
   @override
@@ -317,11 +324,18 @@ class _BaseMapState extends State<BaseMap> {
 
   void _night() { if (mounted) setState(() {}); }
 
+  String _lineKey = '';
+
   Future<void> _scene() async {
     final v = ++ver;
-    final (mk, ls, _) = await buildScene(widget.bridge.scene.value);
+    final m = widget.bridge.scene.value;
+    final (mk, ls, _) = await buildScene(m);
     if (!mounted || v != ver) return;
-    setState(() { markers = mk; lines = ls; });
+    // update 580: the route lines are kept when they did not change (only the car moved), so the map does not redraw them every second
+    final key = jsonEncode([m['lines'], m['grey'], m['dots']]);
+    final same = key == _lineKey;
+    _lineKey = key;
+    setState(() { markers = mk; if (!same) lines = ls; });
   }
 
   Future<void> _cmd(Map<String, dynamic> m) async {
