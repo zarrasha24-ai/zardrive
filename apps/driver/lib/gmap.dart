@@ -453,11 +453,30 @@ class _PickScreenState extends State<PickScreen> {
   bool looking = true;
   StreamSubscription<Map<String, dynamic>>? sub0;
   Timer? wait;
+  // update 586 (owner, 4 Dec 2026): icons of our own places and boundaries near the pin, so customers recognise them next time
+  Set<Marker> pins = {};
+  String _pinKey = '';
+  Future<void> _pins(dynamic raw) async {
+    if (raw is! List) return;
+    final key = jsonEncode(raw);
+    if (key == _pinKey) return;
+    _pinKey = key;
+    final out = <Marker>{};
+    var i = 0;
+    for (final q in raw.whereType<List>()) {
+      if (q.length < 4) continue;
+      final pos = LatLng(GBridge._num(q[0], 0), GBridge._num(q[1], 0));
+      out.add(Marker(markerId: MarkerId('i${i++}'), position: pos, icon: await _label('${q[2]} ${q[3]}', false), anchor: const Offset(0.5, 1.0), zIndex: 1, consumeTapEvents: true));
+      if (i >= 60) break;
+    }
+    if (mounted && key == _pinKey) setState(() { pins = out; });
+  }
 
   @override
   void initState() {
     super.initState();
     sub0 = widget.bridge._addr.stream.listen((m) {
+      if ((m['id'] as num?)?.toInt() == widget.id) _pins(m['pins']);
       if ((m['id'] as num?)?.toInt() != widget.id || !mounted) return;
       final la = GBridge._num(m['lat'], 0), lo = GBridge._num(m['lng'], 0);
       if ((la - center.latitude).abs() > 0.0002 || (lo - center.longitude).abs() > 0.0002) return; // an older answer
@@ -489,6 +508,7 @@ class _PickScreenState extends State<PickScreen> {
       body: Stack(children: [
         GoogleMap(
           initialCameraPosition: CameraPosition(target: widget.start, zoom: 17),
+          markers: pins,   // update 586
           padding: const EdgeInsets.only(bottom: cardH, top: 64),
           myLocationEnabled: true,
           myLocationButtonEnabled: true,
