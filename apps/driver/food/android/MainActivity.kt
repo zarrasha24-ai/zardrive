@@ -106,6 +106,7 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 // owner (4 Dec 2026: "when I press Skip it is still ringing"): the rider answered in the app, so the ringing order and ride alerts stop
                 "stopRing" -> {
+                    RingPlayer.stop(a); RingPlayer.report(a, "stopped by answer")   // update 600
                     try {
                         val nm = getSystemService(android.app.NotificationManager::class.java)
                         if (android.os.Build.VERSION.SDK_INT >= 26) nm.activeNotifications.filter { it.notification.channelId == Channels.FOOD || it.notification.channelId == Channels.RIDES }.forEach { nm.cancel(it.tag, it.id) }

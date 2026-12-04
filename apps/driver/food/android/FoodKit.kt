@@ -299,7 +299,7 @@ class BootReceiver : BroadcastReceiver() {
 class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessagingService() {
     override fun onMessageReceived(m: com.google.firebase.messaging.RemoteMessage) {
         try { super.onMessageReceived(m) } catch (e: Exception) { }
-        try { show(m) } catch (e: Exception) { }
+        try { show(m) } catch (e: Exception) { RingPlayer.report(this, "show failed " + (e.javaClass.simpleName ?: "") + " " + (e.message ?: "").take(120)) }
     }
 
     private fun show(m: com.google.firebase.messaging.RemoteMessage) {
@@ -328,6 +328,7 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
                 .setVibrate(longArrayOf(0, 800, 400, 800, 400, 800))
         }
         if (ring) b.setTimeoutAfter(30_000L)
+        if (ring) b.setSilent(true)   // update 600: the app plays the ringtone itself (RingPlayer)
         // owner (4 Dec 2026: rings but nothing on the screen when the phone is locked): a ringing alert also opens the app over the locked
         // screen (full-screen alert, like a phone call), so the rider sees the order without unlocking first.
         // Published to live by the owner (4 Dec 2026).
@@ -337,9 +338,12 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
             b.setFullScreenIntent(full, true)
         }
         val n = b.build()
-        if (ring) n.flags = n.flags or Notification.FLAG_INSISTENT   // keeps ringing until opened or swiped (30 s at most)
         if (ring) wake()
         NotificationManagerCompat.from(this).notify(id, n)
+        // update 600 (owner, 4 Dec 2026: still no ring): the app itself now plays the phone's ringtone for a new order or ride request (up to 30 seconds,
+        // stops on Skip / Accept), and tells the server what the phone did, so the admin can see why a phone stays silent.
+        if (ring) RingPlayer.start(this)
+        RingPlayer.report(this, "got " + type + " ring " + ring + " " + RingPlayer.state(this, channel))
     }
 
     /** Lights the screen for a moment so a locked phone shows the alert. */
@@ -351,5 +355,50 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
                 PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "zarrasha:alert")
             w.acquire(10_000L)
         } catch (e: Exception) { }
+    }
+}
+
+/** Update 600: plays the phone's ringtone for a new order or ride request (30 seconds at most) and reports what the phone did (no personal data). */
+object RingPlayer {
+    private var r: android.media.Ringtone? = null
+    private var vib: android.os.Vibrator? = null
+    private val h = android.os.Handler(Looper.getMainLooper())
+    private val stopper = Runnable { stop(null) }
+    fun start(c: Context) {
+        h.post {
+            try {
+                stop(null)
+                val uri = RingtoneManager.getActualDefaultRingtoneUri(c, RingtoneManager.TYPE_RINGTONE) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                val t = RingtoneManager.getRingtone(c.applicationContext, uri)
+                t.audioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+                if (Build.VERSION.SDK_INT >= 28) t.isLooping = true
+                t.play(); r = t
+                @Suppress("DEPRECATION")
+                val v = c.getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
+                if (Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 800, 400), 0))
+                else { @Suppress("DEPRECATION") v.vibrate(longArrayOf(0, 800, 400), 0) }
+                vib = v
+                h.removeCallbacks(stopper); h.postDelayed(stopper, 30_000L)
+            } catch (e: Exception) { report(c, "ringtone failed " + (e.message ?: "").take(100)) }
+        }
+    }
+    fun stop(c: Context?) {
+        h.post {
+            try { r?.stop() } catch (e: Exception) {}
+            try { vib?.cancel() } catch (e: Exception) {}
+            r = null; vib = null; h.removeCallbacks(stopper)
+        }
+    }
+    fun state(c: Context, channel: String): String = try {
+        val nm = c.getSystemService(NotificationManager::class.java)
+        val am = c.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+        val km = c.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+        val ch = if (Build.VERSION.SDK_INT >= 26) nm.getNotificationChannel(channel) else null
+        "ch " + (ch?.importance ?: -1) + " snd " + (ch?.sound != null) + " on " + nm.areNotificationsEnabled() + " dnd " + nm.currentInterruptionFilter +
+            " ringer " + am.ringerMode + " vol " + am.getStreamVolume(android.media.AudioManager.STREAM_RING) + "/" + am.getStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION) +
+            " locked " + km.isKeyguardLocked + " fsi " + (if (Build.VERSION.SDK_INT >= 34) nm.canUseFullScreenIntent() else true)
+    } catch (e: Exception) { "state failed" }
+    fun report(c: Context, s: String) {
+        thread { try { Net.post(c, "/zr-rider/notices?pd=" + URLEncoder.encode("push " + s, "UTF-8"), mapOf("x" to "1")) } catch (e: Exception) {} }
     }
 }
