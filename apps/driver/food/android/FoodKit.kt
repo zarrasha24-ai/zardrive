@@ -56,6 +56,7 @@ object Channels {
     // Without these channels Android put them in its quiet "Miscellaneous" channel. Now both ring with the phone's ringtone, vibrate hard and show on the lock screen.
     const val RIDES = "zr_requests"
     const val FOOD = "stackfood"
+    // update 603 published to live by the owner (4 Dec 2026).
     // update 603 (owner, 4 Dec 2026: no ring, no notification when the app is closed): new ringing channels with the Zarrasha ring inside the app
     // (the phone's own ringtone file could not be played). Android keeps old channel settings, so these are new channels.
     const val RIDES2 = "zr_ring_rides"
