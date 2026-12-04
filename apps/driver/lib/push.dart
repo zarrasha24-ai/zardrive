@@ -5,6 +5,7 @@
 // problem is kept in Push.err so the rider page can report it (the admin sees why a phone cannot ring).
 // Update 591 (owner, 4 Dec 2026: publish): the phone reported FIS_AUTH_ERROR (Google refused the key). The live Zarrasha Rider build now
 // takes its key from the Firebase project zarrasha (zarrasha-a6e5c), the project the app is registered in (owner updated FIREBASE_FOOD_API_KEY).
+// A new key cannot go out as a Shorebird patch (the patch must keep the release key), so this is a full new APK (install once).
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
