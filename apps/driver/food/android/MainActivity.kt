@@ -109,7 +109,7 @@ class MainActivity : FlutterFragmentActivity() {
                     RingPlayer.stop(a); RingPlayer.report(a, "stopped by answer")   // update 600
                     try {
                         val nm = getSystemService(android.app.NotificationManager::class.java)
-                        if (android.os.Build.VERSION.SDK_INT >= 26) nm.activeNotifications.filter { it.notification.channelId == Channels.FOOD || it.notification.channelId == Channels.RIDES }.forEach { nm.cancel(it.tag, it.id) }
+                        if (android.os.Build.VERSION.SDK_INT >= 26) nm.activeNotifications.filter { it.notification.channelId == Channels.FOOD || it.notification.channelId == Channels.RIDES || it.notification.channelId == Channels.FOOD2 || it.notification.channelId == Channels.RIDES2 }.forEach { nm.cancel(it.tag, it.id) }
                     } catch (e: Throwable) {}
                     res.success(null)
                 }

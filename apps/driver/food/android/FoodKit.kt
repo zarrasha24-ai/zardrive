@@ -56,6 +56,10 @@ object Channels {
     // Without these channels Android put them in its quiet "Miscellaneous" channel. Now both ring with the phone's ringtone, vibrate hard and show on the lock screen.
     const val RIDES = "zr_requests"
     const val FOOD = "stackfood"
+    // update 603 (owner, 4 Dec 2026: no ring, no notification when the app is closed): new ringing channels with the Zarrasha ring inside the app
+    // (the phone's own ringtone file could not be played). Android keeps old channel settings, so these are new channels.
+    const val RIDES2 = "zr_ring_rides"
+    const val FOOD2 = "zr_ring_food"
 
     fun create(c: Context) {
         if (Build.VERSION.SDK_INT < 26) return
@@ -81,6 +85,17 @@ object Channels {
         nm.createNotificationChannel(NotificationChannel(FOOD, "New Food Orders", NotificationManager.IMPORTANCE_HIGH).apply {
             description = "Zarrasha food orders: rings with your ringtone, also on a locked screen"
             setSound(ring, ringAttrs); enableVibration(true); vibrationPattern = buzz; enableLights(true)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        })
+        val zr = android.net.Uri.parse("android.resource://" + c.packageName + "/" + R.raw.zr_ring)
+        nm.createNotificationChannel(NotificationChannel(RIDES2, "Ride Requests (Ring)", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "ZarRide requests ring with the Zarrasha ring, also on a locked screen"
+            setSound(zr, ringAttrs); enableVibration(true); vibrationPattern = buzz; enableLights(true)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        })
+        nm.createNotificationChannel(NotificationChannel(FOOD2, "Food Orders (Ring)", NotificationManager.IMPORTANCE_HIGH).apply {
+            description = "Zarrasha food orders ring with the Zarrasha ring, also on a locked screen"
+            setSound(zr, ringAttrs); enableVibration(true); vibrationPattern = buzz; enableLights(true)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         })
         nm.createNotificationChannel(NotificationChannel(DUTY, "On duty", NotificationManager.IMPORTANCE_LOW).apply {
@@ -313,7 +328,7 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
         val ride = type == "request" || type == "call"   // ride requests and ZarRide calls; other trip news uses the order sound
         val ring = ride || type in setOf("new", "offer", "test", "assigned", "open") ||
             Regex("new order|open order|new ride", RegexOption.IGNORE_CASE).containsMatchIn(title)
-        val channel = when { ride -> Channels.RIDES; ring -> Channels.FOOD; else -> Channels.ORDERS }
+        val channel = when { ride -> Channels.RIDES2; ring -> Channels.FOOD2; else -> Channels.ORDERS }   // update 603: Zarrasha ring channels
         val key = d["trip"] ?: d["order_id"] ?: title
         val id = 7000 + (key.hashCode() and 0xFFFF)
         val open = PendingIntent.getActivity(this, id, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -328,7 +343,6 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
                 .setVibrate(longArrayOf(0, 800, 400, 800, 400, 800))
         }
         if (ring) b.setTimeoutAfter(30_000L)
-        if (ring) b.setSilent(true)   // update 600: the app plays the ringtone itself (RingPlayer)
         // owner (4 Dec 2026: rings but nothing on the screen when the phone is locked): a ringing alert also opens the app over the locked
         // screen (full-screen alert, like a phone call), so the rider sees the order without unlocking first.
         // Published to live by the owner (4 Dec 2026).
@@ -338,11 +352,12 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
             b.setFullScreenIntent(full, true)
         }
         val n = b.build()
+        if (ring) n.flags = n.flags or Notification.FLAG_INSISTENT   // update 603: the Zarrasha ring repeats until answered (30 s at most)
         if (ring) wake()
         NotificationManagerCompat.from(this).notify(id, n)
         // update 600 (owner, 4 Dec 2026: still no ring): the app itself now plays the phone's ringtone for a new order or ride request (up to 30 seconds,
         // stops on Skip / Accept), and tells the server what the phone did, so the admin can see why a phone stays silent.
-        if (ring) RingPlayer.start(this)
+        // update 603: the notification itself rings (Zarrasha ring channel) and pops up; the separate player is no longer used
         RingPlayer.report(this, "got " + type + " ring " + ring + " " + RingPlayer.state(this, channel))
     }
 
