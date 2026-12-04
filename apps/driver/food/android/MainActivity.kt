@@ -104,6 +104,14 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                     res.success(null)
                 }
+                // owner (4 Dec 2026: "when I press Skip it is still ringing"): the rider answered in the app, so the ringing order and ride alerts stop
+                "stopRing" -> {
+                    try {
+                        val nm = getSystemService(android.app.NotificationManager::class.java)
+                        if (android.os.Build.VERSION.SDK_INT >= 26) nm.activeNotifications.filter { it.notification.channelId == Channels.FOOD || it.notification.channelId == Channels.RIDES }.forEach { nm.cancel(it.tag, it.id) }
+                    } catch (e: Throwable) {}
+                    res.success(null)
+                }
                 "background" -> { moveTaskToBack(true); res.success(null) }   // back on the main screen: keep running (duty continues)
                 // owner (3 Dec 2026): "Update Ready · Restart Now" — a fresh start applies the downloaded Shorebird patch; duty and location come back on open
                 "restart" -> {

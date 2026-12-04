@@ -300,6 +300,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         case 'f_hello': await _natToPage(); break;
         case 'f_restart': await food.invokeMethod('restart'); break;   // Update Ready · Restart Now
         case 'f_update': await _sbCheck(); break;
+        case 'f_stopring': await food.invokeMethod('stopRing'); break;   // owner (4 Dec 2026): Skip / Accept / any tap in the app stops the phone ringing
       }
     } catch (_) { /* the phone could not do it; the page carries on */ }
   }
