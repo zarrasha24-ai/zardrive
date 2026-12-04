@@ -3,6 +3,8 @@
 // Update 581 (owner, 4 Dec 2026: still no ring, no notification): no rider phone ever received a push address. Firebase is now started only
 // once (no "duplicate app" stop), the push address is asked again up to 5 times (every 20 seconds) when Google does not answer, and the last
 // problem is kept in Push.err so the rider page can report it (the admin sees why a phone cannot ring).
+// Update 591 (owner, 4 Dec 2026: publish): the phone reported FIS_AUTH_ERROR (Google refused the key). The live Zarrasha Rider build now
+// takes its key from the Firebase project zarrasha (zarrasha-a6e5c), the project the app is registered in (owner updated FIREBASE_FOOD_API_KEY).
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
