@@ -328,6 +328,13 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
                 .setVibrate(longArrayOf(0, 800, 400, 800, 400, 800))
         }
         if (ring) b.setTimeoutAfter(30_000L)
+        // owner (4 Dec 2026: rings but nothing on the screen when the phone is locked): a ringing alert also opens the app over the locked
+        // screen (full-screen alert, like a phone call), so the rider sees the order without unlocking first.
+        if (ring) {
+            val full = PendingIntent.getActivity(this, id + 1, Intent(this, MainActivity::class.java).putExtra("zr_alert", 1)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            b.setFullScreenIntent(full, true)
+        }
         val n = b.build()
         if (ring) n.flags = n.flags or Notification.FLAG_INSISTENT   // keeps ringing until opened or swiped (30 s at most)
         if (ring) wake()

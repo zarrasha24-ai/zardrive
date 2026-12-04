@@ -25,6 +25,37 @@ class MainActivity : FlutterFragmentActivity() {
             androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply { isAppearanceLightStatusBars = false; isAppearanceLightNavigationBars = false }
         } catch (e: Throwable) {}
         if (!Store.setupDone(this)) startActivity(Intent(this, SetupActivity::class.java))
+        overLock(intent)
+    }
+
+    // owner (4 Dec 2026): a new order or ride request shows over the locked screen (opened by the ringing alert); a normal open does not.
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); overLock(intent) }
+
+    private fun overLock(i: Intent?) {
+        val on = (i?.getIntExtra("zr_alert", 0) ?: 0) == 1
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(on); setTurnScreenOn(on) }
+            else {
+                @Suppress("DEPRECATION")
+                val f = WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                if (on) window.addFlags(f) else window.clearFlags(f)
+            }
+        } catch (e: Throwable) {}
+    }
+
+    // Android 14 and newer: full-screen alerts need the rider's permission once (Settings › Full Screen Notifications). Asked once, then never again.
+    private fun askFullScreen() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 34) {
+                val nm = getSystemService(android.app.NotificationManager::class.java)
+                val pr = getSharedPreferences("zr", MODE_PRIVATE)
+                if (!nm.canUseFullScreenIntent() && !pr.getBoolean("fsiAsked", false) && Store.setupDone(this)) {
+                    pr.edit().putBoolean("fsiAsked", true).apply()
+                    android.widget.Toast.makeText(this, "Please Allow Full Screen Notifications So New Orders Show On The Locked Screen", android.widget.Toast.LENGTH_LONG).show()
+                    startActivity(Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + packageName)))
+                }
+            }
+        } catch (e: Throwable) {}
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -92,5 +123,6 @@ class MainActivity : FlutterFragmentActivity() {
         super.onResume()
         LocationService.sync(this)
         try { ch?.invokeMethod("resumed", null) } catch (e: Exception) {}
+        askFullScreen()
     }
 }
