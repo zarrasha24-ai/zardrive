@@ -361,6 +361,7 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
 // Update 600 published to live by the owner (4 Dec 2026).
 /** Update 600: plays the phone's ringtone for a new order or ride request (30 seconds at most) and reports what the phone did (no personal data). */
 object RingPlayer {
+    // update 602 published to live by the owner (4 Dec 2026).
     // update 602 (owner, 4 Dec 2026: still no ring — the phone reported "ring true, ringer normal, ring volume 15"): the phone's own ringtone is a
     // music file this app may not read on Samsung, so Android played nothing. The app now plays its own Zarrasha ring (inside the app) on the
     // ring volume, looping for up to 30 seconds, and stops when the rider answers.
