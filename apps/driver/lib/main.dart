@@ -227,8 +227,15 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void _foodPush() { final t = Push.token; if (foodApp && t != null && t.isNotEmpty) food.invokeMethod('pushToken', {'push': t}).catchError((_) {}); }
 
   // update 446: hand the push token to the page (only token characters ever go into the script)
+  // update 581: the page hears whether this phone has a push address, and the problem if not (also every 30 seconds with the phone status)
+  void _pushInfo() {
+    web.runJavaScript('window.zrPushInfo && window.zrPushInfo(${jsonEncode({'on': Push.on, 'ok': Push.token != null, 'err': Push.err, 'perm': Push.perm})})').catchError((_) {});
+  }
+
   void _pushToPage() {
     _foodPush();
+    // update 581: the page hears whether this phone has a push address, and the problem if not
+    _pushInfo();
     final t = Push.token;
     if (t == null || !RegExp(r'^[A-Za-z0-9:_\-]{20,255}$').hasMatch(t)) return;
     web.runJavaScript("window.zrPushToken && window.zrPushToken('$t')").catchError((_) {});
@@ -251,6 +258,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     final st = await _nat('status'), dev = await _nat('device');
     // battery saver flag for every screen (the ZarRide trip map follows less often below 20 % battery)
     await _toPage('window.zrSaver = ${st['saver'] == true}; window.zrNatSet && window.zrNatSet(${jsonEncode({'st': st, 'dev': dev, 'ver': st['version'] ?? ''})})');
+    _pushInfo();
   }
   // ---- Shorebird (owner, 3 Dec 2026: "check why Shorebird is not pushing the update"): the rider app keeps running for duty, so a downloaded
   // patch was never applied. The app now checks and downloads, then the page offers "Update Ready · Restart Now"; the menu shows the patch number.
