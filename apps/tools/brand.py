@@ -90,6 +90,8 @@ if os.environ.get('FOOD') == '1' and app == 'driver':
         (kt.parent / f).write_text((kit / f).read_text().replace('__PKG__', pkg))
     (res / 'drawable').mkdir(parents=True, exist_ok=True)
     shutil.copy(kit / 'ic_stat.xml', res / 'drawable' / 'ic_stat.xml')
+    (res / 'raw').mkdir(parents=True, exist_ok=True)   # update 601 (owner, 4 Dec 2026): our own ride and order ring, inside the app
+    shutil.copy(kit / 'zr_ring.ogg', res / 'raw' / 'zr_ring.ogg')
     m = man.read_text()
     more = ['ACCESS_BACKGROUND_LOCATION', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_LOCATION', 'RECEIVE_BOOT_COMPLETED', 'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
             'WAKE_LOCK', 'VIBRATE', 'CAMERA', 'USE_FULL_SCREEN_INTENT', 'ACCESS_NETWORK_STATE']

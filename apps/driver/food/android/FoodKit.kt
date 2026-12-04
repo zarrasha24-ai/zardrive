@@ -361,7 +361,10 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
 // Update 600 published to live by the owner (4 Dec 2026).
 /** Update 600: plays the phone's ringtone for a new order or ride request (30 seconds at most) and reports what the phone did (no personal data). */
 object RingPlayer {
-    private var r: android.media.Ringtone? = null
+    // update 602 (owner, 4 Dec 2026: still no ring — the phone reported "ring true, ringer normal, ring volume 15"): the phone's own ringtone is a
+    // music file this app may not read on Samsung, so Android played nothing. The app now plays its own Zarrasha ring (inside the app) on the
+    // ring volume, looping for up to 30 seconds, and stops when the rider answers.
+    private var mp: android.media.MediaPlayer? = null
     private var vib: android.os.Vibrator? = null
     private val h = android.os.Handler(Looper.getMainLooper())
     private val stopper = Runnable { stop(null) }
@@ -369,25 +372,28 @@ object RingPlayer {
         h.post {
             try {
                 stop(null)
-                val uri = RingtoneManager.getActualDefaultRingtoneUri(c, RingtoneManager.TYPE_RINGTONE) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                val t = RingtoneManager.getRingtone(c.applicationContext, uri)
-                t.audioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
-                if (Build.VERSION.SDK_INT >= 28) t.isLooping = true
-                t.play(); r = t
+                val p = android.media.MediaPlayer()
+                p.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                p.setDataSource(c.applicationContext, android.net.Uri.parse("android.resource://" + c.packageName + "/" + R.raw.zr_ring))
+                p.isLooping = true
+                p.setOnErrorListener { _, w, x -> report(c, "ring player error $w $x"); true }
+                p.prepare(); p.start(); mp = p
                 @Suppress("DEPRECATION")
                 val v = c.getSystemService(Context.VIBRATOR_SERVICE) as android.os.Vibrator
                 if (Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 800, 400), 0))
                 else { @Suppress("DEPRECATION") v.vibrate(longArrayOf(0, 800, 400), 0) }
                 vib = v
                 h.removeCallbacks(stopper); h.postDelayed(stopper, 30_000L)
-            } catch (e: Exception) { report(c, "ringtone failed " + (e.message ?: "").take(100)) }
+                report(c, "ring playing")
+            } catch (e: Exception) { report(c, "ring failed " + e.javaClass.simpleName + " " + (e.message ?: "").take(100)) }
         }
     }
     fun stop(c: Context?) {
         h.post {
-            try { r?.stop() } catch (e: Exception) {}
+            try { mp?.stop() } catch (e: Exception) {}
+            try { mp?.release() } catch (e: Exception) {}
             try { vib?.cancel() } catch (e: Exception) {}
-            r = null; vib = null; h.removeCallbacks(stopper)
+            mp = null; vib = null; h.removeCallbacks(stopper)
         }
     }
     fun state(c: Context, channel: String): String = try {
