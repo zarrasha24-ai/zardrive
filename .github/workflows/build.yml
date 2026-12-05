@@ -37,6 +37,8 @@ jobs:
           # New app id, installs beside the other apps; push stays off until the owner registers this app id in Firebase.
           - { app: passenger, apk: Zarrasha-Rides-One-Beta, fbapp: '', tag: one-beta, label: Zarrasha Rides Beta, appid: com.zarrasha.one.beta,
               defines: '--dart-define=START_URL=https://zarrasha.store/go --dart-define=OUR_HOST=zarrasha.store --dart-define=ALSO_HOSTS=www.zarrasha.store,admin.zarrasha.com --dart-define="APP_TITLE=Zarrasha Rides" --dart-define=BRAND_COLOR=4291559963' }
+          # update 651 (owner: "map still blank, screen hard, single click stuck, slow"): the one app runs WITHOUT the native Google map layer
+          # (transparent page over a native map made taps slow and the map stayed blank); ZarRide uses its own web map inside the app.
           # update 640 (owner, 5 Dec 2026: "Main Zarrasha Rides main native apk"): the MAIN one app "Zarrasha Rides" (live), same code as the beta.
           # Opens zarrasha.store/go (live food and live rides, one sign-in). Own app id, installs beside the other apps; push off until registered in Firebase.
           - { app: passenger, apk: Zarrasha-Rides-App, fbapp: '', tag: one-live, label: Zarrasha Rides, appid: com.zarrasha.rides.app,
@@ -65,7 +67,7 @@ jobs:
           if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/zarride.jks" && echo "ZR_KEY_FILE=$RUNNER_TEMP/zarride.jks" >> "$GITHUB_ENV" && echo "Signing key: fixed"; else echo "Signing key: temporary (secret ZARRIDE_KEYSTORE not added yet)"; fi
       - name: Add the app name, icon, id and permissions
         env:
-          GOOGLE_MAPS_KEY: ${{ (matrix.tag == 'one-live' || matrix.tag == 'one-beta' || matrix.tag == 'rides-beta' || matrix.tag == 'zarride-pilot' || matrix.tag == 'rider-beta' || matrix.tag == 'rider-live') && secrets.GOOGLE_MAPS_KEY || '' }}
+          GOOGLE_MAPS_KEY: ${{ (matrix.tag == 'rides-beta' || matrix.tag == 'zarride-pilot' || matrix.tag == 'rider-beta' || matrix.tag == 'rider-live') && secrets.GOOGLE_MAPS_KEY || '' }}
           FOOD: ${{ matrix.food || '' }}
         run: python3 apps/tools/brand.py ${{ matrix.app }} "${{ matrix.label }}" "${{ matrix.appid }}"
       - name: Shorebird app id (rider app)
@@ -85,7 +87,7 @@ jobs:
           IS_PATCH: ${{ contains(github.event.head_commit.message, '[patch]') && '1' || '0' }}
           IS_PILOT: ${{ contains(github.event.head_commit.message, '[pilot]') && '1' || '0' }}
           IS_RLIVE: ${{ contains(github.event.head_commit.message, '[rider-live]') && '1' || '0' }}
-          HAS_GMAP: ${{ (matrix.tag == 'one-live' || matrix.tag == 'one-beta' || matrix.tag == 'rides-beta' || matrix.tag == 'zarride-pilot' || matrix.tag == 'rider-beta' || matrix.tag == 'rider-live') && secrets.GOOGLE_MAPS_KEY != '' && '1' || '0' }}   # ZarRide apps (beta and live pilot): Google's free in-app map (owner, 30 Nov 2026); web pages keep ZarRide's own free map
+          HAS_GMAP: ${{ (matrix.tag == 'rides-beta' || matrix.tag == 'zarride-pilot' || matrix.tag == 'rider-beta' || matrix.tag == 'rider-live') && secrets.GOOGLE_MAPS_KEY != '' && '1' || '0' }}   # ZarRide apps (beta and live pilot): Google's free in-app map (owner, 30 Nov 2026); web pages keep ZarRide's own free map
         run: |
           flutter pub get
           flutter analyze --no-fatal-infos --no-fatal-warnings || true
