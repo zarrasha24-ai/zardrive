@@ -152,7 +152,7 @@ object Phone {
         val (pct, ch) = charge(c)
         return "{\"native\":1,\"flutter\":1,\"version\":\"${version(c)}\",\"notifications\":${notifications(c)},\"location\":${location(c)}," +
             "\"precise\":${precise(c)},\"background\":${background(c)},\"gps\":${gps(c)},\"battery\":${battery(c)},\"internet\":${internet(c)}," +
-            "\"push\":${push(c)},\"ok\":${allGood(c)},\"charge\":$pct,\"charging\":$ch,\"saver\":${saver(c)}}"
+            "\"push\":${push(c)},\"ok\":${allGood(c)},\"charge\":$pct,\"charging\":$ch,\"saver\":${saver(c)},\"act\":\"${AlertAct.get(c)}\"}"
     }
     private fun push(c: Context) = Store.push(c)
     fun device(c: Context): String {
@@ -320,6 +320,13 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
 
     private fun show(m: com.google.firebase.messaging.RemoteMessage) {
         val d = m.data
+        // update 610 (owner, 5 Dec 2026: "still ringing after the order was cancelled"): the server says when a request is cancelled or taken;
+        // the ring stops at once and the alert for that request is removed.
+        if ((d["type"] ?: "") == "closed") {
+            val k = d["trip"] ?: d["order_id"] ?: ""
+            if (k.isNotEmpty()) NotificationManagerCompat.from(this).cancel(7000 + (k.hashCode() and 0xFFFF))
+            RingPlayer.stop(this); RingPlayer.report(this, "stopped by request closed"); return
+        }
         val title = (m.notification?.title ?: d["title"] ?: "").trim()
         val body = (m.notification?.body ?: d["body"] ?: "").trim()
         if (title.isEmpty() && body.isEmpty()) return
@@ -342,6 +349,16 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
         if (Build.VERSION.SDK_INT < 26) {   // older phones: sound and vibration come from the notification itself
             b.setSound(RingtoneManager.getDefaultUri(if (ring) RingtoneManager.TYPE_RINGTONE else RingtoneManager.TYPE_NOTIFICATION))
                 .setVibrate(longArrayOf(0, 800, 400, 800, 400, 800))
+        }
+        if (ring) {   // update 610 (owner: "order details on the screen like pick-up, drop, Skip and Accept"): buttons right on the alert
+            val skip = PendingIntent.getBroadcast(this, id + 2, Intent(this, RingAction::class.java).putExtra("nid", id),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val trip = d["trip"] ?: ""
+            fun act(kind: String, rq: Int) = PendingIntent.getActivity(this, id + rq, Intent(this, MainActivity::class.java)
+                .putExtra("zr_act", kind).putExtra("zr_trip", trip).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            if (type == "request" && trip.isNotEmpty()) b.addAction(0, "Accept", act("accept", 3))
+            b.addAction(0, "Open Order", if (trip.isNotEmpty()) act("open", 4) else open).addAction(0, "Skip", skip)
         }
         if (ring) b.setTimeoutAfter(120_000L)   // update 609 (owner: ring ok but no notification on the screen): the alert stays 2 minutes; the ring itself is 15 seconds (RingPlayer)
         // owner (4 Dec 2026: rings but nothing on the screen when the phone is locked): a ringing alert also opens the app over the locked
@@ -410,7 +427,7 @@ object RingPlayer {
                 if (Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 800, 400), 0))
                 else { @Suppress("DEPRECATION") v.vibrate(longArrayOf(0, 800, 400), 0) }
                 vib = v
-                h.removeCallbacks(stopper); h.postDelayed(stopper, 15_000L)   // update 608 (owner: very long ringing): 15 seconds at most
+                h.removeCallbacks(stopper); h.postDelayed(stopper, 10_000L)   // update 610 (owner: ring only 10 seconds); was 15 (608)
                 p.setVolume(1f, 1f)
                 val am = c.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
                 report(c, "ring playing alarm vol " + am.getStreamVolume(android.media.AudioManager.STREAM_ALARM) + "/" + am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM))
@@ -437,5 +454,26 @@ object RingPlayer {
     } catch (e: Exception) { "state failed" }
     fun report(c: Context, s: String) {
         thread { try { Net.post(c, "/zr-rider/notices?pd=" + URLEncoder.encode("push " + s, "UTF-8"), mapOf("x" to "1")) } catch (e: Exception) {} }
+    }
+}
+
+/** Update 610: the Skip button on a ringing alert stops the ring and removes the alert (the request stays on the Hotspot). */
+class RingAction : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        RingPlayer.stop(c); RingPlayer.report(c, "stopped by skip on alert")
+        try { NotificationManagerCompat.from(c).cancel(i.getIntExtra("nid", 0)) } catch (e: Exception) {}
+    }
+}
+
+/** Update 610: Accept or Open Order pressed on the alert. Kept for 90 seconds; the rider page reads it from the app status and acts once. */
+object AlertAct {
+    fun set(c: Context, kind: String, trip: String) {
+        if (!Regex("^(accept|open)$").matches(kind) || !Regex("^[0-9]{1,12}$").matches(trip)) return
+        c.getSharedPreferences("zr", Context.MODE_PRIVATE).edit().putString("alertAct", kind + ":" + trip + ":" + System.currentTimeMillis()).apply()
+    }
+    fun get(c: Context): String {
+        val v = c.getSharedPreferences("zr", Context.MODE_PRIVATE).getString("alertAct", "") ?: ""
+        val at = v.substringAfterLast(":", "0").toLongOrNull() ?: 0L
+        return if (v.isNotEmpty() && System.currentTimeMillis() - at < 90_000L) v else ""
     }
 }

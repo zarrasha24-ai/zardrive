@@ -45,6 +45,13 @@ class MainActivity : FlutterFragmentActivity() {
     private fun overLock(i: Intent?) {
         val on = (i?.getIntExtra("zr_alert", 0) ?: 0) == 1
         if (on) { alertOpen = true; i?.removeExtra("zr_alert") }
+        // update 610: Accept / Open Order pressed on the alert — stop the ring and let the rider page act on that request
+        val act = i?.getStringExtra("zr_act") ?: ""
+        if (act.isNotEmpty()) {
+            AlertAct.set(this, act, i?.getStringExtra("zr_trip") ?: ""); i?.removeExtra("zr_act")
+            stopRings("stopped by " + act + " on alert")
+            try { ch?.invokeMethod("resumed", null) } catch (e: Exception) {}
+        }
         try {
             if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(on); setTurnScreenOn(on) }
             else {

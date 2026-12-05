@@ -100,6 +100,7 @@ if os.environ.get('FOOD') == '1' and app == 'driver':
     th = 'android:theme="@android:style/Theme.Material.Light.NoActionBar"'
     parts = ('        <service android:name=".LocationService" android:exported="false" android:foregroundServiceType="location"/>\n'
              '        <receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter></receiver>\n'
+             '        <receiver android:name=".RingAction" android:exported="false"/>\n'
              f'        <activity android:name=".SetupActivity" android:exported="false" {th}/>\n'
              f'        <activity android:name=".PhoneCheckActivity" android:exported="false" {th}/>\n')
     parts += '        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="orders"/>\n'   # order alerts ring loud
