@@ -23,8 +23,9 @@ jobs:
               defines: '--dart-define=START_URL=https://admin.zarrasha.com/beta/rides-driver/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Driver Beta" --dart-define=BRAND_COLOR=4291559963' }
           # owner, 2 Dec 2026: one rider app for every rider — the Zarrasha Food rider app in Flutter (Google's map, Shorebird). BETA:
           # same app id and test key as the Kotlin Zarrasha Rider BETA app, so it installs over it; opens admin.zarrasha.com/beta/rider/
-          - { app: driver, apk: Zarrasha-Rider-BETA-Flutter, fbapp: '', tag: rider-beta, label: Zarrasha Rider BETA, appid: com.zarrasha.rider.beta, sb: beta, food: '1',
-              defines: '--build-name=2.1.0 --dart-define=FOOD=1 --dart-define=FOOD_BASE=https://admin.zarrasha.com/beta --dart-define=START_URL=https://admin.zarrasha.com/beta/rider/?app=native --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=Zarrasha Rider" --dart-define=BRAND_COLOR=4291367698' }
+          - { app: driver, apk: Zarrasha-Rider-BETA-Flutter, fbapp: '1:1019886909408:android:322c46c72a5aa18e015d85', tag: rider-beta, label: Zarrasha Rider BETA, appid: com.zarrasha.rider.beta, sb: beta, food: '1',
+              defines: '--build-name=2.1.0 --dart-define=FOOD=1 --dart-define=FOOD_BASE=https://admin.zarrasha.com/beta --dart-define=START_URL=https://admin.zarrasha.com/beta/rider/?app=native --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=Zarrasha Rider" --dart-define=BRAND_COLOR=4291367698 --dart-define=FB_SENDER=1019886909408 --dart-define=FB_PROJECT=zarrasha-a6e5c' }
+          # update 607 (owner, 5 Dec 2026): the BETA app is registered in Firebase project zarrasha (com.zarrasha.rider.beta), so beta riders get pushes and rings too
           # LIVE (owner, 2 Dec 2026: "create for live as well"): same app id and test key as the Kotlin Zarrasha Rider app on riders' phones,
           # opens admin.zarrasha.com/rider/. The APK waits on its own release page; riders get the link only after the owner's "publish".
           # Order alerts: Firebase project of the Kotlin app; on only when the owner adds the repo secret FIREBASE_FOOD_API_KEY.
@@ -69,7 +70,7 @@ jobs:
         working-directory: apps/${{ matrix.app }}
         env:
           ZR_KEY_PASS: ${{ secrets.ZARRIDE_KEY_PASS }}
-          FB_KEY: ${{ matrix.tag == 'rider-live' && secrets.FIREBASE_FOOD_API_KEY || (matrix.fbapp != '' && matrix.tag != 'rider-live' && secrets.FIREBASE_API_KEY || '') }}   # update 446: Firebase push (client key from the repo secret; empty = push off)
+          FB_KEY: ${{ (matrix.tag == 'rider-live' || matrix.tag == 'rider-beta') && secrets.FIREBASE_FOOD_API_KEY || (matrix.fbapp != '' && matrix.tag != 'rider-live' && secrets.FIREBASE_API_KEY || '') }}   # update 446: Firebase push (client key from the repo secret; empty = push off)
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
           IS_PATCH: ${{ contains(github.event.head_commit.message, '[patch]') && '1' || '0' }}
           IS_PILOT: ${{ contains(github.event.head_commit.message, '[pilot]') && '1' || '0' }}
