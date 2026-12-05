@@ -20,6 +20,8 @@ import 'push.dart';
 const String startUrl = String.fromEnvironment('START_URL', defaultValue: 'https://zardrive.zarrasha.com/app');
 const String ourHost = String.fromEnvironment('OUR_HOST', defaultValue: 'zardrive.zarrasha.com');
 const String appTitle = String.fromEnvironment('APP_TITLE', defaultValue: 'ZarDrive');
+// update 628 (one app "Zarrasha Rides"): more of our own addresses that open inside the app (comma list, e.g. zarrasha.store); empty in other builds
+const String alsoHosts = String.fromEnvironment('ALSO_HOSTS');
 // GMAP=1 when the build has a Google Maps key: the web screens may then open Google's native map (free inside the app)
 const bool gmapOn = String.fromEnvironment('GMAP') == '1' || String.fromEnvironment('GMAP') == 'true';
 // Pilot builds show a small "Pilot Test Run" label in the corner (empty in other builds)
@@ -89,7 +91,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   bool offline = false;
   DateTime? lastBack;
 
-  bool _isOurs(Uri u) => u.host == ourHost || u.host.endsWith('openstreetmap.org') || u.host == 'unpkg.com' || u.host.endsWith('googleapis.com') || u.host.endsWith('gstatic.com') || u.host.endsWith('google.com');
+  bool _isOurs(Uri u) => u.host == ourHost || (alsoHosts.isNotEmpty && alsoHosts.split(',').contains(u.host)) || u.host.endsWith('openstreetmap.org') || u.host == 'unpkg.com' || u.host.endsWith('googleapis.com') || u.host.endsWith('gstatic.com') || u.host.endsWith('google.com');
 
   Future<void> _openOutside(Uri u) async {
     if (!await launchUrl(u, mode: LaunchMode.externalApplication)) {
