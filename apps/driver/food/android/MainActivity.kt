@@ -31,8 +31,20 @@ class MainActivity : FlutterFragmentActivity() {
     // owner (4 Dec 2026): a new order or ride request shows over the locked screen (opened by the ringing alert); a normal open does not.
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); overLock(intent) }
 
+    // update 608 (owner, 5 Dec 2026: "when the app is opened the ring should stop"): opening the app stops the ring, except the moment the
+    // ringing alert itself opens the app over the locked screen (that is not the rider opening it).
+    private var alertOpen = false
+    private fun stopRings(why: String) {
+        RingPlayer.stop(this); RingPlayer.report(this, why)
+        try {
+            val nm = getSystemService(android.app.NotificationManager::class.java)
+            if (android.os.Build.VERSION.SDK_INT >= 26) nm.activeNotifications.filter { it.notification.channelId == Channels.FOOD || it.notification.channelId == Channels.RIDES || it.notification.channelId == Channels.FOOD2 || it.notification.channelId == Channels.RIDES2 }.forEach { nm.cancel(it.tag, it.id) }
+        } catch (e: Throwable) {}
+    }
+
     private fun overLock(i: Intent?) {
         val on = (i?.getIntExtra("zr_alert", 0) ?: 0) == 1
+        if (on) { alertOpen = true; i?.removeExtra("zr_alert") }
         try {
             if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(on); setTurnScreenOn(on) }
             else {
@@ -106,14 +118,7 @@ class MainActivity : FlutterFragmentActivity() {
                     res.success(null)
                 }
                 // owner (4 Dec 2026: "when I press Skip it is still ringing"): the rider answered in the app, so the ringing order and ride alerts stop
-                "stopRing" -> {
-                    RingPlayer.stop(a); RingPlayer.report(a, "stopped by answer")   // update 600
-                    try {
-                        val nm = getSystemService(android.app.NotificationManager::class.java)
-                        if (android.os.Build.VERSION.SDK_INT >= 26) nm.activeNotifications.filter { it.notification.channelId == Channels.FOOD || it.notification.channelId == Channels.RIDES || it.notification.channelId == Channels.FOOD2 || it.notification.channelId == Channels.RIDES2 }.forEach { nm.cancel(it.tag, it.id) }
-                    } catch (e: Throwable) {}
-                    res.success(null)
-                }
+                "stopRing" -> { stopRings("stopped by answer"); res.success(null) }   // update 600 / 608
                 "background" -> { moveTaskToBack(true); res.success(null) }   // back on the main screen: keep running (duty continues)
                 // owner (3 Dec 2026): "Update Ready · Restart Now" — a fresh start applies the downloaded Shorebird patch; duty and location come back on open
                 "restart" -> {
@@ -133,6 +138,7 @@ class MainActivity : FlutterFragmentActivity() {
         super.onResume()
         LocationService.sync(this)
         try { ch?.invokeMethod("resumed", null) } catch (e: Exception) {}
+        if (alertOpen) alertOpen = false else if (RingPlayer.ringing()) stopRings("stopped by app open")   // update 608
         askFullScreen()
     }
 }

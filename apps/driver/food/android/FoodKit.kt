@@ -343,7 +343,7 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
             b.setSound(RingtoneManager.getDefaultUri(if (ring) RingtoneManager.TYPE_RINGTONE else RingtoneManager.TYPE_NOTIFICATION))
                 .setVibrate(longArrayOf(0, 800, 400, 800, 400, 800))
         }
-        if (ring) b.setTimeoutAfter(30_000L)
+        if (ring) b.setTimeoutAfter(15_000L)   // update 608: the repeating alert sound also ends after 15 seconds
         // owner (4 Dec 2026: rings but nothing on the screen when the phone is locked): a ringing alert also opens the app over the locked
         // screen (full-screen alert, like a phone call), so the rider sees the order without unlocking first.
         // Published to live by the owner (4 Dec 2026).
@@ -410,7 +410,7 @@ object RingPlayer {
                 if (Build.VERSION.SDK_INT >= 26) v.vibrate(android.os.VibrationEffect.createWaveform(longArrayOf(0, 800, 400), 0))
                 else { @Suppress("DEPRECATION") v.vibrate(longArrayOf(0, 800, 400), 0) }
                 vib = v
-                h.removeCallbacks(stopper); h.postDelayed(stopper, 30_000L)
+                h.removeCallbacks(stopper); h.postDelayed(stopper, 15_000L)   // update 608 (owner: very long ringing): 15 seconds at most
                 p.setVolume(1f, 1f)
                 val am = c.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
                 report(c, "ring playing alarm vol " + am.getStreamVolume(android.media.AudioManager.STREAM_ALARM) + "/" + am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM))
@@ -418,6 +418,7 @@ object RingPlayer {
         }
     }
     fun stop(c: Context?) { h.post { stopNow() } }
+    fun ringing(): Boolean = mp != null   // update 608
     private fun stopNow() {
         try { mp?.stop() } catch (e: Exception) {}
         try { mp?.release() } catch (e: Exception) {}
