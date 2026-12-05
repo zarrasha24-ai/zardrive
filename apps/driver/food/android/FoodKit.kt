@@ -367,7 +367,9 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
         if (ring) {
             val full = PendingIntent.getActivity(this, id + 1, Intent(this, MainActivity::class.java).putExtra("zr_alert", 1)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            b.setFullScreenIntent(full, true)
+            // update 613 (owner, 5 Dec 2026: "the app opens by itself; first the notification for 10 seconds, the app opens when I tap it"):
+            // no full-screen opening any more — the alert lights the screen and shows on the lock screen with Accept / Open Order / Skip
+            if (false) b.setFullScreenIntent(full, true)
         }
         val n = b.build()
         // update 609: no repeating alert sound (the app's own 15-second ring does the ringing), so the alert can stay on the screen

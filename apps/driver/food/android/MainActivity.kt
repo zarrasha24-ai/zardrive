@@ -65,6 +65,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     // Android 14 and newer: full-screen alerts need the rider's permission once (Settings › Full Screen Notifications). Asked once, then never again.
     private fun askFullScreen() {
+        if (true) return   // update 613: the app no longer opens by itself, so it no longer asks for Full Screen Notifications
         try {
             if (android.os.Build.VERSION.SDK_INT >= 34) {
                 val nm = getSystemService(android.app.NotificationManager::class.java)
