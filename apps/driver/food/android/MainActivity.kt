@@ -43,7 +43,8 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private fun overLock(i: Intent?) {
-        val on = (i?.getIntExtra("zr_alert", 0) ?: 0) == 1
+        // update 611 (owner: "if the screen is locked"): Accept / Open Order on the alert also open over the locked screen, without unlocking first
+        val on = (i?.getIntExtra("zr_alert", 0) ?: 0) == 1 || !(i?.getStringExtra("zr_act") ?: "").isEmpty()
         if (on) { alertOpen = true; i?.removeExtra("zr_alert") }
         // update 610: Accept / Open Order pressed on the alert — stop the ring and let the rider page act on that request
         val act = i?.getStringExtra("zr_act") ?: ""
