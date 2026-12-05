@@ -61,7 +61,7 @@ jobs:
           if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/zarride.jks" && echo "ZR_KEY_FILE=$RUNNER_TEMP/zarride.jks" >> "$GITHUB_ENV" && echo "Signing key: fixed"; else echo "Signing key: temporary (secret ZARRIDE_KEYSTORE not added yet)"; fi
       - name: Add the app name, icon, id and permissions
         env:
-          GOOGLE_MAPS_KEY: ${{ (matrix.tag == 'rides-beta' || matrix.tag == 'zarride-pilot' || matrix.tag == 'rider-beta' || matrix.tag == 'rider-live') && secrets.GOOGLE_MAPS_KEY || '' }}
+          GOOGLE_MAPS_KEY: ${{ (matrix.tag == 'one-beta' || matrix.tag == 'rides-beta' || matrix.tag == 'zarride-pilot' || matrix.tag == 'rider-beta' || matrix.tag == 'rider-live') && secrets.GOOGLE_MAPS_KEY || '' }}
           FOOD: ${{ matrix.food || '' }}
         run: python3 apps/tools/brand.py ${{ matrix.app }} "${{ matrix.label }}" "${{ matrix.appid }}"
       - name: Shorebird app id (rider app)
