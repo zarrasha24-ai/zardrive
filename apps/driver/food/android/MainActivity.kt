@@ -143,6 +143,16 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    // update 614 (owner, 5 Dec 2026: "the screen does not lock while the app is open"): when the rider leaves the app or the screen goes off,
+    // the app no longer shows over the lock screen, so the power button always locks the phone.
+    override fun onPause() {
+        super.onPause()
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(false); setTurnScreenOn(false) }
+            else { @Suppress("DEPRECATION") window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON) }
+        } catch (e: Throwable) {}
+    }
+
     override fun onResume() {
         super.onResume()
         LocationService.sync(this)
