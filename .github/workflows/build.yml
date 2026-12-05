@@ -36,11 +36,11 @@ jobs:
           # update 636 (owner "publish"): opens zarrasha.store/go, so food and rides share ONE sign-in and ONE profile.
           # New app id, installs beside the other apps; push stays off until the owner registers this app id in Firebase.
           - { app: passenger, apk: Zarrasha-Rides-One-Beta, fbapp: '', tag: one-beta, label: Zarrasha Rides Beta, appid: com.zarrasha.one.beta,
-              defines: '--dart-define=START_URL=https://zarrasha.store/go --dart-define=OUR_HOST=zarrasha.store --dart-define=ALSO_HOSTS=www.zarrasha.store,admin.zarrasha.com --dart-define="APP_TITLE=Zarrasha Rides" --dart-define=BRAND_COLOR=4291367698' }
+              defines: '--dart-define=START_URL=https://zarrasha.store/go --dart-define=OUR_HOST=zarrasha.store --dart-define=ALSO_HOSTS=www.zarrasha.store,admin.zarrasha.com --dart-define="APP_TITLE=Zarrasha Rides" --dart-define=BRAND_COLOR=4291559963' }
           # update 640 (owner, 5 Dec 2026: "Main Zarrasha Rides main native apk"): the MAIN one app "Zarrasha Rides" (live), same code as the beta.
           # Opens zarrasha.store/go (live food and live rides, one sign-in). Own app id, installs beside the other apps; push off until registered in Firebase.
           - { app: passenger, apk: Zarrasha-Rides-App, fbapp: '', tag: one-live, label: Zarrasha Rides, appid: com.zarrasha.rides.app,
-              defines: '--dart-define=START_URL=https://zarrasha.store/go --dart-define=OUR_HOST=zarrasha.store --dart-define=ALSO_HOSTS=www.zarrasha.store,admin.zarrasha.com --dart-define="APP_TITLE=Zarrasha Rides" --dart-define=BRAND_COLOR=4291367698' }
+              defines: '--dart-define=START_URL=https://zarrasha.store/go --dart-define=OUR_HOST=zarrasha.store --dart-define=ALSO_HOSTS=www.zarrasha.store,admin.zarrasha.com --dart-define="APP_TITLE=Zarrasha Rides" --dart-define=BRAND_COLOR=4291559963' }
           - { app: passenger, apk: ZarRide-Pilot, fbapp: '1:540277230178:android:e2cf04684a1af561411f3b', tag: zarride-pilot, label: ZarRide Pilot, appid: com.zarrasha.zarride.pilot,
               defines: '--dart-define=START_URL=https://admin.zarrasha.com/rides/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define=APP_TITLE=ZarRide --dart-define="PILOT_TAG=PILOT TEST RUN" --dart-define=BRAND_COLOR=4291559963' }
           - { app: driver, apk: ZarRide-Driver-Pilot, fbapp: '1:540277230178:android:410cd7e38073f5a6411f3b', tag: zarride-pilot, label: ZarRide Driver Pilot, appid: com.zarrasha.zarride.driver.pilot, sb: '',
