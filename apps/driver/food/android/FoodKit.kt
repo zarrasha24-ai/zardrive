@@ -358,7 +358,14 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
         NotificationManagerCompat.from(this).notify(id, n)
         // update 600 (owner, 4 Dec 2026: still no ring): the app itself now plays the phone's ringtone for a new order or ride request (up to 30 seconds,
         // stops on Skip / Accept), and tells the server what the phone did, so the admin can see why a phone stays silent.
-        // update 603: the notification itself rings (Zarrasha ring channel) and pops up; the separate player is no longer used
+        // update 603: the notification itself rings (Zarrasha ring channel) and pops up
+        // update 605 (owner, 5 Dec 2026: notification arrives but no ring): the phone reported ring volume 15 but notification volume 2 — Samsung plays
+        // the ring channel at the notification volume, so it was almost silent. The app now also plays the Zarrasha tone itself on the alarm volume
+        // (looping, 30 seconds at most, stops on Accept / Skip / Open) whenever the ringer is on Normal. Silent and Vibrate phones only vibrate.
+        if (ring) {
+            val am = getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+            if (am.ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL) RingPlayer.start(this)
+        }
         RingPlayer.report(this, "got " + type + " ring " + ring + " " + RingPlayer.state(this, channel))
     }
 
@@ -390,7 +397,8 @@ object RingPlayer {
             try {
                 stop(null)
                 val p = android.media.MediaPlayer()
-                p.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                // update 605: alarm volume (the notification volume is often set low, e.g. 2 of 15 on the owner's Samsung)
+                p.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
                 p.setDataSource(c.applicationContext, android.net.Uri.parse("android.resource://" + c.packageName + "/" + R.raw.zr_ring))
                 p.isLooping = true
                 p.setOnErrorListener { _, w, x -> report(c, "ring player error $w $x"); true }
@@ -401,7 +409,9 @@ object RingPlayer {
                 else { @Suppress("DEPRECATION") v.vibrate(longArrayOf(0, 800, 400), 0) }
                 vib = v
                 h.removeCallbacks(stopper); h.postDelayed(stopper, 30_000L)
-                report(c, "ring playing")
+                p.setVolume(1f, 1f)
+                val am = c.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+                report(c, "ring playing alarm vol " + am.getStreamVolume(android.media.AudioManager.STREAM_ALARM) + "/" + am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM))
             } catch (e: Exception) { report(c, "ring failed " + e.javaClass.simpleName + " " + (e.message ?: "").take(100)) }
         }
     }
@@ -420,6 +430,7 @@ object RingPlayer {
         val ch = if (Build.VERSION.SDK_INT >= 26) nm.getNotificationChannel(channel) else null
         "ch " + (ch?.importance ?: -1) + " snd " + (ch?.sound != null) + " on " + nm.areNotificationsEnabled() + " dnd " + nm.currentInterruptionFilter +
             " ringer " + am.ringerMode + " vol " + am.getStreamVolume(android.media.AudioManager.STREAM_RING) + "/" + am.getStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION) +
+            " alarm " + am.getStreamVolume(android.media.AudioManager.STREAM_ALARM) +
             " locked " + km.isKeyguardLocked + " fsi " + (if (Build.VERSION.SDK_INT >= 34) nm.canUseFullScreenIntent() else true)
     } catch (e: Exception) { "state failed" }
     fun report(c: Context, s: String) {
