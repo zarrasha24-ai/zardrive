@@ -395,7 +395,9 @@ object RingPlayer {
     fun start(c: Context) {
         h.post {
             try {
-                stop(null)
+                // update 606: stop the previous ring right here. Before, stop() queued its own step after this one, so it silenced the new ring
+                // a moment after it started (the phone reported "ring playing" but nothing was heard).
+                stopNow()
                 val p = android.media.MediaPlayer()
                 // update 605: alarm volume (the notification volume is often set low, e.g. 2 of 15 on the owner's Samsung)
                 p.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
@@ -415,13 +417,12 @@ object RingPlayer {
             } catch (e: Exception) { report(c, "ring failed " + e.javaClass.simpleName + " " + (e.message ?: "").take(100)) }
         }
     }
-    fun stop(c: Context?) {
-        h.post {
-            try { mp?.stop() } catch (e: Exception) {}
-            try { mp?.release() } catch (e: Exception) {}
-            try { vib?.cancel() } catch (e: Exception) {}
-            mp = null; vib = null; h.removeCallbacks(stopper)
-        }
+    fun stop(c: Context?) { h.post { stopNow() } }
+    private fun stopNow() {
+        try { mp?.stop() } catch (e: Exception) {}
+        try { mp?.release() } catch (e: Exception) {}
+        try { vib?.cancel() } catch (e: Exception) {}
+        mp = null; vib = null; h.removeCallbacks(stopper)
     }
     fun state(c: Context, channel: String): String = try {
         val nm = c.getSystemService(NotificationManager::class.java)

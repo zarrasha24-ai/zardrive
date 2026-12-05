@@ -49,8 +49,9 @@ class MainActivity : FlutterFragmentActivity() {
             if (android.os.Build.VERSION.SDK_INT >= 34) {
                 val nm = getSystemService(android.app.NotificationManager::class.java)
                 val pr = getSharedPreferences("zr", MODE_PRIVATE)
-                if (!nm.canUseFullScreenIntent() && !pr.getBoolean("fsiAsked", false) && Store.setupDone(this)) {
-                    pr.edit().putBoolean("fsiAsked", true).apply()
+                // update 606: ask again (at most once a day) while it is still off — installing a new APK can switch it off again
+                if (!nm.canUseFullScreenIntent() && System.currentTimeMillis() - pr.getLong("fsiAskedAt", 0L) > 86_400_000L && Store.setupDone(this)) {
+                    pr.edit().putLong("fsiAskedAt", System.currentTimeMillis()).apply()
                     android.widget.Toast.makeText(this, "Please Allow Full Screen Notifications So New Orders Show On The Locked Screen", android.widget.Toast.LENGTH_LONG).show()
                     startActivity(Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + packageName)))
                 }
