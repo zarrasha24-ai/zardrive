@@ -343,7 +343,7 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
             b.setSound(RingtoneManager.getDefaultUri(if (ring) RingtoneManager.TYPE_RINGTONE else RingtoneManager.TYPE_NOTIFICATION))
                 .setVibrate(longArrayOf(0, 800, 400, 800, 400, 800))
         }
-        if (ring) b.setTimeoutAfter(15_000L)   // update 608: the repeating alert sound also ends after 15 seconds
+        if (ring) b.setTimeoutAfter(120_000L)   // update 609 (owner: ring ok but no notification on the screen): the alert stays 2 minutes; the ring itself is 15 seconds (RingPlayer)
         // owner (4 Dec 2026: rings but nothing on the screen when the phone is locked): a ringing alert also opens the app over the locked
         // screen (full-screen alert, like a phone call), so the rider sees the order without unlocking first.
         // Published to live by the owner (4 Dec 2026).
@@ -353,7 +353,7 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
             b.setFullScreenIntent(full, true)
         }
         val n = b.build()
-        if (ring) n.flags = n.flags or Notification.FLAG_INSISTENT   // update 603: the Zarrasha ring repeats until answered (30 s at most)
+        // update 609: no repeating alert sound (the app's own 15-second ring does the ringing), so the alert can stay on the screen
         if (ring) wake()
         NotificationManagerCompat.from(this).notify(id, n)
         // update 600 (owner, 4 Dec 2026: still no ring): the app itself now plays the phone's ringtone for a new order or ride request (up to 30 seconds,
