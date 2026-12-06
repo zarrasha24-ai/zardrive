@@ -1014,6 +1014,13 @@
    "size": "28.0",
    "weight": "",
    "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "26.0",
+   "weight": "",
+   "family": "MaterialIcons"
   }
  ],
  "1-home-b": [
@@ -2001,6 +2008,13 @@
    "t": "",
    "color": "rgb(204, 2, 27)",
    "size": "28.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "26.0",
    "weight": "",
    "family": "MaterialIcons"
   }
@@ -2992,6 +3006,13 @@
    "size": "28.0",
    "weight": "",
    "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "26.0",
+   "weight": "",
+   "family": "MaterialIcons"
   }
  ],
  "1-home-d": [
@@ -3981,6 +4002,13 @@
    "size": "28.0",
    "weight": "",
    "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "26.0",
+   "weight": "",
+   "family": "MaterialIcons"
   }
  ],
  "2-cuisine-list": [
@@ -4197,7 +4225,7 @@
    "family": "MaterialIcons"
   },
   {
-   "t": "Categories",
+   "t": "Choose Your Favourite Category",
    "color": "rgb(20, 19, 19)",
    "size": "20.0",
    "weight": "700",
@@ -7087,6 +7115,13 @@
    "family": "MaterialIcons"
   },
   {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "26.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
    "t": "Home",
    "color": "rgb(18, 24, 40)",
    "size": "13.0",
@@ -7167,6 +7202,13 @@
    "t": "Language",
    "color": "rgb(18, 24, 40)",
    "size": "13.0",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "🇺🇸",
+   "color": "rgb(29, 27, 32)",
+   "size": "15.0",
    "weight": "400",
    "family": "Rubik"
   },
@@ -8216,6 +8258,13 @@
    "family": "MaterialIcons"
   },
   {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "26.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
    "t": "Home",
    "color": "rgb(18, 24, 40)",
    "size": "13.0",
@@ -8347,27 +8396,6 @@
    "size": "13.0",
    "weight": "400",
    "family": "Rubik"
-  },
-  {
-   "t": "Privacy Policy",
-   "color": "rgb(18, 24, 40)",
-   "size": "13.0",
-   "weight": "400",
-   "family": "Rubik"
-  },
-  {
-   "t": "Theme Mode",
-   "color": "rgb(18, 24, 40)",
-   "size": "13.0",
-   "weight": "400",
-   "family": "Rubik"
-  },
-  {
-   "t": "",
-   "color": "rgb(204, 2, 27)",
-   "size": "13.0",
-   "weight": "",
-   "family": "MaterialIcons"
   },
   {
    "t": "",
@@ -9168,6 +9196,13 @@
    "size": "28.0",
    "weight": "",
    "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "26.0",
+   "weight": "",
+   "family": "MaterialIcons"
   }
  ],
  "5-search-restaurants": [
@@ -9364,6 +9399,13 @@
    "t": "",
    "color": "rgb(204, 2, 27)",
    "size": "28.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "26.0",
    "weight": "",
    "family": "MaterialIcons"
   }
