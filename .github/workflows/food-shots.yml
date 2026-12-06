@@ -1,0 +1,76 @@
+name: Food screens pictures
+
+# Native food screens (owner, 6 Dec 2026): every push to the food-native branch draws the Flutter food screens at phone size
+# (390 x 844, real Rubik font, real zarrasha.store data saved just before the test) and keeps the pictures for the side-by-side check.
+on:
+  push:
+    branches: [food-native]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Rubik font
+        run: bash apps/tools/fonts.sh
+      - name: Save today's food data and pictures (same calls the app makes)
+        working-directory: apps/passenger
+        run: |
+          mkdir -p test/fixtures/img
+          key() { printf '%s' "$1" | sed 's/[^A-Za-z0-9]/_/g'; }
+          for p in '/cuisine' '/categories' '/banners' '/restaurants/popular?offset=1&limit=12&filter_data=all' \
+                   '/restaurants/get-restaurants/all?offset=1&limit=50&filter_data=all' '/products/search?name=pizza&offset=1&limit=30' \
+                   '/cuisine/get_restaurants?cuisine_id=6&offset=1&limit=50'; do
+            curl -sf -H 'Accept: application/json' -H 'zoneId: [12,9]' -H 'latitude: 34.0072373' -H 'longitude: 71.5409946' -H 'X-localization: en' \
+              "https://admin.zarrasha.com/api/v1$p" -o "test/fixtures/$(key "$p").json" || echo "could not save $p"
+          done
+          ls -la test/fixtures
+          python3 - <<'PY'
+          import json, glob, re, urllib.request, os
+          urls = set()
+          def walk(o):
+              if isinstance(o, dict):
+                  for k, v in o.items():
+                      if k in ('image_full_url', 'cover_photo_full_url', 'logo_full_url') and isinstance(v, str) and v.startswith('http'): urls.add(v)
+                      else: walk(v)
+              elif isinstance(o, list):
+                  for v in o: walk(v)
+          for f in glob.glob('test/fixtures/*.json'):
+              try: walk(json.load(open(f)))
+              except Exception as e: print('bad json', f, e)
+          n = 0
+          for u in sorted(urls):
+              k = re.sub(r'[^A-Za-z0-9]', '_', u)
+              try:
+                  urllib.request.urlretrieve(u, 'test/fixtures/img/' + k); n += 1
+              except Exception as e: print('no picture', u[-60:], e)
+          print('pictures saved', n, 'of', len(urls))
+          PY
+      - name: Draw the screens
+        working-directory: apps/passenger
+        run: |
+          cp shorebird-main.yaml shorebird.yaml   # the app lists this file as an asset
+          flutter pub get
+          flutter test test/food_shots_test.dart --update-goldens || (echo "TEST FAILED"; exit 1)
+      - name: Keep the pictures on the food-shots branch (one folder per run)
+        run: |
+          mkdir -p /tmp/shots && cp apps/passenger/test/goldens/*.png /tmp/shots/
+          git config user.name "zarrasha24-ai"; git config user.email "320218977+zarrasha24-ai@users.noreply.github.com"
+          git fetch -q origin food-shots && git checkout -q food-shots || git checkout -q --orphan food-shots
+          git rm -rqf . 2>/dev/null || true
+          mkdir -p run-${{ github.run_number }} && cp /tmp/shots/*.png run-${{ github.run_number }}/
+          git add run-${{ github.run_number }} && git commit -qm "Food screens pictures, run ${{ github.run_number }} [skip ci]" && git push -q origin food-shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: food-shots
+          path: apps/passenger/test/goldens/*.png
+          if-no-files-found: warn

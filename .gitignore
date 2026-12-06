@@ -6,3 +6,4 @@ apps/*/android/
 apps/*/.flutter-plugins*
 apps/*/pubspec.lock
 .DS_Store
+apps/passenger/assets/fonts/*.ttf

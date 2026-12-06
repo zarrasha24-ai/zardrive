@@ -36,7 +36,7 @@ jobs:
           # update 636 (owner "publish"): opens zarrasha.store/go, so food and rides share ONE sign-in and ONE profile.
           # New app id, installs beside the other apps; push stays off until the owner registers this app id in Firebase.
           - { app: passenger, apk: Zarrasha-Rides-One-Beta, fbapp: '', tag: one-beta, label: Zarrasha Rides Beta, appid: com.zarrasha.one.beta,
-              defines: '--dart-define=START_URL=https://admin.zarrasha.com/beta/go/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define=ALSO_HOSTS=zarrasha.store,www.zarrasha.store --dart-define="APP_TITLE=Zarrasha Rides Beta" --dart-define=BRAND_COLOR=4291559963' }
+              defines: '--dart-define=FOOD_NATIVE=1 --dart-define=START_URL=https://admin.zarrasha.com/beta/go/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define=ALSO_HOSTS=zarrasha.store,www.zarrasha.store --dart-define="APP_TITLE=Zarrasha Rides Beta" --dart-define=BRAND_COLOR=4291559963' }
           # update 659 (owner, 6 Dec 2026: "share beta zarrasha rides apk"): the BETA one app opens the BETA main screen (admin.zarrasha.com/beta/go/),
           # so beta changes are tested inside an app before "publish"; the live app keeps zarrasha.store/go.
           # update 651 (owner: "map still blank, screen hard, single click stuck, slow"): the one app runs WITHOUT the native Google map layer
@@ -80,6 +80,9 @@ jobs:
         # owner, 2 Dec 2026: Flutter apps are built with Shorebird so small changes reach phones without a new version
         if: ${{ matrix.app == 'driver' }}
         run: cp apps/driver/shorebird-${{ matrix.sb || 'beta' }}.yaml apps/driver/shorebird.yaml   # plain builds need the file too (it is an asset)
+      - name: Rubik font for the native food screens (customer apps)
+        if: ${{ matrix.app == 'passenger' }}
+        run: bash apps/tools/fonts.sh
       - name: Shorebird app id (customer apps)
         # owner, 5 Dec 2026 (update 656): Zarrasha Rides gets Shorebird too; every customer build needs the file (it is an asset)
         if: ${{ matrix.app == 'passenger' }}
