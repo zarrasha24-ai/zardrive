@@ -55,9 +55,23 @@ jobs:
           # keep the asset line shorebird init adds to pubspec.yaml; the build copies the right file to shorebird.yaml
           grep -q 'shorebird.yaml' pubspec.yaml || { echo "pubspec asset line missing"; exit 1; }
           rm -f shorebird.yaml
+      - name: Android project around the customer app (Zarrasha Rides)
+        working-directory: apps/passenger
+        run: flutter create --platforms android --org com.zarrasha --project-name zardrive .
+      - name: Register the Zarrasha Rides app (owner, 5 Dec 2026, update 656)
+        working-directory: apps/passenger
+        run: |
+          set -e
+          if [ -f shorebird-main.yaml ]; then echo "main already registered"; exit 0; fi
+          rm -f shorebird.yaml
+          shorebird init --force --display-name "Zarrasha Rides" --verbose
+          grep -E '^app_id:' shorebird.yaml
+          cp shorebird.yaml shorebird-main.yaml
+          grep -q 'shorebird.yaml' pubspec.yaml || { echo "pubspec asset line missing"; exit 1; }
+          rm -f shorebird.yaml
       - name: Save the app ids to main
         run: |
           git config user.name "zarrasha-build"; git config user.email "build@zarrasha.local"
-          git add apps/driver/shorebird-beta.yaml apps/driver/shorebird-live.yaml apps/driver/pubspec.yaml
-          git commit -m "Shorebird: rider app ids (beta and live) [skip ci]" || echo "nothing new"
+          git add apps/driver/shorebird-beta.yaml apps/driver/shorebird-live.yaml apps/driver/pubspec.yaml apps/passenger/shorebird-main.yaml apps/passenger/pubspec.yaml
+          git commit -m "Shorebird: app ids (rider beta/live, Zarrasha Rides) [skip ci]" || echo "nothing new"
           git push origin HEAD:main
