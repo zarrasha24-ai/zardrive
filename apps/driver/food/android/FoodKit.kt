@@ -178,6 +178,36 @@ object Net {
 }
 
 /**
+ * update 679 (owner, 6 Dec 2026: "if the connection drops … once the server connection is restored, update the fallback track"): location points
+ * the phone could not send (no internet, server not answering) are kept here – up to 720 points, about 4 hours of an order – with the time each was
+ * taken, and sent together to zr-rider/track-batch as soon as a normal send works again. Oldest points are dropped first if the list is full.
+ */
+object Trail {
+    private fun p(c: Context) = c.getSharedPreferences("zr_trail", Context.MODE_PRIVATE)
+    private fun list(c: Context): MutableList<String> { val s = p(c).getString("pts", "") ?: ""; return if (s.isEmpty()) mutableListOf() else s.split(";").toMutableList() }
+    private fun put(c: Context, l: List<String>) { p(c).edit().putString("pts", l.joinToString(";")).apply() }
+    @Synchronized fun add(c: Context, lat: Double, lng: Double, timeMs: Long) {
+        val l = list(c); l.add(String.format(Locale.US, "%.6f,%.6f,%d", lat, lng, timeMs / 1000))
+        while (l.size > 720) l.removeAt(0)
+        put(c, l)
+    }
+    @Synchronized fun size(c: Context) = list(c).size
+    @Synchronized private fun first(c: Context, n: Int) = list(c).take(n)
+    @Synchronized private fun drop(c: Context, n: Int) { val l = list(c); put(c, if (n >= l.size) emptyList() else l.drop(n)) }
+    @Volatile private var busy = false
+    fun flush(c: Context, tok: String) {
+        if (busy) return; busy = true
+        try {
+            for (i in 0 until 10) {
+                val b = first(c, 120); if (b.isEmpty()) return
+                val code = Net.post(c, "/zr-rider/track-batch", mapOf("token" to tok, "points" to b.joinToString(";")))
+                if (code in 200..299 || code == 422) drop(c, b.size) else return
+            }
+        } finally { busy = false }
+    }
+}
+
+/**
  * Runs only while the rider is ONLINE (or carrying an order). Keeps a fixed notification and sends the phone's location to
  * Zarrasha – also when the screen is locked. Online: every 60 s (or after 50 m); battery saver: every 2 minutes (or 100 m).
  * Carrying an order: every 20 s, battery saver or not. Stops by itself when the rider goes offline or logs out.
@@ -252,6 +282,8 @@ class LocationService : Service() {
             val code = Net.post(this, "/delivery-man/record-location-data", mapOf("token" to tok, "latitude" to "%.6f".format(Locale.US, l.latitude),
                 "longitude" to "%.6f".format(Locale.US, l.longitude), "location" to ""))
             if (code == 401) { Store.clear(this); stopSelf() }
+            else if (code < 0 || code >= 500) Trail.add(this, l.latitude, l.longitude, if (l.time > 0) l.time else System.currentTimeMillis())   // update 679: keep it for later
+            else if (code in 200..299 && Trail.size(this) > 0) Trail.flush(this, tok)   // update 679: connection is back – send the kept points
         }
         @Suppress("DEPRECATION")
         val mock = if (Build.VERSION.SDK_INT >= 31) l.isMock else l.isFromMockProvider
