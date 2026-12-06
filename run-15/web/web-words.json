@@ -4463,7 +4463,23 @@
     "family": "Rubik"
    },
    {
-    "t": "Mozzarella Stuffed Crust",
+    "t": "Regular Pizza ( 10 Inch )",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Peri Peri Pizza Roll + Dip",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Regular Pizza Deal",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
     "size": "16px",
@@ -4479,7 +4495,175 @@
     "family": "Rubik"
    },
    {
+    "t": "Chicken Fajita",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Supreme",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Cheese stuffer pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "BBQ Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sauce Boss Pizza Roll + Dip",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pizza Stacker",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Fajita Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pepperoni Hot",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Hot & Spicy",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Combo Deal (Medium)",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Peri Peri Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Supreme Pizza Roll +",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Stuff Crust Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Super Loaded Seekh Kebab",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Grilled / Chicken Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheese Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Smoked Sausage",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Tikka",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Meltz Chicken Supreme",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Four season pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
     "t": "Pizza Party",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Mozzarella Stuffed Crust",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
     "size": "16px",
@@ -4511,6 +4695,14 @@
     "family": "Rubik"
    },
    {
+    "t": "All In ( Super Deal )",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
     "t": "Cheese Burst Large",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
@@ -4520,14 +4712,6 @@
    },
    {
     "t": "Power Pizza (Spicy)",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "All In ( Super Deal )",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
     "size": "16px",
@@ -4583,7 +4767,7 @@
     "family": "Rubik"
    },
    {
-    "t": "Chicken Tikka",
+    "t": "Cheese and tomato pizza",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
     "size": "16px",
@@ -4615,14 +4799,6 @@
     "family": "Rubik"
    },
    {
-    "t": "Cheese and tomato pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
     "t": "Super Cheese",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
@@ -4647,191 +4823,7 @@
     "family": "Rubik"
    },
    {
-    "t": "MYBOX LOADED PIZZA ROLL + 2",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Small Pizza Deal",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Chicken Tikka Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
     "t": "Bread Chef Special Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Pakistani Hot",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Chicken Fajita",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Chicken Cheese stuffer pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Chicken Tikka Pizza Roll + Dip",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Large Pizza Deal",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Grill Chicken Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Large Pizza ( 13 Inch )",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Mushroom & Pepperoni",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Chicken Super Supreme",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Combo Deals",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Chicken Seekh Kebab Pizza Roll",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Crown Crust",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Pepperoni Passion",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Beef Pepperoni Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "* Combo deal ( Large )",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Peri Peri",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Peri Peri Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Super Loaded Pepperoni",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Cheese Lover",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Half n Half",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
     "size": "16px",
@@ -4968,6 +4960,14 @@
    },
    {
     "t": "Creamy Kebab Stuffed Crust",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Half n Half",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
     "size": "13px",

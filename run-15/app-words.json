@@ -5179,6 +5179,13 @@
    "family": "Rubik"
   },
   {
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "15.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
    "t": "+",
    "color": "rgb(204, 2, 27)",
    "size": "24.0",
