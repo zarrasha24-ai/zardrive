@@ -60,14 +60,14 @@ class _FoodHomeState extends State<FoodHome> {
   Widget _tile(IconData i, String l, VoidCallback f) => GestureDetector(
         onTap: f,
         child: Padding(
-          padding: const EdgeInsets.only(right: 8),
+          padding: EdgeInsets.zero,
+          // 80 wide + 8 gap on the website; here one 88 box so a long word like "Restaurants" stays on one line
           child: SizedBox(
-            width: 80,
+            width: 88,
             child: Column(children: [
               Container(width: 64, height: 64, decoration: BoxDecoration(color: FC.pink, borderRadius: BorderRadius.circular(18)), child: Icon(i, color: FC.red, size: 32)),
               const SizedBox(height: 6),
-              // a single long word stays on one line (it may run a little past the tile, as on the website); words wrap at spaces
-              OverflowBox(maxWidth: 96, fit: OverflowBoxFit.deferToChild, child: Text(l, maxLines: 2, textAlign: TextAlign.center, style: FC.t(13, w: FontWeight.w600, h: 1.25))),
+              Text(l, maxLines: 2, textAlign: TextAlign.center, style: FC.t(13, w: FontWeight.w600, h: 1.25)),
             ]),
           ),
         ),
@@ -201,7 +201,7 @@ class _FoodHomeState extends State<FoodHome> {
       const SizedBox(height: 16),
       SizedBox(
         height: 106,
-        child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
+        child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), children: [
           _tile(Icons.storefront_rounded, 'Restaurants', () => _to(kAll)),
           _tile(Icons.local_fire_department_rounded, 'Popular', () => _to(kPopular)),
           _tile(Icons.category_rounded, 'Categories', _cats),
