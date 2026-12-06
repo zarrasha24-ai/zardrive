@@ -23,7 +23,7 @@ fs.mkdirSync(OUT, { recursive: true });
   const go = async (path) => {
     await p.goto('https://zarrasha.store' + path, { waitUntil: 'networkidle', timeout: 60000 }).catch(() => {});
     await p.waitForTimeout(2500);
-    for (const t of ['Deny', 'Not Now', 'Later']) { const x = p.getByRole('button', { name: t, exact: true }); if (await x.count()) { await x.first().click().catch(() => {}); await p.waitForTimeout(400); } }
+    for (const t of ['Deny', 'Not Now', 'Not now', 'Later']) { const x = p.getByRole('button', { name: t, exact: true }); if (await x.count()) { await x.first().click().catch(() => {}); await p.waitForTimeout(400); } }
     // the website's floating WhatsApp button and install prompts are left as they are: they are part of the screen
   };
   const shot = async (name) => { await p.screenshot({ path: `${OUT}/${name}.png` }); };
@@ -44,6 +44,8 @@ fs.mkdirSync(OUT, { recursive: true });
 
   await go('/home');
   info.home = await words();
+  info.homeLinks = await p.evaluate(() => [...document.querySelectorAll('a[href]')].map(a => [(a.innerText || a.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' '), a.getAttribute('href')]).filter(x => x[0] && x[0].length < 40));
+  info.homeButtons = await p.evaluate(() => [...document.querySelectorAll('button')].map(b => (b.innerText || b.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ')).filter(Boolean));
   const H = await p.evaluate(() => document.documentElement.scrollHeight);
   for (const [i, y] of [[0, 0], [1, 640], [2, 1280], [3, 1920]]) {
     await p.evaluate(yy => window.scrollTo(0, yy), y); await p.waitForTimeout(900);
@@ -64,6 +66,16 @@ fs.mkdirSync(OUT, { recursive: true });
     const after = await p.evaluate(() => document.body.innerText);
     info.menu = after.split('\n').map(s => s.trim()).filter(s => s && !before.includes(s));
     info.menuAll = await words();
+    info.menuLinks = await p.evaluate(() => [...document.querySelectorAll('a[href]')].map(a => [(a.innerText || '').trim().replace(/\s+/g, ' '), a.getAttribute('href')]).filter(x => x[0] && x[0].length < 40));
+    for (const t of ['Categories', 'Restaurants', 'Cuisines']) {
+      const el = p.getByText(t, { exact: true }).last();
+      const b0 = await p.evaluate(() => document.body.innerText);
+      await el.click().catch(() => {}); await p.waitForTimeout(800);
+      const a0 = await p.evaluate(() => document.body.innerText);
+      info['menu_' + t] = a0.split('\n').map(x => x.trim()).filter(x => x && !b0.includes(x)).slice(0, 40);
+      await shot('6-menu-' + t.toLowerCase());
+      await el.click().catch(() => {}); await p.waitForTimeout(500);
+    }
     await p.keyboard.press('Escape').catch(() => {});
   }
 

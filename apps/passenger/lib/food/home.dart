@@ -31,6 +31,7 @@ class _FoodHomeState extends State<FoodHome> {
     try {
       final r = await Future.wait([FoodApi.cuisines(), FoodApi.categories(), FoodApi.banners(), FoodApi.popular(), FoodApi.allRestaurants()]);
       if (!mounted) return;
+      FoodApi.lastCuisines = r[0]; FoodApi.lastCats = r[1];
       setState(() { cuisines = r[0]; cats = r[1]; banners = r[2]; popular = r[3]; all = r[4]; busy = false; });
     } catch (e) {
       if (mounted) setState(() { err = '$e'; busy = false; });
@@ -38,6 +39,9 @@ class _FoodHomeState extends State<FoodHome> {
   }
 
   FoodNav get nav => widget.nav;
+  static const webWhatsApp = '/quick-order', webHelp = '/help-and-support';
+  void _cats() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CircleGridScreen(title: 'Choose Your Favourite Category', items: cats, nav: nav, kind: 'category')));
+  void _cuisines() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CircleGridScreen(title: 'Cuisines', items: cuisines, nav: nav, kind: 'cuisine')));
   void _open(Map r) => nav.page('/restaurant/${r['slug'] ?? r['id']}');
   void _list(String title, Future<List<Map<String, dynamic>>> Function() load) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => RestaurantListScreen(title: title, load: load, nav: nav)));
@@ -50,28 +54,29 @@ class _FoodHomeState extends State<FoodHome> {
     return l;
   }
 
-  Widget _tile(IconData i, String l, VoidCallback f) => Expanded(
-        child: GestureDetector(
-          onTap: f,
+  Widget _tile(IconData i, String l, VoidCallback f) => GestureDetector(
+        onTap: f,
+        child: SizedBox(
+          width: 82,
           child: Column(children: [
-            Container(width: 64, height: 64, decoration: BoxDecoration(color: FC.pink, borderRadius: BorderRadius.circular(16)), child: Icon(i, color: FC.red, size: 30)),
+            Container(width: 60, height: 60, decoration: BoxDecoration(color: FC.soft, borderRadius: BorderRadius.circular(16)), child: Icon(i, color: FC.red, size: 28)),
             const SizedBox(height: 8),
-            Text(l, style: FC.t(14, w: FontWeight.w700)),
+            Text(l, maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(13, w: FontWeight.w600)),
           ]),
         ),
       );
 
-  Widget _circle(Map c, VoidCallback f, {double size = 72}) => GestureDetector(
+  Widget _circle(Map c, VoidCallback f, {double size = 64}) => GestureDetector(
         onTap: f,
         child: SizedBox(
           width: size + 18,
           child: Column(children: [
             '${c['image_full_url'] ?? ''}'.isEmpty || '${c['image_full_url']}'.endsWith('def.png')
-                ? Container(width: size, height: size, decoration: const BoxDecoration(color: FC.pink, shape: BoxShape.circle), alignment: Alignment.center,
-                    child: Text('${c['name'] ?? ' '}'.trim().isEmpty ? '' : '${c['name']}'.trim()[0].toUpperCase(), style: FC.t(24, w: FontWeight.w800, c: FC.red)))
+                ? Container(width: size, height: size, decoration: const BoxDecoration(color: FC.soft, shape: BoxShape.circle), alignment: Alignment.center,
+                    child: Text('${c['name'] ?? ' '}'.trim().isEmpty ? '' : '${c['name']}'.trim()[0].toUpperCase(), style: FC.t(26, w: FontWeight.w900, c: FC.red)))
                 : FoodPic('${c['image_full_url']}', w: size, h: size, radius: BorderRadius.circular(size)),
             const SizedBox(height: 8),
-            Text('${c['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(13.5, w: FontWeight.w600)),
+            Text('${c['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(12.5, w: FontWeight.w600)),
           ]),
         ),
       );
@@ -87,7 +92,7 @@ class _FoodHomeState extends State<FoodHome> {
           decoration: BoxDecoration(color: on ? FC.ink : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: on ? FC.ink : FC.line)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (icon != null) ...[Icon(icon, size: 16, color: on ? Colors.white : FC.ink), const SizedBox(width: 4)],
-            Text(label, style: FC.t(14, w: FontWeight.w600, c: on ? Colors.white : FC.ink)),
+            Text(label, style: FC.t(13.5, w: FontWeight.w700, c: on ? Colors.white : FC.ink)),
           ]),
         ),
       ),
@@ -98,15 +103,12 @@ class _FoodHomeState extends State<FoodHome> {
   Widget build(BuildContext context) {
     final top = MediaQuery.of(context).padding.top;
     final body = <Widget>[
-      // red top: bar, search, welcome line
+      // red welcome line under the fixed red top (the top bar and search stay in place, as on zarrasha.store)
       Container(
         color: FC.red,
-        padding: EdgeInsets.only(top: top),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          FoodTopBar(back: false, nav: nav),
-          FoodSearchBox(onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FoodSearch(nav: nav)))),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 36),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -145,11 +147,24 @@ class _FoodHomeState extends State<FoodHome> {
     ];
     return Scaffold(
       backgroundColor: Colors.white,
-      body: RefreshIndicator(
-        color: FC.red,
-        onRefresh: () async { FoodApi.clearCache(); await _load(); },
-        child: ListView(padding: EdgeInsets.zero, children: body),
-      ),
+      endDrawer: FoodDrawer(nav: nav, cats: cats, cuisines: cuisines, openList: _list),
+      body: Column(children: [
+        Container(
+          color: FC.red,
+          padding: EdgeInsets.only(top: top),
+          child: Column(children: [
+            FoodTopBar(back: false, nav: nav),
+            FoodSearchBox(onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FoodSearch(nav: nav)))),
+          ]),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            color: FC.red,
+            onRefresh: () async { FoodApi.clearCache(); await _load(); },
+            child: ListView(padding: EdgeInsets.zero, children: body),
+          ),
+        ),
+      ]),
       bottomNavigationBar: SafeArea(top: false, child: FoodBottomBar(nav: nav)),
     );
   }
@@ -167,28 +182,30 @@ class _FoodHomeState extends State<FoodHome> {
               Container(width: 30, height: 30, decoration: BoxDecoration(color: FC.yellow, borderRadius: BorderRadius.circular(8)),
                   child: const Icon(Icons.moped_rounded, color: FC.red, size: 18)),
               const SizedBox(width: 8),
-              Text('Quick order', style: FC.t(14.5, w: FontWeight.w700)),
-              Expanded(child: Text(' • order from any shop', maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(14.5, c: FC.grey))),
-              const Icon(Icons.chevron_right_rounded, color: FC.red),
+              Text('Quick order', style: FC.t(13.5, w: FontWeight.w700)),
+              Expanded(child: Text(' · order from any shop', maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(13.5, c: FC.slate))),
+              Text('›', style: FC.t(18, w: FontWeight.w700, c: FC.red)),
             ]),
           ),
         ),
       ),
       const SizedBox(height: 16),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Row(children: [
+      SizedBox(
+        height: 92,
+        child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8), children: [
           _tile(Icons.storefront_rounded, 'Restaurants', () => _list('Restaurants', FoodApi.allRestaurants)),
           _tile(Icons.local_fire_department_rounded, 'Popular', () => _list('Popular Restaurants', FoodApi.popular)),
-          _tile(Icons.category_rounded, 'Categories', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CircleGridScreen(title: 'Categories', items: cats, nav: nav, kind: 'category')))),
-          _tile(Icons.ramen_dining_rounded, 'Cuisines', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CircleGridScreen(title: 'Cuisines', items: cuisines, nav: nav, kind: 'cuisine')))),
+          _tile(Icons.category_rounded, 'Categories', _cats),
+          _tile(Icons.ramen_dining_rounded, 'Cuisines', _cuisines),
+          _tile(Icons.chat_rounded, 'WhatsApp order', () => nav.page(webWhatsApp)),
+          _tile(Icons.help_outline_rounded, 'Help', () => nav.page(webHelp)),
         ]),
       ),
     ];
     if (busy) return w..add(const FoodLoading());
     if (err != null) return w..add(FoodMessage(err!, retry: _load));
     if (cuisines.isNotEmpty) {
-      w.add(FoodHeading('Cuisines'));
+      w.add(FoodHeading('Cuisines', onAll: _cuisines));
       w.add(SizedBox(
         height: 112,
         child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -196,11 +213,11 @@ class _FoodHomeState extends State<FoodHome> {
       ));
     }
     if (cats.isNotEmpty) {
-      w.add(FoodHeading("What's on your mind?", onAll: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CircleGridScreen(title: 'Categories', items: cats, nav: nav, kind: 'category')))));
+      w.add(FoodHeading("What's on your mind?", onAll: _cats));
       w.add(SizedBox(
         height: 128,
         child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8),
-            children: cats.map((c) => _circle(c, () => _list('${c['name']}', () => FoodApi.byCategory(int.tryParse('${c['id']}') ?? 0)), size: 88)).toList()),
+            children: cats.map((c) => _circle(c, () => _list('${c['name']}', () => FoodApi.byCategory(int.tryParse('${c['id']}') ?? 0)), size: 80)).toList()),
       ));
     }
     if (banners.isNotEmpty) {
@@ -218,11 +235,28 @@ class _FoodHomeState extends State<FoodHome> {
       ));
     }
     if (popular.isNotEmpty) {
-      w.add(FoodHeading('Popular restaurants', onAll: () => _list('Popular Restaurants', FoodApi.popular)));
+      w.add(FoodHeading('Popular restaurants'));
       w.add(SizedBox(
         height: 236,
         child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16),
-            children: popular.map((r) => Padding(padding: const EdgeInsets.only(right: 14), child: RestaurantCard(r, width: 290, imgH: 160, rating: true, onTap: () => _open(r)))).toList()),
+            children: popular.map((r) => Padding(padding: const EdgeInsets.only(right: 14), child: RestaurantCard(r, width: 290, imgH: 160, rating: true, closedText: 'Closed now', onTap: () => _open(r)))).toList()),
+      ));
+    }
+    if (!nav.signedIn) {
+      w.add(Padding(
+        padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
+        child: GestureDetector(
+          onTap: () => nav.page('/account'),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: const Color(0xFFFFF0F1), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFFBD5DA))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Order faster with your Zarrasha account', style: FC.t(18, w: FontWeight.w800)),
+              const SizedBox(height: 6),
+              Text('Save your addresses, reorder favourites and track every order live.', style: FC.t(13, c: FC.slate, h: 1.35)),
+            ]),
+          ),
+        ),
       ));
     }
     w.add(FoodHeading('Explore restaurants nearby'));
@@ -231,7 +265,7 @@ class _FoodHomeState extends State<FoodHome> {
       child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
         _chip('rating', 'Ratings 4.0+', icon: Icons.star_rounded),
         _chip('open', 'Open now'),
-        _chip('near', 'Nearby'),
+        _chip('near', 'Nearest'),
       ]),
     ));
     final l = nearby;

@@ -17,6 +17,8 @@ class FoodApi {
   static ImageProvider Function(String url)? imageOverride;
 
   static final Map<String, dynamic> _cache = {};
+  // the last categories and cuisines the Home loaded, for the ≡ menu on other food pages
+  static List<Map<String, dynamic>> lastCats = [], lastCuisines = [];
 
   static Future<dynamic> get(String path, {bool fresh = false}) async {
     if (override != null) return override!(path);

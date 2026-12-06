@@ -6,10 +6,14 @@ import 'api.dart';
 class FC {
   static const red = Color(0xFFCC021B);
   static const ink = Color(0xFF111827);
-  static const grey = Color(0xFF6B7280);
+  static const grey = Color(0xFF6B7280);    // card lines on zarrasha.store
+  static const slate = Color(0xFF65748B);   // small grey words (Quick order line, bottom bar)
+  static const soft = Color(0x1ACC021B);    // logo red at 10% (letter circles, pink boxes)
+  static const title = Color(0xFF141313);   // page titles
+  static const body = Color(0xFF4B566B);    // list words on the lists pages
   static const line = Color(0xFFE5E7EB);
-  static const pink = Color(0xFFFDECEC);
-  static const yellow = Color(0xFFF7C744);
+  static const pink = Color(0x14CC021B);    // logo red at 8% (active bottom item)
+  static const yellow = Color(0xFFF8C63D);
   static const page = Color(0xFFFCFCFC);
   static const font = 'Rubik';
   static TextStyle t(double size, {FontWeight w = FontWeight.w400, Color c = ink, double? h}) =>
@@ -20,7 +24,8 @@ class FC {
 class FoodNav {
   final void Function(String url) web;
   final VoidCallback ride;
-  const FoodNav({required this.web, required this.ride});
+  final bool signedIn;   // the customer is signed in on zarrasha.store (read from the page before the native Home opens)
+  const FoodNav({required this.web, required this.ride, this.signedIn = false});
   void page(String path) => web(FoodApi.web + path);
 }
 
@@ -48,10 +53,10 @@ class FoodTopBar extends StatelessWidget {
         const SizedBox(width: 18),
         const Icon(Icons.location_on, color: Colors.white, size: 18),
         const SizedBox(width: 6),
-        Text(FoodApi.place, style: FC.t(15, w: FontWeight.w600, c: Colors.white)),
+        Text(FoodApi.place, style: FC.t(13.5, w: FontWeight.w700, c: Colors.white)),
         const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white, size: 20),
         const Spacer(),
-        IconButton(onPressed: () => nav.page('/account'), icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 26), tooltip: 'Menu'),
+        IconButton(onPressed: () => Scaffold.of(context).openEndDrawer(), icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 26), tooltip: 'Menu'),
         const SizedBox(width: 6),
       ]),
     );
@@ -65,12 +70,12 @@ class FoodSearchBox extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
         onTap: onTap,
         child: Container(
-          height: 42, margin: const EdgeInsets.fromLTRB(16, 4, 16, 0), padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+          height: 44, margin: const EdgeInsets.fromLTRB(16, 6, 16, 12), padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
           child: Row(children: [
             const Icon(Icons.search_rounded, color: Color(0xFF4B5563), size: 20),
             const SizedBox(width: 10),
-            Text('Search restaurants or dishes', style: FC.t(14, c: FC.grey)),
+            Text('Search restaurants or dishes', style: FC.t(14, c: FC.slate)),
           ]),
         ),
       );
@@ -89,9 +94,9 @@ class FoodBottomBar extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
             decoration: BoxDecoration(color: on ? FC.pink : Colors.transparent, borderRadius: BorderRadius.circular(12)),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(i, color: on ? FC.red : const Color(0xFF6B7280), size: 22),
+              Icon(i, color: on ? FC.red : FC.slate, size: 22),
               const SizedBox(height: 2),
-              Text(l, style: FC.t(11.5, w: FontWeight.w600, c: on ? FC.red : const Color(0xFF6B7280))),
+              Text(l, style: FC.t(11, w: on ? FontWeight.w800 : FontWeight.w600, c: on ? FC.red : FC.slate)),
             ]),
           ),
         ),
@@ -111,7 +116,7 @@ class FoodBottomBar extends StatelessWidget {
               _it(Icons.home_rounded, 'Home', homeOn, () => Navigator.of(context).popUntil((r) => r.isFirst || r.settings.name == 'foodHome')),
               _it(Icons.shopping_cart_outlined, 'Cart', false, () => nav.page('/cart')),
               Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                Text('Ride', style: FC.t(11.5, w: FontWeight.w600, c: const Color(0xFF6B7280))),
+                Text('Ride', style: FC.t(11, w: FontWeight.w600, c: FC.slate)),
                 const SizedBox(height: 8),
               ])),
               _it(Icons.receipt_long_outlined, 'Orders', false, () => nav.page('/my-orders')),
@@ -178,11 +183,12 @@ class RestaurantCard extends StatelessWidget {
   final double? width;
   final double imgH;
   final bool rating;
-  const RestaurantCard(this.r, {super.key, required this.onTap, this.width, this.imgH = 160, this.rating = false});
+  final String closedText;
+  const RestaurantCard(this.r, {super.key, required this.onTap, this.width, this.imgH = 160, this.rating = false, this.closedText = 'Closed Now'});
   @override
   Widget build(BuildContext context) {
     final open = R.open(r), rt = R.rating(r);
-    final sub = [R.minutes(r), R.cuisines(r)].where((s) => s.isNotEmpty).join(' • ');
+    final sub = [R.minutes(r), R.cuisines(r)].where((s) => s.isNotEmpty).join(' · ');
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
@@ -195,7 +201,7 @@ class RestaurantCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-                child: Text('Closed Now', style: FC.t(13, w: FontWeight.w700)),
+                child: Text(closedText, style: FC.t(13, w: FontWeight.w800)),
               ),
           ]),
           const SizedBox(height: 10),
@@ -204,11 +210,11 @@ class RestaurantCard extends StatelessWidget {
             if (rating)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(color: const Color(0xFFFEF3C7), borderRadius: BorderRadius.circular(8)),
+                decoration: BoxDecoration(color: const Color(0x4DF8C63D), borderRadius: BorderRadius.circular(8)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.star_rounded, size: 14, color: Color(0xFF6B1A1A)),
+                  const Icon(Icons.star_rounded, size: 14, color: Color(0xFF4A0010)),
                   const SizedBox(width: 2),
-                  Text((rt > 0 ? rt : 5.0).toStringAsFixed(1), style: FC.t(12.5, w: FontWeight.w700, c: const Color(0xFF6B1A1A))),
+                  Text((rt > 0 ? rt : 5.0).toStringAsFixed(1), style: FC.t(12.5, w: FontWeight.w800, c: const Color(0xFF4A0010))),
                 ]),
               ),
           ]),
@@ -243,4 +249,96 @@ class FoodMessage extends StatelessWidget {
           ],
         ]),
       );
+}
+
+/// The ≡ menu, the same items as zarrasha.store: Home, Categories, Restaurants, Cuisines, Terms & Conditions, Privacy Policy,
+/// Theme Mode, Language, and Sign In / Sign Up when signed out.
+class FoodDrawer extends StatefulWidget {
+  final FoodNav nav;
+  final List<Map<String, dynamic>> cats, cuisines;
+  final void Function(String title, Future<List<Map<String, dynamic>>> Function() load) openList;
+  const FoodDrawer({super.key, required this.nav, required this.cats, required this.cuisines, required this.openList});
+  @override
+  State<FoodDrawer> createState() => _FoodDrawerState();
+}
+
+class _FoodDrawerState extends State<FoodDrawer> {
+  String open = '';
+  static const ink = Color(0xFF121828);
+
+  Widget _row(String label, {VoidCallback? onTap, Widget? trail, bool expand = false}) => InkWell(
+        onTap: expand ? () => setState(() => open = open == label ? '' : label) : onTap,
+        child: Container(
+          height: 50, padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFF1F2F4)))),
+          child: Row(children: [
+            Expanded(child: Text(label, style: FC.t(13, c: ink))),
+            if (expand) Icon(open == label ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, size: 20, color: ink),
+            if (trail != null) trail,
+          ]),
+        ),
+      );
+
+  Widget _sub(List<Map<String, dynamic>> items, Future<List<Map<String, dynamic>>> Function(int id) load) => Column(
+        children: items.map((c) {
+          final id = int.tryParse('${c['id']}') ?? 0, name = '${c['name'] ?? ''}'.trim();
+          return InkWell(
+            onTap: () { Navigator.of(context).pop(); widget.openList(name, () => load(id)); },
+            child: Container(alignment: Alignment.centerLeft, height: 40, padding: const EdgeInsets.only(left: 32, right: 16),
+                child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(12.5, c: FC.body))),
+          );
+        }).toList(),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final nav = widget.nav;
+    return Drawer(
+      width: 265, backgroundColor: Colors.white, shape: const RoundedRectangleBorder(),
+      child: SafeArea(
+        child: Column(children: [
+          Expanded(
+            child: ListView(padding: const EdgeInsets.only(top: 8), children: [
+              _row('Home', onTap: () { Navigator.of(context).pop(); Navigator.of(context).popUntil((r) => r.isFirst || r.settings.name == 'foodHome'); }),
+              _row('Categories', expand: true),
+              if (open == 'Categories') _sub(widget.cats, FoodApi.byCategory),
+              _row('Restaurants', expand: true),
+              if (open == 'Restaurants') Column(children: [
+                for (final x in [['Latest', FoodApi.latest], ['Popular', FoodApi.popular], ['All', FoodApi.allRestaurants]])
+                  InkWell(
+                    onTap: () { Navigator.of(context).pop(); widget.openList('${x[0]} Restaurants', x[1] as Future<List<Map<String, dynamic>>> Function()); },
+                    child: Container(alignment: Alignment.centerLeft, height: 40, padding: const EdgeInsets.only(left: 32), child: Text('${x[0]}', style: FC.t(12.5, c: FC.body))),
+                  ),
+              ]),
+              _row('Cuisines', expand: true),
+              if (open == 'Cuisines') _sub(widget.cuisines, FoodApi.byCuisine),
+              _row('Terms & Conditions', onTap: () => nav.page('/terms-and-conditions')),
+              _row('Privacy Policy', onTap: () => nav.page('/privacy-policy')),
+              _row('Theme Mode', onTap: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Dark Mode Is Coming to the App Soon.'))),
+                  trail: Container(width: 40, height: 22, decoration: BoxDecoration(color: FC.red, borderRadius: BorderRadius.circular(11)), alignment: Alignment.centerRight,
+                      padding: const EdgeInsets.all(2), child: Container(width: 18, height: 18, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                          child: const Icon(Icons.light_mode_rounded, size: 13, color: FC.red)))),
+              _row('Language', onTap: () {}, trail: Row(children: [Text('En', style: FC.t(14, c: ink)), const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: ink)])),
+            ]),
+          ),
+          if (!nav.signedIn)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Column(children: [
+                SizedBox(
+                  width: double.infinity, height: 44,
+                  child: FilledButton(onPressed: () => nav.page('/account'), style: FilledButton.styleFrom(backgroundColor: FC.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                      child: Text('Sign In', style: FC.t(14.5, w: FontWeight.w700, c: Colors.white))),
+                ),
+                const SizedBox(height: 10),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text("Don't have an account? ", style: FC.t(14, c: FC.title)),
+                  GestureDetector(onTap: () => nav.page('/account'), child: Text('Sign Up', style: FC.t(14, w: FontWeight.w600, c: FC.red))),
+                ]),
+              ]),
+            ),
+        ]),
+      ),
+    );
+  }
 }
