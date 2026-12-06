@@ -303,10 +303,13 @@ class _FoodDrawerState extends State<FoodDrawer> {
   @override
   Widget build(BuildContext context) {
     final nav = widget.nav;
+    // the website menu opens under the red top and stops above the bottom bar
+    final topH = MediaQuery.of(context).padding.top + 48;
     return Drawer(
-      width: 265, backgroundColor: Colors.white, shape: const RoundedRectangleBorder(),
-      child: SafeArea(
-        child: Column(children: [
+      width: 265, backgroundColor: Colors.transparent, elevation: 0, shape: const RoundedRectangleBorder(),
+      child: Padding(
+        padding: EdgeInsets.only(top: topH, bottom: 72 + MediaQuery.of(context).padding.bottom),
+        child: Container(color: Colors.white, child: Column(children: [
           Expanded(
             child: ListView(padding: const EdgeInsets.only(top: 8), children: [
               _row('Home', onTap: () { Navigator.of(context).pop(); Navigator.of(context).popUntil((r) => r.isFirst || r.settings.name == 'foodHome'); }),
@@ -322,7 +325,7 @@ class _FoodDrawerState extends State<FoodDrawer> {
                   trail: Container(width: 40, height: 22, decoration: BoxDecoration(color: FC.red, borderRadius: BorderRadius.circular(11)), alignment: Alignment.centerRight,
                       padding: const EdgeInsets.all(2), child: Container(width: 18, height: 18, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
                           child: const Icon(Icons.light_mode_rounded, size: 13, color: FC.red)))),
-              _row('Language', onTap: () {}, trail: Row(children: [Text('En', style: FC.t(14, c: ink)), const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: ink)])),
+              _row('Language', onTap: () {}, trail: Row(children: [const Text('🇺🇸', style: TextStyle(fontSize: 15)), const SizedBox(width: 6), Text('En', style: FC.t(14, c: ink)), const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: ink)])),
             ]),
           ),
           if (!nav.signedIn)
@@ -337,7 +340,7 @@ class _FoodDrawerState extends State<FoodDrawer> {
                 ),
               ]),
             ),
-        ]),
+        ])),
       ),
     );
   }
@@ -379,3 +382,20 @@ Widget foodItemCard(Map<String, dynamic> p, FoodNav nav) {
   );
 }
 
+
+/// The green WhatsApp order button at the bottom right, as on zarrasha.store.
+class FoodWhatsApp extends StatelessWidget {
+  final FoodNav nav;
+  const FoodWhatsApp({super.key, required this.nav});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: SizedBox(
+          width: 52, height: 52,
+          child: FloatingActionButton(
+            onPressed: () => nav.open('https://wa.me/923340724724'), backgroundColor: const Color(0xFF25D366), elevation: 3, shape: const CircleBorder(), tooltip: 'WhatsApp Order',
+            child: const Icon(Icons.chat_rounded, color: Colors.white, size: 26),
+          ),
+        ),
+      );
+}

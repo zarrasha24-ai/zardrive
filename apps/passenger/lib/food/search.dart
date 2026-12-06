@@ -65,7 +65,7 @@ class _FoodSearchState extends State<FoodSearch> {
     final busy = q.text.trim().length >= 2 && foods == null && err == null;
     final items = tab == 'foods' ? foods : rests;
     return FoodPage(
-      nav: widget.nav,
+      nav: widget.nav, whatsApp: true,
       child: ListView(padding: EdgeInsets.zero, children: [
         Container(
           color: const Color(0xFFFAE6E8),

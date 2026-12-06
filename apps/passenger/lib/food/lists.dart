@@ -8,7 +8,8 @@ import 'ui.dart';
 class FoodPage extends StatelessWidget {
   final FoodNav nav;
   final Widget child;
-  const FoodPage({super.key, required this.nav, required this.child});
+  final bool whatsApp;
+  const FoodPage({super.key, required this.nav, required this.child, this.whatsApp = false});
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: FC.page,
@@ -21,6 +22,7 @@ class FoodPage extends StatelessWidget {
           Container(color: FC.red, padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top), child: FoodTopBar(back: true, nav: nav)),
           Expanded(child: child),
         ]),
+        floatingActionButton: whatsApp ? FoodWhatsApp(nav: nav) : null,
         bottomNavigationBar: SafeArea(top: false, child: FoodBottomBar(nav: nav, homeOn: false)),
       );
 }
@@ -140,7 +142,7 @@ class _CircleGridScreenState extends State<CircleGridScreen> {
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 18),
                     child: Column(children: [
-                      FoodPic('${c['image_full_url'] ?? ''}', w: cw - 8, h: (cw - 8) * 1.45, radius: BorderRadius.circular(cw)),
+                      FoodPic('${c['image_full_url'] ?? ''}', w: cw - 22, h: (cw - 22) * 1.45, radius: BorderRadius.circular(cw)),
                       const SizedBox(height: 8),
                       Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(13, c: FC.title)),
                     ]),

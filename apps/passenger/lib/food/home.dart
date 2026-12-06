@@ -169,6 +169,7 @@ class _FoodHomeState extends State<FoodHome> {
           ),
         ),
       ]),
+      floatingActionButton: FoodWhatsApp(nav: nav),
       bottomNavigationBar: SafeArea(top: false, child: FoodBottomBar(nav: nav)),
     );
   }

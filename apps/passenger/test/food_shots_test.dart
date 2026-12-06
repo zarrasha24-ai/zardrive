@@ -112,7 +112,7 @@ void main() {
 
   testWidgets('categories', (t) async {
     final cats = await FoodApi.categories();
-    await show(t, CircleGridScreen(title: 'Categories', items: cats, nav: nav, kind: 'category'));
+    await show(t, CircleGridScreen(title: 'Choose Your Favourite Category', items: cats, nav: nav, kind: 'category'));
     await shot(t, '3-categories');
   });
 
