@@ -12,6 +12,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import 'bio.dart';
+import 'food/food.dart';
 import 'gmap.dart';
 import 'push.dart';
 
@@ -92,6 +93,19 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   bool offline = false;
   DateTime? lastBack;
 
+  // Native food screens (beta build only, FOOD_NATIVE=1): zarrasha.store/home opens the Flutter food Home; other food pages stay on the web.
+  void _foodNative(String url) {
+    if (!foodNativeOn || !mounted) return;
+    final u = Uri.tryParse(url);
+    if (u == null || !FoodNative.isHome(u)) return;
+    final nav = FoodNav(
+      web: (to) { Navigator.of(context).popUntil((r) => r.isFirst); web.loadRequest(Uri.parse(to)); },
+      ride: () { Navigator.of(context).popUntil((r) => r.isFirst); web.loadRequest(Uri.parse(startUrl)); },
+    );
+    // a sign-in link (zr_sso) is finished by the page first, then the native Home opens
+    Future.delayed(Duration(milliseconds: u.queryParameters.containsKey('zr_sso') ? 3000 : 0), () { if (mounted) FoodNative.open(context, nav); });
+  }
+
   bool _isOurs(Uri u) => u.host == ourHost || (alsoHosts.isNotEmpty && alsoHosts.split(',').contains(u.host)) || u.host.endsWith('openstreetmap.org') || u.host == 'unpkg.com' || u.host.endsWith('googleapis.com') || u.host.endsWith('gstatic.com') || u.host.endsWith('google.com');
 
   Future<void> _openOutside(Uri u) async {
@@ -116,8 +130,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           if (p >= 60 && loading && mounted) setState(() { loading = false; });
         },
         onPageStarted: (_) { bridge?.pageStarted(); },
-        onPageFinished: (_) {
+        onPageFinished: (url) {
           if (loading && mounted) setState(() { loading = false; });
+          _foodNative(url);   // owner, 6 Dec 2026: beta app shows the food Home in Flutter (stage 2)
           _pushToPage();   // update 446: the page sends the push token to the server once signed in
         },
         onWebResourceError: (e) {
