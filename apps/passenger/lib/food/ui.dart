@@ -48,10 +48,13 @@ class FoodTopBar extends StatelessWidget {
         else
           Padding(
             padding: const EdgeInsets.only(left: 14, right: 4),
-            child: FoodApi.logo.isNotEmpty
-                ? FoodPic(FoodApi.logo, w: 22, h: 22, radius: BorderRadius.circular(3))
-                : Container(width: 22, height: 22, color: const Color(0xFFB8121E), alignment: Alignment.center,
-                    child: Text('Z', style: FC.t(17, w: FontWeight.w900, c: Colors.white, h: 1))),
+            // the site's header mark: a small darker-red square with an outlined white Z
+            child: Container(width: 20, height: 20, color: const Color(0xFFB8121E), alignment: Alignment.center,
+                child: Stack(alignment: Alignment.center, children: [
+                  Text('Z', style: TextStyle(fontFamily: 'serif', fontSize: 17, fontWeight: FontWeight.w700, height: 1,
+                      foreground: Paint()..style = PaintingStyle.stroke..strokeWidth = 2.2..color = Colors.white)),
+                  Text('Z', style: TextStyle(fontFamily: 'serif', fontSize: 17, fontWeight: FontWeight.w700, height: 1, color: const Color(0xFFB8121E))),
+                ])),
           ),
         const SizedBox(width: 18),
         const Icon(Icons.location_on, color: Colors.white, size: 18),

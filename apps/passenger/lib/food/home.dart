@@ -29,7 +29,6 @@ class _FoodHomeState extends State<FoodHome> {
   Future<void> _load() async {
     setState(() { busy = true; err = null; });
     try {
-      if (FoodApi.logo.isEmpty) await FoodApi.loadLogo();
       final r = await Future.wait([FoodApi.cuisines(), FoodApi.categories(), FoodApi.banners(), FoodApi.popular(), FoodApi.allRestaurants()]);
       if (!mounted) return;
       FoodApi.lastCuisines = r[0]; FoodApi.lastCats = r[1];
@@ -67,7 +66,8 @@ class _FoodHomeState extends State<FoodHome> {
             child: Column(children: [
               Container(width: 64, height: 64, decoration: BoxDecoration(color: FC.pink, borderRadius: BorderRadius.circular(18)), child: Icon(i, color: FC.red, size: 32)),
               const SizedBox(height: 6),
-              Text(l, maxLines: 2, textAlign: TextAlign.center, style: FC.t(13, w: FontWeight.w600, h: 1.25)),
+              // a single long word stays on one line (it may run a little past the tile, as on the website); words wrap at spaces
+              OverflowBox(maxWidth: 96, child: Text(l, maxLines: 2, textAlign: TextAlign.center, style: FC.t(13, w: FontWeight.w600, h: 1.25))),
             ]),
           ),
         ),
