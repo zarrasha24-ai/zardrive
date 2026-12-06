@@ -11,6 +11,7 @@ class FoodApi {
   static String zoneIds = '[12,9]';
   static double lat = 34.0072373, lng = 71.5409946;
   static String place = 'Peshawar';
+  static String logo = '';   // the business logo zarrasha.store shows at the top left (admin > business settings)
 
   /// Tests answer from saved files instead of the network.
   static Future<dynamic> Function(String path)? override;
@@ -51,6 +52,9 @@ class FoodApi {
   static ImageProvider image(String url) => imageOverride != null ? imageOverride!(url) : NetworkImage(url);
 
   // ---- data used by the screens ----
+  static Future<void> loadLogo() async {
+    try { final j = await get('/config'); if (j is Map) logo = '${j['logo_full_url'] ?? ''}'; } catch (_) {}
+  }
   static Future<List<Map<String, dynamic>>> cuisines() async => _list((await get('/cuisine'))['Cuisines']);
   static Future<List<Map<String, dynamic>>> categories() async =>
       _list(await get('/categories')).where((c) => '${c['parent_id']}' == '0').toList();
