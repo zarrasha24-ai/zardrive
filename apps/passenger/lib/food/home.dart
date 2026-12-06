@@ -95,11 +95,11 @@ class _FoodHomeState extends State<FoodHome> {
       child: GestureDetector(
         onTap: () => setState(() => filter = on ? '' : key),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(color: on ? FC.ink : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: on ? FC.ink : FC.line)),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration: BoxDecoration(color: on ? FC.ink : Colors.white, borderRadius: BorderRadius.circular(99), border: Border.all(color: on ? FC.ink : FC.line)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (icon != null) ...[Icon(icon, size: 16, color: on ? Colors.white : FC.ink), const SizedBox(width: 4)],
-            Text(label, style: FC.t(13.5, w: FontWeight.w700, c: on ? Colors.white : FC.ink)),
+            if (icon != null) ...[Icon(icon, size: 15, color: on ? Colors.white : FC.ink), const SizedBox(width: 4)],
+            Text(label, style: FC.t(13, w: FontWeight.w700, c: on ? Colors.white : FC.ink)),
           ]),
         ),
       ),
@@ -278,7 +278,7 @@ class _FoodHomeState extends State<FoodHome> {
     }
     w.add(KeyedSubtree(key: kAll, child: const FoodHeading('Explore restaurants nearby')));
     w.add(SizedBox(
-      height: 40,
+      height: 30,
       child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
         _chip('rating', 'Ratings 4.0+', icon: Icons.star_rounded),
         _chip('open', 'Open now'),
@@ -288,7 +288,8 @@ class _FoodHomeState extends State<FoodHome> {
     final l = nearby;
     if (l.isEmpty) w.add(const FoodMessage('No restaurants match this filter.'));
     for (final r in l) {
-      w.add(Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 8), child: RestaurantCard(r, imgH: 160, onTap: () => _open(r))));
+      // website "compact" list: picture 16:7.5 of the full width, 16 between cards
+      w.add(Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: RestaurantCard(r, imgH: (MediaQuery.of(context).size.width - 32) * 7.5 / 16, onTap: () => _open(r))));
     }
     w.add(const SizedBox(height: 24));
     return w;
