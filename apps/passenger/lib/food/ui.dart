@@ -46,11 +46,15 @@ class FoodTopBar extends StatelessWidget {
         if (back)
           IconButton(onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 22), tooltip: 'Back')
         else
-          Container(
-            width: 30, height: 30, margin: const EdgeInsets.only(left: 6, right: 6),
-            decoration: BoxDecoration(color: FC.red, borderRadius: BorderRadius.circular(6), border: Border.all(color: Colors.white, width: 1.5)),
-            alignment: Alignment.center,
-            child: Text('Z', style: FC.t(20, w: FontWeight.w900, c: Colors.white, h: 1)),
+          Padding(
+            padding: const EdgeInsets.only(left: 14, right: 4),
+            // the site's header mark: a small darker-red square with an outlined white Z
+            child: Container(width: 20, height: 20, color: const Color(0xFFB8121E), alignment: Alignment.center,
+                child: Stack(alignment: Alignment.center, children: [
+                  Text('Z', style: TextStyle(fontFamily: 'serif', fontSize: 17, fontWeight: FontWeight.w700, height: 1,
+                      foreground: Paint()..style = PaintingStyle.stroke..strokeWidth = 2.2..color = Colors.white)),
+                  Text('Z', style: TextStyle(fontFamily: 'serif', fontSize: 17, fontWeight: FontWeight.w700, height: 1, color: const Color(0xFFB8121E))),
+                ])),
           ),
         const SizedBox(width: 18),
         const Icon(Icons.location_on, color: Colors.white, size: 18),
@@ -72,12 +76,12 @@ class FoodSearchBox extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
         onTap: onTap,
         child: Container(
-          height: 44, margin: const EdgeInsets.fromLTRB(16, 6, 16, 12), padding: const EdgeInsets.symmetric(horizontal: 14),
+          height: 42, margin: const EdgeInsets.fromLTRB(16, 6, 16, 12), padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
           child: Row(children: [
-            const Icon(Icons.search_rounded, color: Color(0xFF4B5563), size: 20),
-            const SizedBox(width: 10),
-            Text('Search restaurants or dishes', style: FC.t(14, c: FC.slate)),
+            const Icon(Icons.search_rounded, color: Color(0xFF4B5563), size: 19),
+            const SizedBox(width: 8),
+            Text('Search restaurants or dishes', style: FC.t(13.5, c: FC.grey)),
           ]),
         ),
       );
@@ -151,11 +155,11 @@ class FoodHeading extends StatelessWidget {
   const FoodHeading(this.text, {super.key, this.onAll});
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 22, 16, 12),
-        child: Row(children: [
+        padding: const EdgeInsets.fromLTRB(16, 28, 16, 12),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(child: Text(text, style: FC.t(19, w: FontWeight.w800))),
           if (onAll != null)
-            InkWell(onTap: onAll, child: Row(children: [Text('See all', style: FC.t(14, w: FontWeight.w600, c: FC.red)), const Icon(Icons.chevron_right_rounded, color: FC.red, size: 20)])),
+            InkWell(onTap: onAll, child: Row(children: [Text('See all', style: FC.t(13, w: FontWeight.w700, c: FC.red)), const Icon(Icons.chevron_right_rounded, color: FC.red, size: 18)])),
         ]),
       );
 }
@@ -196,31 +200,34 @@ class RestaurantCard extends StatelessWidget {
       child: SizedBox(
         width: width,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Stack(alignment: Alignment.center, children: [
-            FoodPic(R.cover(r), w: width ?? double.infinity, h: imgH, radius: BorderRadius.circular(12), grey: !open),
-            if (!open) Positioned.fill(child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Container(color: const Color(0x55374151)))),
-            if (!open)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-                child: Text(closedText, style: FC.t(13, w: FontWeight.w800)),
-              ),
-          ]),
-          const SizedBox(height: 10),
+          Container(
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0x1F111827))),
+            child: Stack(alignment: Alignment.center, children: [
+              FoodPic(R.cover(r), w: width ?? double.infinity, h: imgH, radius: BorderRadius.circular(13), grey: !open),
+              if (!open) Positioned.fill(child: ClipRRect(borderRadius: BorderRadius.circular(13), child: Container(color: const Color(0x73111827)))),
+              if (!open)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
+                  child: Text(closedText, style: FC.t(13, w: FontWeight.w800)),
+                ),
+            ]),
+          ),
+          const SizedBox(height: 8),
           Row(children: [
             Expanded(child: Text(R.name(r), maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(16, w: FontWeight.w700))),
-            if (rating)
+            if (rating && rt > 0)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(color: const Color(0x4DF8C63D), borderRadius: BorderRadius.circular(8)),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(color: const Color(0x4DF8C63D), borderRadius: BorderRadius.circular(99)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.star_rounded, size: 14, color: Color(0xFF4A0010)),
+                  const Icon(Icons.star_rounded, size: 15, color: Color(0xFF4A0010)),
                   const SizedBox(width: 2),
-                  Text((rt > 0 ? rt : 5.0).toStringAsFixed(1), style: FC.t(12.5, w: FontWeight.w800, c: const Color(0xFF4A0010))),
+                  Text(rt.toStringAsFixed(1), style: FC.t(12.5, w: FontWeight.w800, c: const Color(0xFF4A0010))),
                 ]),
               ),
           ]),
-          if (sub.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(13.5, c: FC.grey))),
+          if (sub.isNotEmpty) Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(14, c: FC.grey)),
         ]),
       ),
     );
@@ -357,26 +364,29 @@ String foodTime(Map p) {
 
 /// Food card, as on zarrasha.store search and category pages: picture with minutes and +, name, price.
 Widget foodItemCard(Map<String, dynamic> p, FoodNav nav) {
+  // zarrasha.store food card at phone size: 5 inside, picture 142 high (radius 8) with a dark fade, time and + at the bottom right,
+  // name up to 2 lines, price at the bottom of the card
   return GestureDetector(
     onTap: () => nav.page('/restaurant/${p['restaurant_id']}'),
     child: Container(
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12),
-          boxShadow: const [BoxShadow(color: Color(0x14101828), blurRadius: 10, offset: Offset(0, 2))]),
-      padding: const EdgeInsets.all(8),
+          boxShadow: const [BoxShadow(color: Color(0x1F101828), blurRadius: 12, offset: Offset(0, 2))]),
+      padding: const EdgeInsets.all(5),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Stack(children: [
-          FoodPic('${p['image_full_url'] ?? ''}', w: double.infinity, h: 118, radius: BorderRadius.circular(10)),
-          Positioned(left: 0, right: 0, bottom: 0, child: Container(height: 46, decoration: BoxDecoration(borderRadius: const BorderRadius.vertical(bottom: Radius.circular(10)),
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black.withValues(alpha: 0.55)])))),
-          if (foodTime(p).isNotEmpty) Positioned(left: 8, bottom: 8, child: Text(foodTime(p), style: FC.t(12, w: FontWeight.w500, c: const Color(0xFFF9FAFC)))),
-          Positioned(right: 8, bottom: 8, child: Container(width: 30, height: 30, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+          FoodPic('${p['image_full_url'] ?? ''}', w: double.infinity, h: 142, radius: BorderRadius.circular(8)),
+          Positioned(left: 0, right: 0, bottom: 0, child: Container(height: 50, decoration: BoxDecoration(borderRadius: const BorderRadius.vertical(bottom: Radius.circular(8)),
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black.withValues(alpha: 0.6)])))),
+          if (foodTime(p).isNotEmpty) Positioned(right: 44, bottom: 10, child: Text(foodTime(p).replaceAll(RegExp(r'\s*min.*$'), ''), style: FC.t(12, w: FontWeight.w600, c: const Color(0xFFF9FAFC)))),
+          Positioned(right: 6, bottom: 6, child: Container(width: 30, height: 30, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
               alignment: Alignment.center, child: Text('+', style: FC.t(24, w: FontWeight.w700, c: FC.red, h: 1)))),
         ]),
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 10, 4, 2),
-          child: Text('${p['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(13, w: FontWeight.w500, c: FC.body)),
+          padding: const EdgeInsets.fromLTRB(5, 8, 5, 0),
+          child: Text('${p['name'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: FC.t(13, w: FontWeight.w500, c: FC.body, h: 1.3)),
         ),
-        Padding(padding: const EdgeInsets.fromLTRB(4, 14, 4, 4), child: Text(foodPrice(p), style: FC.t(13, w: FontWeight.w700, c: FC.red))),
+        const Spacer(),
+        Padding(padding: const EdgeInsets.fromLTRB(5, 0, 5, 6), child: Text(foodPrice(p), style: FC.t(13, w: FontWeight.w700, c: FC.red))),
       ]),
     ),
   );
@@ -390,12 +400,51 @@ class FoodWhatsApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 4),
-        child: SizedBox(
-          width: 52, height: 52,
-          child: FloatingActionButton(
-            onPressed: () => nav.open('https://wa.me/923340724724'), backgroundColor: const Color(0xFF25D366), elevation: 3, shape: const CircleBorder(), tooltip: 'WhatsApp Order',
-            child: const Icon(Icons.chat_rounded, color: Colors.white, size: 26),
+        child: GestureDetector(
+          onTap: () => nav.open('https://wa.me/923340724724'),
+          child: Container(
+            width: 50, height: 50, padding: const EdgeInsets.all(10),
+            decoration: const BoxDecoration(color: Color(0xFF25D366), shape: BoxShape.circle,
+                boxShadow: [BoxShadow(color: Color(0x38000000), blurRadius: 18, offset: Offset(0, 6))]),
+            child: const CustomPaint(painter: _WaMark()),
           ),
         ),
       );
+}
+
+/// The WhatsApp mark (speech bubble with phone), drawn the same as on zarrasha.store (white on green).
+class _WaMark extends CustomPainter {
+  const _WaMark();
+  @override
+  void paint(Canvas c, Size s) {
+    final k = s.width / 32;
+    final p = Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 2.3 * k;
+    // bubble with the tail at the bottom left
+    final b = Path()
+      ..addArc(Rect.fromCircle(center: Offset(16 * k, 15.6 * k), radius: 11.4 * k), 2.25, 5.6);
+    c.drawPath(b, p);
+    final tail = Path()
+      ..moveTo(6.2 * k, 22.4 * k)
+      ..lineTo(4.2 * k, 28.2 * k)
+      ..lineTo(10.2 * k, 26.2 * k);
+    c.drawPath(tail, p..strokeJoin = StrokeJoin.round);
+    // phone handset
+    final f = Paint()..color = Colors.white..style = PaintingStyle.fill;
+    final h = Path()
+      ..moveTo(11.6 * k, 10.6 * k)
+      ..cubicTo(12.4 * k, 9.6 * k, 13.4 * k, 9.8 * k, 13.8 * k, 10.6 * k)
+      ..lineTo(14.8 * k, 12.9 * k)
+      ..cubicTo(15.0 * k, 13.5 * k, 14.7 * k, 14.0 * k, 14.2 * k, 14.5 * k)
+      ..cubicTo(14.8 * k, 16.2 * k, 16.0 * k, 17.4 * k, 17.6 * k, 18.1 * k)
+      ..cubicTo(18.1 * k, 17.6 * k, 18.6 * k, 17.3 * k, 19.2 * k, 17.5 * k)
+      ..lineTo(21.4 * k, 18.5 * k)
+      ..cubicTo(22.2 * k, 18.9 * k, 22.4 * k, 19.8 * k, 21.4 * k, 20.6 * k)
+      ..cubicTo(20.2 * k, 21.8 * k, 18.6 * k, 21.9 * k, 16.4 * k, 20.6 * k)
+      ..cubicTo(13.8 * k, 19.1 * k, 12.0 * k, 17.2 * k, 10.8 * k, 14.6 * k)
+      ..cubicTo(10.1 * k, 13.0 * k, 10.4 * k, 11.8 * k, 11.6 * k, 10.6 * k)
+      ..close();
+    c.drawPath(h, f);
+  }
+  @override
+  bool shouldRepaint(covariant CustomPainter o) => false;
 }

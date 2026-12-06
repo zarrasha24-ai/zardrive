@@ -94,7 +94,7 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
         color: FC.red,
         onRefresh: () async { FoodApi.clearCache(); await _load(); },
         child: ListView(padding: EdgeInsets.zero, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(16, 26, 16, 16), child: Text(widget.title, style: FC.t(20, w: FontWeight.w700, c: FC.title))),
+          Padding(padding: const EdgeInsets.fromLTRB(16, 34, 16, 16), child: Text(widget.title, style: FC.t(20, w: FontWeight.w700, c: FC.title))),
           if (err != null) FoodMessage(err!, retry: _load)
           else if (l == null) const FoodLoading()
           else if (l.isEmpty) const FoodMessage('No restaurants here yet.')
@@ -247,7 +247,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
     return FoodPage(
       nav: widget.nav,
       child: ListView(padding: EdgeInsets.zero, children: [
-        Padding(padding: const EdgeInsets.fromLTRB(16, 26, 16, 18),
+        Padding(padding: const EdgeInsets.fromLTRB(16, 42, 16, 18),
             child: Text('Search Result for "${widget.name}"', textAlign: TextAlign.center, style: FC.t(20, w: FontWeight.w700, c: FC.title))),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
@@ -264,6 +264,13 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   ]),
                 ),
               ),
+            const Spacer(),
+            // the website's filter button (price, rating, veg …) opens the same page on zarrasha.store
+            GestureDetector(
+              onTap: () => widget.nav.page('/category/${widget.id}?name=${Uri.encodeQueryComponent(widget.name)}'),
+              child: Container(width: 48, height: 24, decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), border: Border.all(color: FC.red)),
+                  child: const Icon(Icons.filter_alt_rounded, size: 15, color: FC.red)),
+            ),
           ]),
         ),
         if (err != null) FoodMessage(err!, retry: _load)
@@ -272,7 +279,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
         else if (tab == 'foods')
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 14, crossAxisSpacing: 14, childAspectRatio: 0.82,
+            child: GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 14, crossAxisSpacing: 14, childAspectRatio: 0.78,
                 children: items.map((p) => foodItemCard(p, widget.nav)).toList()),
           )
         else
