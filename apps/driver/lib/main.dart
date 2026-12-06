@@ -61,6 +61,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   final SpeechToText _stt = SpeechToText();
   final FlutterTts _tts = FlutterTts();
   bool _sttReady = false;
+  // update 675 (owner, 6 Dec 2026: "check below footer area … and upper header area where time"): the phone's status bar and button
+  // bar follow the page — Zarrasha red normally, green in Dark Mode (the page sends its colour on ZRBar)
+  Color _bar = const Color(0xFFC91312);
   Future<void> _toPage(String js) async { try { await web.runJavaScript(js); } catch (_) {} }
   Future<void> _say(String msg) async {
     try {
@@ -192,6 +195,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     }
     // fingerprint / face unlock: the page's Settings switch talks to the app here
     web.addJavaScriptChannel('ZRBio', onMessageReceived: (m) => _bioMsg(m.message));
+    web.addJavaScriptChannel('ZRBar', onMessageReceived: (m) {
+      final h = m.message.trim().replaceFirst('#', '');
+      final v = int.tryParse(h, radix: 16);
+      if (h.length != 6 || v == null || !mounted) return;
+      final c = Color(0xFF000000 | v);
+      if (c != _bar) setState(() { _bar = c; });
+    });
     // update 509: ride requests read aloud by the phone (ZRSay) and the rider's spoken "Accept" / "Skip" heard by the phone (ZRSpeak)
     web.addJavaScriptChannel('ZRSay', onMessageReceived: (m) => _say(m.message));
     web.addJavaScriptChannel('ZRSpeak', onMessageReceived: (m) => _speak(m.message));
@@ -332,10 +342,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   /// white icons, like the Kotlin app; the page sits between the status bar and the phone's buttons.
   Widget _frame(Widget child) {
     if (!foodApp) return SafeArea(child: child);
-    const red = Color(0xFFC91312);
+    final red = _bar;   // update 675: Zarrasha red, or green in Dark Mode
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // owner (3 Dec 2026): the phone's button bar under the footer is Zarrasha red too, like the customer app
-      value: const SystemUiOverlayStyle(statusBarColor: red, statusBarIconBrightness: Brightness.light, statusBarBrightness: Brightness.dark,
+      value: SystemUiOverlayStyle(statusBarColor: red, statusBarIconBrightness: Brightness.light, statusBarBrightness: Brightness.dark,
           systemNavigationBarColor: red, systemNavigationBarIconBrightness: Brightness.light, systemNavigationBarDividerColor: red,
           systemNavigationBarContrastEnforced: false, systemStatusBarContrastEnforced: false),   // owner: solid red like the customer app (no light layer from Android)
       child: ColoredBox(color: red, child: SafeArea(child: ColoredBox(color: Colors.white, child: child))),
