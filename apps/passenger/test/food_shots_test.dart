@@ -43,8 +43,23 @@ Future<void> settle(WidgetTester t) async {
   await t.pump(const Duration(milliseconds: 300));
 }
 
+final Map<String, List<Map<String, String>>> words = {};
+
 Future<void> shot(WidgetTester t, String name) async {
   await expectLater(find.byKey(const ValueKey('phone')), matchesGoldenFile('goldens/$name.png'));
+  // every word on the screen with its colour, size and weight, for the check against the website
+  final l = <Map<String, String>>[];
+  for (final el in find.byType(RichText).evaluate()) {
+    final rt = el.widget as RichText;
+    final st = rt.text.style;
+    final txt = rt.text.toPlainText().trim();
+    if (txt.isEmpty || txt.length > 80) continue;
+    final c = st?.color;
+    l.add({'t': txt, 'color': c == null ? '' : 'rgb(${(c.r * 255).round()}, ${(c.g * 255).round()}, ${(c.b * 255).round()})', 'size': '${st?.fontSize ?? ''}', 'weight': '${st?.fontWeight?.value ?? ''}', 'family': '${st?.fontFamily ?? ''}'});
+  }
+  words[name] = l;
+  Directory('test/goldens').createSync(recursive: true);
+  File('test/goldens/app-words.json').writeAsStringSync(const JsonEncoder.withIndent(' ').convert(words));
 }
 
 Future<void> scroll(WidgetTester t, double dy) async {
@@ -97,8 +112,29 @@ void main() {
 
   testWidgets('categories', (t) async {
     final cats = await FoodApi.categories();
-    await show(t, CircleGridScreen(title: 'Categories', items: cats, nav: nav, kind: 'category'));
+    await show(t, CircleGridScreen(title: 'Choose Your Favourite Category', items: cats, nav: nav, kind: 'category'));
     await shot(t, '3-categories');
+  });
+
+  testWidgets('category page', (t) async {
+    await show(t, CategoryScreen(id: 3, name: 'Burgers', nav: nav));
+    await shot(t, '7-category-burgers');
+  });
+
+  testWidgets('cuisines page', (t) async {
+    final cu = await FoodApi.cuisines();
+    await show(t, CircleGridScreen(title: 'Cuisines', items: cu, nav: nav, kind: 'cuisine'));
+    await shot(t, '8-cuisines');
+  });
+
+  testWidgets('menu', (t) async {
+    await show(t, FoodHome(nav: nav));
+    await t.tap(find.byTooltip('Menu'));
+    await settle(t);
+    await shot(t, '6-menu');
+    await t.tap(find.text('Categories').last);
+    await settle(t);
+    await shot(t, '6-menu-categories');
   });
 
   testWidgets('search', (t) async {

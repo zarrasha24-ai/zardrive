@@ -13,7 +13,7 @@ class FoodNative {
 
   /// zarrasha.store home addresses open the native Home; every other food page stays on the web for now (stage 2).
   static bool isHome(Uri u) =>
-      (u.host == 'zarrasha.store' || u.host == 'www.zarrasha.store') && (u.path == '/home' || u.path == '/' || u.path.isEmpty);
+      (u.host == 'zarrasha.store' || u.host == 'www.zarrasha.store') && (u.path == '/home' || u.path == '/' || u.path.isEmpty) && !u.queryParameters.containsKey('cart');
 
   static Future<void> open(BuildContext context, FoodNav nav) async {
     if (_open) return;

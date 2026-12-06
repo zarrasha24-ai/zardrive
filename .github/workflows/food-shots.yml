@@ -28,7 +28,8 @@ jobs:
           key() { printf '%s' "$1" | sed 's/[^A-Za-z0-9]/_/g'; }
           for p in '/cuisine' '/categories' '/banners' '/restaurants/popular?offset=1&limit=12&filter_data=all' \
                    '/restaurants/get-restaurants/all?offset=1&limit=50&filter_data=all' '/products/search?name=pizza&offset=1&limit=30' \
-                   '/cuisine/get_restaurants?cuisine_id=6&offset=1&limit=50'; do
+                   '/cuisine/get_restaurants?cuisine_id=6&offset=1&limit=50' '/categories/products/3?offset=1&limit=30&type=all' \
+                   '/categories/restaurants/3?offset=1&limit=50&type=all'; do
             curl -sf -H 'Accept: application/json' -H 'zoneId: [12,9]' -H 'latitude: 34.0072373' -H 'longitude: 71.5409946' -H 'X-localization: en' \
               "https://admin.zarrasha.com/api/v1$p" -o "test/fixtures/$(key "$p").json" || echo "could not save $p"
           done
@@ -59,14 +60,41 @@ jobs:
         run: |
           cp shorebird-main.yaml shorebird.yaml   # the app lists this file as an asset
           flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib || (echo "ANALYZE FAILED"; exit 1)
           flutter test test/food_shots_test.dart --update-goldens || (echo "TEST FAILED"; exit 1)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: The same screens on zarrasha.store at phone size (website side)
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i -s playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          cd $GITHUB_WORKSPACE && NODE_PATH=/tmp/pw/node_modules node apps/tools/web-shots.js /tmp/web || echo "website pictures failed"
+          ls -la /tmp/web || true
+      - name: Side-by-side pictures (website left, app right)
+        run: |
+          python3 -m pip install -q pillow
+          python3 - <<'PY'
+          import os, glob
+          from PIL import Image, ImageDraw, ImageFont
+          os.makedirs('/tmp/pairs', exist_ok=True)
+          for a in sorted(glob.glob('apps/passenger/test/goldens/*.png')):
+              n = os.path.basename(a); w = '/tmp/web/' + n
+              A = Image.open(a).convert('RGB')
+              W = Image.open(w).convert('RGB').resize(A.size) if os.path.exists(w) else Image.new('RGB', A.size, '#ddd')
+              o = Image.new('RGB', (A.width * 2 + 30, A.height + 70), '#4B5563'); d = ImageDraw.Draw(o)
+              try: f = ImageFont.truetype('apps/passenger/assets/fonts/Rubik-Bold.ttf', 34)
+              except Exception: f = None
+              d.text((20, 16), 'Website (zarrasha.store)', fill='white', font=f); d.text((A.width + 50, 16), 'App (Flutter)', fill='white', font=f)
+              o.paste(W, (10, 60)); o.paste(A, (A.width + 20, 60)); o.save('/tmp/pairs/' + n)
+          PY
       - name: Keep the pictures on the food-shots branch (one folder per run)
         run: |
-          mkdir -p /tmp/shots && cp apps/passenger/test/goldens/*.png /tmp/shots/
+          mkdir -p /tmp/shots && cp apps/passenger/test/goldens/*.png /tmp/shots/ && cp apps/passenger/test/goldens/app-words.json /tmp/shots/ || true
+          mkdir -p /tmp/shots/pairs /tmp/shots/web && cp /tmp/pairs/*.png /tmp/shots/pairs/ 2>/dev/null; cp /tmp/web/* /tmp/shots/web/ 2>/dev/null || true
           git config user.name "zarrasha24-ai"; git config user.email "320218977+zarrasha24-ai@users.noreply.github.com"
           git fetch -q origin food-shots && git checkout -q food-shots || git checkout -q --orphan food-shots
           git rm -rqf . 2>/dev/null || true
-          mkdir -p run-${{ github.run_number }} && cp /tmp/shots/*.png run-${{ github.run_number }}/
+          mkdir -p run-${{ github.run_number }} && cp -r /tmp/shots/* run-${{ github.run_number }}/
           git add run-${{ github.run_number }} && git commit -qm "Food screens pictures, run ${{ github.run_number }} [skip ci]" && git push -q origin food-shots
       - uses: actions/upload-artifact@v4
         if: always()
