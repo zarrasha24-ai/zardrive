@@ -24,8 +24,10 @@ class FC {
 class FoodNav {
   final void Function(String url) web;
   final VoidCallback ride;
+  final void Function(String url)? outside;   // WhatsApp and other apps
   final bool signedIn;   // the customer is signed in on zarrasha.store (read from the page before the native Home opens)
-  const FoodNav({required this.web, required this.ride, this.signedIn = false});
+  const FoodNav({required this.web, required this.ride, this.outside, this.signedIn = false});
+  void open(String url) => outside != null ? outside!(url) : web(url);
   void page(String path) => web(FoodApi.web + path);
 }
 
@@ -114,7 +116,7 @@ class FoodBottomBar extends StatelessWidget {
                 boxShadow: [BoxShadow(color: Color(0x1A101828), blurRadius: 12, offset: Offset(0, -2))]),
             child: Row(children: [
               _it(Icons.home_rounded, 'Home', homeOn, () => Navigator.of(context).popUntil((r) => r.isFirst || r.settings.name == 'foodHome')),
-              _it(Icons.shopping_cart_outlined, 'Cart', false, () => nav.page('/cart')),
+              _it(Icons.shopping_cart_outlined, 'Cart', false, () => nav.page('/home?cart=1')),   // the website cart (native cart comes in stage 3)
               Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
                 Text('Ride', style: FC.t(11, w: FontWeight.w600, c: FC.slate)),
                 const SizedBox(height: 8),
@@ -257,7 +259,8 @@ class FoodDrawer extends StatefulWidget {
   final FoodNav nav;
   final List<Map<String, dynamic>> cats, cuisines;
   final void Function(String title, Future<List<Map<String, dynamic>>> Function() load) openList;
-  const FoodDrawer({super.key, required this.nav, required this.cats, required this.cuisines, required this.openList});
+  final void Function(String kind) openGrid;
+  const FoodDrawer({super.key, required this.nav, required this.cats, required this.cuisines, required this.openList, required this.openGrid});
   @override
   State<FoodDrawer> createState() => _FoodDrawerState();
 }
@@ -277,6 +280,11 @@ class _FoodDrawerState extends State<FoodDrawer> {
             if (trail != null) trail,
           ]),
         ),
+      );
+
+  Widget _all(VoidCallback f) => InkWell(
+        onTap: () { Navigator.of(context).pop(); f(); },
+        child: Container(alignment: Alignment.centerLeft, height: 40, padding: const EdgeInsets.only(left: 32), child: Text('View all', style: FC.t(12.5, c: FC.body))),
       );
 
   Widget _sub(List<Map<String, dynamic>> items, Future<List<Map<String, dynamic>>> Function(int id) load) => Column(
@@ -301,17 +309,11 @@ class _FoodDrawerState extends State<FoodDrawer> {
             child: ListView(padding: const EdgeInsets.only(top: 8), children: [
               _row('Home', onTap: () { Navigator.of(context).pop(); Navigator.of(context).popUntil((r) => r.isFirst || r.settings.name == 'foodHome'); }),
               _row('Categories', expand: true),
-              if (open == 'Categories') _sub(widget.cats, FoodApi.byCategory),
+              if (open == 'Categories') _all(() => widget.openGrid('category')),
               _row('Restaurants', expand: true),
-              if (open == 'Restaurants') Column(children: [
-                for (final x in [['Latest', FoodApi.latest], ['Popular', FoodApi.popular], ['All', FoodApi.allRestaurants]])
-                  InkWell(
-                    onTap: () { Navigator.of(context).pop(); widget.openList('${x[0]} Restaurants', x[1] as Future<List<Map<String, dynamic>>> Function()); },
-                    child: Container(alignment: Alignment.centerLeft, height: 40, padding: const EdgeInsets.only(left: 32), child: Text('${x[0]}', style: FC.t(12.5, c: FC.body))),
-                  ),
-              ]),
+              if (open == 'Restaurants') _all(() => widget.openList('Restaurants', FoodApi.allRestaurants)),
               _row('Cuisines', expand: true),
-              if (open == 'Cuisines') _sub(widget.cuisines, FoodApi.byCuisine),
+              if (open == 'Cuisines') _all(() => widget.openGrid('cuisine')),
               _row('Terms & Conditions', onTap: () => nav.page('/terms-and-conditions')),
               _row('Privacy Policy', onTap: () => nav.page('/privacy-policy')),
               _row('Theme Mode', onTap: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Dark Mode Is Coming to the App Soon.'))),
@@ -326,15 +328,11 @@ class _FoodDrawerState extends State<FoodDrawer> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Column(children: [
                 SizedBox(
-                  width: double.infinity, height: 44,
-                  child: FilledButton(onPressed: () => nav.page('/account'), style: FilledButton.styleFrom(backgroundColor: FC.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-                      child: Text('Sign In', style: FC.t(14.5, w: FontWeight.w700, c: Colors.white))),
+                  width: double.infinity, height: 40,
+                  child: FilledButton.icon(onPressed: () => nav.page('/account'), icon: const Icon(Icons.lock_rounded, size: 18, color: Colors.white),
+                      style: FilledButton.styleFrom(backgroundColor: FC.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6))),
+                      label: Text('Sign In', style: FC.t(15, w: FontWeight.w600, c: Colors.white))),
                 ),
-                const SizedBox(height: 10),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text("Don't have an account? ", style: FC.t(14, c: FC.title)),
-                  GestureDetector(onTap: () => nav.page('/account'), child: Text('Sign Up', style: FC.t(14, w: FontWeight.w600, c: FC.red))),
-                ]),
               ]),
             ),
         ]),

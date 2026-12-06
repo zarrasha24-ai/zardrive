@@ -13,7 +13,9 @@ class FoodPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: FC.page,
         endDrawer: FoodDrawer(nav: nav, cats: FoodApi.lastCats, cuisines: FoodApi.lastCuisines,
-            openList: (t, l) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RestaurantListScreen(title: t, load: l, nav: nav)))),
+            openList: (t, l) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RestaurantListScreen(title: t, load: l, nav: nav))),
+            openGrid: (k) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CircleGridScreen(title: k == 'cuisine' ? 'Cuisines' : 'Choose Your Favourite Category',
+                items: k == 'cuisine' ? FoodApi.lastCuisines : FoodApi.lastCats, nav: nav, kind: k)))),
         body: Column(children: [
           Container(color: FC.red, padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top), child: FoodTopBar(back: true, nav: nav)),
           Expanded(child: child),
@@ -68,7 +70,8 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
           ]),
           Padding(
             padding: const EdgeInsets.fromLTRB(6, 12, 6, 4),
-            child: Text(R.name(r), maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(12, w: FontWeight.w600, c: const Color(0xFF121828))),
+            child: FractionallySizedBox(widthFactor: 0.5, alignment: Alignment.centerLeft,
+                child: Text(R.name(r), maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(12, w: FontWeight.w600, c: const Color(0xFF121828)))),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(6, 4, 6, 6),

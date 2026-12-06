@@ -39,7 +39,10 @@ class _FoodHomeState extends State<FoodHome> {
   }
 
   FoodNav get nav => widget.nav;
-  static const webWhatsApp = '/quick-order', webHelp = '/help-and-support';
+  static const webWhatsApp = 'https://wa.me/923340724724', webHelp = '/help-and-support';
+  final kPopular = GlobalKey(), kAll = GlobalKey();
+  void _to(GlobalKey k) { final c = k.currentContext; if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 400), alignment: 0.02); }
+  void _grid(String kind) => kind == 'cuisine' ? _cuisines() : _cats();
   void _cats() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CircleGridScreen(title: 'Choose Your Favourite Category', items: cats, nav: nav, kind: 'category')));
   void _cuisines() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CircleGridScreen(title: 'Cuisines', items: cuisines, nav: nav, kind: 'cuisine')));
   void _open(Map r) => nav.page('/restaurant/${r['slug'] ?? r['id']}');
@@ -115,7 +118,7 @@ class _FoodHomeState extends State<FoodHome> {
                   Text("Peshawar's Favourite Food, Delivered to Your Door", style: FC.t(19, w: FontWeight.w800, c: Colors.white, h: 1.25)),
                   const SizedBox(height: 12),
                   GestureDetector(
-                    onTap: () => _list('Restaurants', FoodApi.allRestaurants),
+                    onTap: () => _to(kAll),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(color: FC.yellow, borderRadius: BorderRadius.circular(20)),
@@ -147,7 +150,7 @@ class _FoodHomeState extends State<FoodHome> {
     ];
     return Scaffold(
       backgroundColor: Colors.white,
-      endDrawer: FoodDrawer(nav: nav, cats: cats, cuisines: cuisines, openList: _list),
+      endDrawer: FoodDrawer(nav: nav, cats: cats, cuisines: cuisines, openList: _list, openGrid: _grid),
       body: Column(children: [
         Container(
           color: FC.red,
@@ -193,11 +196,11 @@ class _FoodHomeState extends State<FoodHome> {
       SizedBox(
         height: 92,
         child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8), children: [
-          _tile(Icons.storefront_rounded, 'Restaurants', () => _list('Restaurants', FoodApi.allRestaurants)),
-          _tile(Icons.local_fire_department_rounded, 'Popular', () => _list('Popular Restaurants', FoodApi.popular)),
+          _tile(Icons.storefront_rounded, 'Restaurants', () => _to(kAll)),
+          _tile(Icons.local_fire_department_rounded, 'Popular', () => _to(kPopular)),
           _tile(Icons.category_rounded, 'Categories', _cats),
           _tile(Icons.ramen_dining_rounded, 'Cuisines', _cuisines),
-          _tile(Icons.chat_rounded, 'WhatsApp order', () => nav.page(webWhatsApp)),
+          _tile(Icons.chat_rounded, 'WhatsApp order', () => nav.open(webWhatsApp)),
           _tile(Icons.help_outline_rounded, 'Help', () => nav.page(webHelp)),
         ]),
       ),
@@ -235,7 +238,7 @@ class _FoodHomeState extends State<FoodHome> {
       ));
     }
     if (popular.isNotEmpty) {
-      w.add(FoodHeading('Popular restaurants'));
+      w.add(KeyedSubtree(key: kPopular, child: const FoodHeading('Popular restaurants')));
       w.add(SizedBox(
         height: 236,
         child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -254,12 +257,18 @@ class _FoodHomeState extends State<FoodHome> {
               Text('Order faster with your Zarrasha account', style: FC.t(18, w: FontWeight.w800)),
               const SizedBox(height: 6),
               Text('Save your addresses, reorder favourites and track every order live.', style: FC.t(13, c: FC.slate, h: 1.35)),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                decoration: BoxDecoration(color: FC.red, borderRadius: BorderRadius.circular(10)),
+                child: Text('Sign up or log in', style: FC.t(14, w: FontWeight.w700, c: Colors.white)),
+              ),
             ]),
           ),
         ),
       ));
     }
-    w.add(FoodHeading('Explore restaurants nearby'));
+    w.add(KeyedSubtree(key: kAll, child: const FoodHeading('Explore restaurants nearby')));
     w.add(SizedBox(
       height: 40,
       child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [

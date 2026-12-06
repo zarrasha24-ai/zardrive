@@ -98,12 +98,20 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (!foodNativeOn || !mounted) return;
     final u = Uri.tryParse(url);
     if (u == null || !FoodNative.isHome(u)) return;
-    final nav = FoodNav(
-      web: (to) { Navigator.of(context).popUntil((r) => r.isFirst); web.loadRequest(Uri.parse(to)); },
-      ride: () { Navigator.of(context).popUntil((r) => r.isFirst); web.loadRequest(Uri.parse(startUrl)); },
-    );
-    // a sign-in link (zr_sso) is finished by the page first, then the native Home opens
-    Future.delayed(Duration(milliseconds: u.queryParameters.containsKey('zr_sso') ? 3000 : 0), () { if (mounted) FoodNative.open(context, nav); });
+    // a sign-in link (zr_sso) is finished by the page first, then the native Home opens; the page says whether the customer is signed in
+    Future.delayed(Duration(milliseconds: u.queryParameters.containsKey('zr_sso') ? 3000 : 0), () async {
+      if (!mounted) return;
+      var signed = false;
+      try { signed = '${await web.runJavaScriptReturningResult("localStorage.getItem('token') ? 1 : 0")}'.contains('1'); } catch (_) {}
+      if (!mounted) return;
+      final nav = FoodNav(
+        signedIn: signed,
+        web: (to) { Navigator.of(context).popUntil((r) => r.isFirst); web.loadRequest(Uri.parse(to)); },
+        ride: () { Navigator.of(context).popUntil((r) => r.isFirst); web.loadRequest(Uri.parse(startUrl)); },
+        outside: (to) => _openOutside(Uri.parse(to)),
+      );
+      FoodNative.open(context, nav);
+    });
   }
 
   bool _isOurs(Uri u) => u.host == ourHost || (alsoHosts.isNotEmpty && alsoHosts.split(',').contains(u.host)) || u.host.endsWith('openstreetmap.org') || u.host == 'unpkg.com' || u.host.endsWith('googleapis.com') || u.host.endsWith('gstatic.com') || u.host.endsWith('google.com');

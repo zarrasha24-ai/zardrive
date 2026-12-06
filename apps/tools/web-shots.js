@@ -81,6 +81,8 @@ fs.mkdirSync(OUT, { recursive: true });
 
   await go('/cuisines/6?name=Biryani'); await shot('2-cuisine-list'); info.cuisine = await words();
   await go('/categories'); await shot('3-categories'); info.categories = await words();
+  await go('/category/3?name=Burgers'); await shot('7-category-burgers'); info.category = await words();
+  await go('/cuisines'); await shot('8-cuisines'); info.cuisinesPage = await words();
   await go('/search?query=pizza'); await shot('4-search-foods'); info.search = await words();
   const rt = p.getByText('Restaurants', { exact: true });
   if (await rt.count()) { await rt.last().click().catch(() => {}); await p.waitForTimeout(2500); await shot('5-search-restaurants'); }
