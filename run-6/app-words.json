@@ -379,6 +379,13 @@
    "family": "Rubik"
   },
   {
+   "t": "Sign up or log in",
+   "color": "rgb(255, 255, 255)",
+   "size": "14.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
    "t": "Explore restaurants nearby",
    "color": "rgb(17, 24, 39)",
    "size": "19.0",
@@ -1358,6 +1365,13 @@
    "color": "rgb(101, 116, 139)",
    "size": "13.0",
    "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Sign up or log in",
+   "color": "rgb(255, 255, 255)",
+   "size": "14.0",
+   "weight": "700",
    "family": "Rubik"
   },
   {
@@ -2343,6 +2357,13 @@
    "family": "Rubik"
   },
   {
+   "t": "Sign up or log in",
+   "color": "rgb(255, 255, 255)",
+   "size": "14.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
    "t": "Explore restaurants nearby",
    "color": "rgb(17, 24, 39)",
    "size": "19.0",
@@ -3322,6 +3343,13 @@
    "color": "rgb(101, 116, 139)",
    "size": "13.0",
    "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Sign up or log in",
+   "color": "rgb(255, 255, 255)",
+   "size": "14.0",
+   "weight": "700",
    "family": "Rubik"
   },
   {

@@ -4000,6 +4000,378 @@
    }
   ]
  },
+ "category": {
+  "out": [
+   {
+    "t": "Peshawar",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Home",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cart",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ride",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Orders",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Account",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Search Result for \"Burgers\"",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "20px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "+",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "24px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "40-55 min",
+    "color": "rgb(249, 250, 252)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Mushroom Melt Smash",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "30-45 min",
+    "color": "rgb(249, 250, 252)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Roasted Beef Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Mexican Chicken Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Grilled Chicken Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Crispy Chicken Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fish Fillet Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Jalapeni Beef Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "45-60 min",
+    "color": "rgb(249, 250, 252)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Grilled Chicken Smoky Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken cheese Loaded Jalapeno Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Peri peri Chicken Burger --- Spicy",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "…",
+    "color": "rgb(155, 155, 155)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "14px",
+    "weight": "700",
+    "family": "Rubik"
+   }
+  ],
+  "inp": [
+   {
+    "placeholder": "Your Email Address",
+    "value": ""
+   }
+  ]
+ },
+ "cuisinesPage": {
+  "out": [
+   {
+    "t": "Peshawar",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Home",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cart",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ride",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Orders",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Account",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cuisines",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "20px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Rice",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Mandi",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Arabic Foods",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pakistani",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fried Rice",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shinwari",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chinese",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "BBQ",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pulao",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Haleem & Nihari",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Biryani",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cake",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Deserts",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pizza",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Burgers",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   }
+  ],
+  "inp": [
+   {
+    "placeholder": "Your Email Address",
+    "value": ""
+   }
+  ]
+ },
  "search": {
   "out": [
    {
@@ -4091,262 +4463,6 @@
     "family": "Rubik"
    },
    {
-    "t": "Classic Pepperoni Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Chicken Chilli Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Meltz Smokey Chicken Tikka",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Double Melt Deal Large",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Cheese Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Three Party ( Super Deal )",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Sausage Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Roasted Beef Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Calzone Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "MYBOX LOADED PIZZA ROLL+ 1",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "WE-BOX",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Crown Crust Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Only Veggie",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Chicken Pepperoni Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Cheesy Forever Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Vegetarian Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "MYBOX LOADED PIZZA ROLL + 2",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Chicken Tikka",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Hawaiian Chicken",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Peri Peri Pizza Roll + Dip",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Regular Pizza Deal",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Regular Pizza ( 10 Inch )",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Chicken Supreme",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Chicken Cheese stuffer pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Chicken Fajita",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Sauce Boss Pizza Roll + Dip",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Pizza Stacker",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Chicken Fajita Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "BBQ Pizza",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Hot & Spicy",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Combo Deal (Medium)",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
-    "t": "Pepperoni Hot",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "16px",
-    "weight": "400",
-    "family": "Rubik"
-   },
-   {
     "t": "Chicken Supreme Pizza Roll +",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
@@ -4371,7 +4487,7 @@
     "family": "Rubik"
    },
    {
-    "t": "Grilled / Chicken Pizza",
+    "t": "Super Loaded Seekh Kebab",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
     "size": "16px",
@@ -4379,7 +4495,15 @@
     "family": "Rubik"
    },
    {
-    "t": "Super Loaded Seekh Kebab",
+    "t": "Calzone Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Grilled / Chicken Pizza",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
     "size": "16px",
@@ -4395,7 +4519,15 @@
     "family": "Rubik"
    },
    {
-    "t": "Four season pizza",
+    "t": "Chicken Tikka",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheese Pizza",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
     "size": "16px",
@@ -4404,6 +4536,22 @@
    },
    {
     "t": "Meltz Chicken Supreme",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "BBQ Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Four season pizza",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
     "size": "16px",
@@ -4427,7 +4575,271 @@
     "family": "Rubik"
    },
    {
+    "t": "Meltz Pakistani Hot",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
     "t": "Gloria Jean's Special Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Smoked Chicken Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "All In ( Super Deal )",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheese Burst Large",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Power Pizza (Spicy)",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Meltz Only Veggie",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Vegetable Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Smooke Chicken Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Peppero pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Super Loaded Large",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fish Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "MYBOX LOADED PIZZA ROLL + 1",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheese Lover Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Vegetable Lover Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheese and tomato pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Super Cheese",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Alfredo Pizza Roll + Dip",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Crown Crust Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "MYBOX LOADED PIZZA ROLL + 2",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Small Pizza Deal",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Tikka Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Bread Chef Special Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pakistani Hot",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Fajita",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Cheese stuffer pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Tikka Pizza Roll + Dip",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Large Pizza Deal",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Grill Chicken Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Large Pizza ( 13 Inch )",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Mushroom & Pepperoni",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Super Supreme",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Combo Deals",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Seekh Kebab Pizza Roll",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
     "size": "16px",
@@ -4547,7 +4959,7 @@
     "family": "Rubik"
    },
    {
-    "t": "Alfredo Pizza Roll + Dip",
+    "t": "WE-BOX",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
     "size": "13px",
@@ -4555,15 +4967,7 @@
     "family": "Rubik"
    },
    {
-    "t": "Super Loaded Large",
-    "color": "rgb(75, 86, 107)",
-    "bg": "rgb(255, 255, 255)",
-    "size": "13px",
-    "weight": "500",
-    "family": "Rubik"
-   },
-   {
-    "t": "Cheese Burst Large",
+    "t": "Double Melt Deal Large",
     "color": "rgb(75, 86, 107)",
     "bg": "rgb(255, 255, 255)",
     "size": "13px",
