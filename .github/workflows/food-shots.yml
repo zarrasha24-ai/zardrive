@@ -57,6 +57,7 @@ jobs:
       - name: Draw the screens
         working-directory: apps/passenger
         run: |
+          cp shorebird-main.yaml shorebird.yaml   # the app lists this file as an asset
           flutter pub get
           flutter test test/food_shots_test.dart --update-goldens || (echo "TEST FAILED"; exit 1)
       - uses: actions/upload-artifact@v4
