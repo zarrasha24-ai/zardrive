@@ -5,7 +5,6 @@ import 'dart:convert';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -60,7 +59,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   Future<void> _toPage(String js) async { try { await web.runJavaScript(js); } catch (_) {} }
   Future<void> _speak(String msg) async {
     if (msg == 'stop') { try { await _stt.stop(); } catch (_) {} return; }
-    final mic = await Permission.microphone.request();
+    // update 662 (owner, 6 Dec 2026: "strictly no access to gallery or any other"): the customer app never asks for the microphone
+    if (msg.isNotEmpty) { await _toPage("window.zrSpeech && zrSpeech(null, 'denied')"); return; }
+    final mic = await Permission.microphone.status;
     if (!mic.isGranted) { await _toPage("window.zrSpeech && zrSpeech(null, 'denied')"); return; }
     if (!_sttReady) {
       try {
@@ -104,12 +105,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     super.initState();
     // update 506: Speak and the gate voice directions use the microphone: the page asks, the app asks Android, then lets the page use it
     web = WebViewController(onPermissionRequest: (req) async {
-      if (req.types.contains(WebViewPermissionResourceType.microphone)) {
-        final s = await Permission.microphone.request();
-        if (s.isGranted) { await req.grant(); } else { await req.deny(); }
-      } else {
-        await req.deny();
-      }
+      // update 662 (owner: only location and notifications): the page is never given the microphone or camera
+      await req.deny();
     })
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(gmapOn ? Colors.transparent : Colors.white)
@@ -138,11 +135,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (p is AndroidWebViewController) {
       p.setMediaPlaybackRequiresUserGesture(false);
       p.setTextZoom(100); // the phone's font size setting must not break the layout
-      // <input type="file"> in the page (profile photo): pick from the gallery
-      p.setOnShowFileSelector((params) async {
-        final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1200, imageQuality: 85);
-        return x == null ? <String>[] : <String>[Uri.file(x.path).toString()];
-      });
+      // update 662 (owner, 6 Dec 2026: "strictly no access to gallery"): the app never opens the gallery or files
+      p.setOnShowFileSelector((params) async => <String>[]);
       p.setGeolocationPermissionsPromptCallbacks(
         onShowPrompt: (request) async {
           final s = await Permission.locationWhenInUse.request();

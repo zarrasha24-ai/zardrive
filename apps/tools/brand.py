@@ -7,7 +7,17 @@ label = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else ('ZarDrive' if app
 app_id = sys.argv[3] if len(sys.argv) > 3 else ''
 man = proj / 'android/app/src/main/AndroidManifest.xml'
 s = man.read_text()
-perms = ''.join(f'    <uses-permission android:name="android.permission.{p}"/>\n' for p in ['INTERNET', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION'] + ['USE_BIOMETRIC', 'POST_NOTIFICATIONS'] + ['RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS'])
+perms = ''.join(f'    <uses-permission android:name="android.permission.{p}"/>\n' for p in ['INTERNET', 'ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION'] + ['USE_BIOMETRIC', 'POST_NOTIFICATIONS'] + ([] if app == 'passenger' else ['RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS']))
+# update 662 (owner, 6 Dec 2026: "strictly no access to gallery or any other; allow location and notifications"): the customer app
+# declares no microphone, camera, photos, files or contacts permission, even if a library would add one; location only while in use
+if app == 'passenger':
+    if 'xmlns:tools' not in s:
+        s = s.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
+    deny = ['RECORD_AUDIO', 'MODIFY_AUDIO_SETTINGS', 'CAMERA', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'READ_MEDIA_IMAGES',
+            'READ_MEDIA_VIDEO', 'READ_MEDIA_AUDIO', 'READ_MEDIA_VISUAL_USER_SELECTED', 'READ_CONTACTS', 'WRITE_CONTACTS', 'GET_ACCOUNTS',
+            'ACCESS_BACKGROUND_LOCATION', 'READ_PHONE_STATE', 'READ_CALL_LOG', 'READ_SMS', 'RECEIVE_SMS']
+    rm = ''.join(f'    <uses-permission android:name="android.permission.{p}" tools:node="remove"/>\n' for p in deny)
+    s = re.sub(r'(<manifest[^>]*>\n)', lambda mm: mm.group(1) + rm, s, count=1)
 if 'ACCESS_FINE_LOCATION' not in s:
     s = re.sub(r'(<manifest[^>]*>\n)', r'\1' + perms, s, count=1)
 s = re.sub(r'android:label="[^"]*"', f'android:label="{label}"', s, count=1)
