@@ -116,6 +116,27 @@ void main() {
     await shot(t, '3-categories');
   });
 
+  testWidgets('category page', (t) async {
+    await show(t, CategoryScreen(id: 3, name: 'Burgers', nav: nav));
+    await shot(t, '7-category-burgers');
+  });
+
+  testWidgets('cuisines page', (t) async {
+    final cu = await FoodApi.cuisines();
+    await show(t, CircleGridScreen(title: 'Cuisines', items: cu, nav: nav, kind: 'cuisine'));
+    await shot(t, '8-cuisines');
+  });
+
+  testWidgets('menu', (t) async {
+    await show(t, FoodHome(nav: nav));
+    await t.tap(find.byTooltip('Menu'));
+    await settle(t);
+    await shot(t, '6-menu');
+    await t.tap(find.text('Categories').last);
+    await settle(t);
+    await shot(t, '6-menu-categories');
+  });
+
   testWidgets('search', (t) async {
     await show(t, FoodSearch(nav: nav, start: 'pizza'));
     await shot(t, '4-search-foods');

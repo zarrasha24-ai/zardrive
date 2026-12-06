@@ -71,6 +71,10 @@ class FoodApi {
     final j = await get('/categories/restaurants/$id?offset=1&limit=50&type=all');
     return _list(j is List ? j : j['restaurants']);
   }
+  static Future<List<Map<String, dynamic>>> categoryFoods(int id) async {
+    final j = await get('/categories/products/$id?offset=1&limit=30&type=all');
+    return _list(j is List ? j : j['products']);
+  }
   static Future<List<Map<String, dynamic>>> searchFoods(String q) async =>
       _list((await get('/products/search?name=${Uri.encodeQueryComponent(q)}&offset=1&limit=30', fresh: true))['products']);
 

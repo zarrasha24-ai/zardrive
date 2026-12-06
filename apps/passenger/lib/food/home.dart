@@ -150,7 +150,8 @@ class _FoodHomeState extends State<FoodHome> {
     ];
     return Scaffold(
       backgroundColor: Colors.white,
-      endDrawer: FoodDrawer(nav: nav, cats: cats, cuisines: cuisines, openList: _list, openGrid: _grid),
+      endDrawer: FoodDrawer(nav: nav, cats: cats, cuisines: cuisines, openList: _list, openGrid: _grid,
+          openCategory: (id, name) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CategoryScreen(id: id, name: name, nav: nav)))),
       body: Column(children: [
         Container(
           color: FC.red,
@@ -212,7 +213,7 @@ class _FoodHomeState extends State<FoodHome> {
       w.add(SizedBox(
         height: 112,
         child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8),
-            children: cuisines.map((c) => _circle(c, () => _list('${c['name']}', () => FoodApi.byCuisine(int.tryParse('${c['id']}') ?? 0)))).toList()),
+            children: cuisines.map((c) => _circle(c, () => _list('Cuisine Restaurant', () => FoodApi.byCuisine(int.tryParse('${c['id']}') ?? 0)))).toList()),
       ));
     }
     if (cats.isNotEmpty) {
@@ -220,7 +221,8 @@ class _FoodHomeState extends State<FoodHome> {
       w.add(SizedBox(
         height: 128,
         child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8),
-            children: cats.map((c) => _circle(c, () => _list('${c['name']}', () => FoodApi.byCategory(int.tryParse('${c['id']}') ?? 0)), size: 80)).toList()),
+            children: cats.map((c) => _circle(c, () => Navigator.of(context).push(MaterialPageRoute(builder: (_) =>
+                CategoryScreen(id: int.tryParse('${c['id']}') ?? 0, name: '${c['name'] ?? ''}'.trim(), nav: nav))), size: 80)).toList()),
       ));
     }
     if (banners.isNotEmpty) {

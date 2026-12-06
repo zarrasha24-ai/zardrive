@@ -260,7 +260,8 @@ class FoodDrawer extends StatefulWidget {
   final List<Map<String, dynamic>> cats, cuisines;
   final void Function(String title, Future<List<Map<String, dynamic>>> Function() load) openList;
   final void Function(String kind) openGrid;
-  const FoodDrawer({super.key, required this.nav, required this.cats, required this.cuisines, required this.openList, required this.openGrid});
+  final void Function(int id, String name) openCategory;
+  const FoodDrawer({super.key, required this.nav, required this.cats, required this.cuisines, required this.openList, required this.openGrid, required this.openCategory});
   @override
   State<FoodDrawer> createState() => _FoodDrawerState();
 }
@@ -273,10 +274,10 @@ class _FoodDrawerState extends State<FoodDrawer> {
         onTap: expand ? () => setState(() => open = open == label ? '' : label) : onTap,
         child: Container(
           height: 50, padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFF1F2F4)))),
+          decoration: BoxDecoration(color: expand && open == label ? FC.red : null, border: const Border(bottom: BorderSide(color: Color(0xFFF1F2F4)))),
           child: Row(children: [
-            Expanded(child: Text(label, style: FC.t(13, c: ink))),
-            if (expand) Icon(open == label ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, size: 20, color: ink),
+            Expanded(child: Text(label, style: FC.t(13, c: expand && open == label ? Colors.white : ink))),
+            if (expand) Icon(open == label ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, size: 20, color: open == label ? Colors.white : ink),
             if (trail != null) trail,
           ]),
         ),
@@ -284,16 +285,17 @@ class _FoodDrawerState extends State<FoodDrawer> {
 
   Widget _all(VoidCallback f) => InkWell(
         onTap: () { Navigator.of(context).pop(); f(); },
-        child: Container(alignment: Alignment.centerLeft, height: 40, padding: const EdgeInsets.only(left: 32), child: Text('View all', style: FC.t(12.5, c: FC.body))),
+        child: Container(alignment: Alignment.center, height: 40,
+            child: Text('View all', style: FC.t(12, c: FC.red).copyWith(decoration: TextDecoration.underline, decorationColor: FC.red))),
       );
 
-  Widget _sub(List<Map<String, dynamic>> items, Future<List<Map<String, dynamic>>> Function(int id) load) => Column(
+  Widget _sub(List<Map<String, dynamic>> items, Future<List<Map<String, dynamic>>> Function(int id) load, {bool cat = false}) => Column(
         children: items.map((c) {
           final id = int.tryParse('${c['id']}') ?? 0, name = '${c['name'] ?? ''}'.trim();
           return InkWell(
-            onTap: () { Navigator.of(context).pop(); widget.openList(name, () => load(id)); },
-            child: Container(alignment: Alignment.centerLeft, height: 40, padding: const EdgeInsets.only(left: 32, right: 16),
-                child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(12.5, c: FC.body))),
+            onTap: () { Navigator.of(context).pop(); if (cat) { widget.openCategory(id, name); } else { widget.openList('Cuisine Restaurant', () => load(id)); } },
+            child: Container(alignment: Alignment.centerLeft, height: 40, padding: const EdgeInsets.only(left: 28, right: 16),
+                child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(12, c: ink))),
           );
         }).toList(),
       );
@@ -309,11 +311,11 @@ class _FoodDrawerState extends State<FoodDrawer> {
             child: ListView(padding: const EdgeInsets.only(top: 8), children: [
               _row('Home', onTap: () { Navigator.of(context).pop(); Navigator.of(context).popUntil((r) => r.isFirst || r.settings.name == 'foodHome'); }),
               _row('Categories', expand: true),
-              if (open == 'Categories') _all(() => widget.openGrid('category')),
+              if (open == 'Categories') ...[_sub(widget.cats.take(10).toList(), (id) async => <Map<String, dynamic>>[], cat: true), _all(() => widget.openGrid('category'))],
               _row('Restaurants', expand: true),
               if (open == 'Restaurants') _all(() => widget.openList('Restaurants', FoodApi.allRestaurants)),
               _row('Cuisines', expand: true),
-              if (open == 'Cuisines') _all(() => widget.openGrid('cuisine')),
+              if (open == 'Cuisines') ...[_sub(widget.cuisines.take(10).toList(), FoodApi.byCuisine), _all(() => widget.openGrid('cuisine'))],
               _row('Terms & Conditions', onTap: () => nav.page('/terms-and-conditions')),
               _row('Privacy Policy', onTap: () => nav.page('/privacy-policy')),
               _row('Theme Mode', onTap: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Dark Mode Is Coming to the App Soon.'))),
@@ -340,3 +342,40 @@ class _FoodDrawerState extends State<FoodDrawer> {
     );
   }
 }
+
+String foodPrice(Map p) {
+  final v = double.tryParse('${p['price'] ?? 0}') ?? 0;
+  return 'Rs${v.toStringAsFixed(2)}';
+}
+String foodTime(Map p) {
+  final t = '${p['restaurant_delivery_time'] ?? p['delivery_time'] ?? ''}'.replaceAll('-min', '').trim();
+  return t.isEmpty ? '' : '$t min';
+}
+
+/// Food card, as on zarrasha.store search and category pages: picture with minutes and +, name, price.
+Widget foodItemCard(Map<String, dynamic> p, FoodNav nav) {
+  return GestureDetector(
+    onTap: () => nav.page('/restaurant/${p['restaurant_id']}'),
+    child: Container(
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12),
+          boxShadow: const [BoxShadow(color: Color(0x14101828), blurRadius: 10, offset: Offset(0, 2))]),
+      padding: const EdgeInsets.all(8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Stack(children: [
+          FoodPic('${p['image_full_url'] ?? ''}', w: double.infinity, h: 118, radius: BorderRadius.circular(10)),
+          Positioned(left: 0, right: 0, bottom: 0, child: Container(height: 46, decoration: BoxDecoration(borderRadius: const BorderRadius.vertical(bottom: Radius.circular(10)),
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black.withValues(alpha: 0.55)])))),
+          if (foodTime(p).isNotEmpty) Positioned(left: 8, bottom: 8, child: Text(foodTime(p), style: FC.t(12, w: FontWeight.w500, c: const Color(0xFFF9FAFC)))),
+          Positioned(right: 8, bottom: 8, child: Container(width: 30, height: 30, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+              alignment: Alignment.center, child: Text('+', style: FC.t(24, w: FontWeight.w700, c: FC.red, h: 1)))),
+        ]),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 10, 4, 2),
+          child: Text('${p['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(13, w: FontWeight.w500, c: FC.body)),
+        ),
+        Padding(padding: const EdgeInsets.fromLTRB(4, 14, 4, 4), child: Text(foodPrice(p), style: FC.t(13, w: FontWeight.w700, c: FC.red))),
+      ]),
+    ),
+  );
+}
+

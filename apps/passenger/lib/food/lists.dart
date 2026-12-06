@@ -15,7 +15,8 @@ class FoodPage extends StatelessWidget {
         endDrawer: FoodDrawer(nav: nav, cats: FoodApi.lastCats, cuisines: FoodApi.lastCuisines,
             openList: (t, l) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RestaurantListScreen(title: t, load: l, nav: nav))),
             openGrid: (k) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CircleGridScreen(title: k == 'cuisine' ? 'Cuisines' : 'Choose Your Favourite Category',
-                items: k == 'cuisine' ? FoodApi.lastCuisines : FoodApi.lastCats, nav: nav, kind: k)))),
+                items: k == 'cuisine' ? FoodApi.lastCuisines : FoodApi.lastCats, nav: nav, kind: k))),
+            openCategory: (id, name) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CategoryScreen(id: id, name: name, nav: nav)))),
         body: Column(children: [
           Container(color: FC.red, padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top), child: FoodTopBar(back: true, nav: nav)),
           Expanded(child: child),
@@ -115,11 +116,49 @@ class CircleGridScreen extends StatefulWidget {
 /// zarrasha.store/categories: "Choose Your Favourite Category", a search box and three pictures a row.
 class _CircleGridScreenState extends State<CircleGridScreen> {
   String q = '';
+
+  /// zarrasha.store/cuisines: a white card titled Cuisines, four tall rounded pictures a row.
+  Widget _cuisinesPage(BuildContext context) {
+    final nav = widget.nav;
+    final cw = (MediaQuery.of(context).size.width - 32 - 32) / 4;
+    return FoodPage(
+      nav: nav,
+      child: ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 16), children: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14),
+              boxShadow: const [BoxShadow(color: Color(0x14101828), blurRadius: 12, offset: Offset(0, 2))]),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Cuisines', style: FC.t(20, w: FontWeight.w700, c: FC.title)),
+            const SizedBox(height: 18),
+            Wrap(children: widget.items.map((c) {
+              final id = int.tryParse('${c['id']}') ?? 0, name = '${c['name'] ?? ''}'.trim();
+              return GestureDetector(
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RestaurantListScreen(title: 'Cuisine Restaurant', nav: nav, load: () => FoodApi.byCuisine(id)))),
+                child: SizedBox(
+                  width: cw,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 18),
+                    child: Column(children: [
+                      FoodPic('${c['image_full_url'] ?? ''}', w: cw - 8, h: (cw - 8) * 1.45, radius: BorderRadius.circular(cw)),
+                      const SizedBox(height: 8),
+                      Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(13, c: FC.title)),
+                    ]),
+                  ),
+                ),
+              );
+            }).toList()),
+          ]),
+        ),
+      ]),
+    );
+  }
   @override
   Widget build(BuildContext context) {
     final nav = widget.nav;
     final items = widget.items.where((c) => '${c['name'] ?? ''}'.toLowerCase().contains(q.toLowerCase())).toList();
     final cw = (MediaQuery.of(context).size.width - 32) / 3;
+    if (widget.kind == 'cuisine') return _cuisinesPage(context);
     return FoodPage(
       nav: nav,
       child: ListView(padding: EdgeInsets.zero, children: [
@@ -143,8 +182,9 @@ class _CircleGridScreenState extends State<CircleGridScreen> {
               final img = '${c['image_full_url'] ?? ''}';
               final name = '${c['name'] ?? ''}'.trim();
               return GestureDetector(
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RestaurantListScreen(
-                    title: name, nav: nav, load: () => widget.kind == 'cuisine' ? FoodApi.byCuisine(id) : FoodApi.byCategory(id)))),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => widget.kind == 'cuisine'
+                    ? RestaurantListScreen(title: 'Cuisine Restaurant', nav: nav, load: () => FoodApi.byCuisine(id))
+                    : CategoryScreen(id: id, name: name, nav: nav))),
                 child: SizedBox(
                   width: cw,
                   child: Padding(
@@ -163,6 +203,79 @@ class _CircleGridScreenState extends State<CircleGridScreen> {
             }).toList(),
           ),
         ),
+      ]),
+    );
+  }
+}
+
+/// zarrasha.store/category/{id}: "Search Result for "Burgers"", Foods and Restaurants tabs, food cards.
+class CategoryScreen extends StatefulWidget {
+  final int id;
+  final String name;
+  final FoodNav nav;
+  const CategoryScreen({super.key, required this.id, required this.name, required this.nav});
+  @override
+  State<CategoryScreen> createState() => _CategoryScreenState();
+}
+
+class _CategoryScreenState extends State<CategoryScreen> {
+  String tab = 'foods';
+  List<Map<String, dynamic>>? foods, rests;
+  String? err;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() { err = null; foods = null; rests = null; });
+    try {
+      final r = await Future.wait([FoodApi.categoryFoods(widget.id), FoodApi.byCategory(widget.id)]);
+      if (mounted) setState(() { foods = r[0]; rests = r[1]; });
+    } catch (e) {
+      if (mounted) setState(() => err = '$e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = tab == 'foods' ? foods : rests;
+    return FoodPage(
+      nav: widget.nav,
+      child: ListView(padding: EdgeInsets.zero, children: [
+        Padding(padding: const EdgeInsets.fromLTRB(16, 26, 16, 18),
+            child: Text('Search Result for "${widget.name}"', textAlign: TextAlign.center, style: FC.t(20, w: FontWeight.w700, c: FC.title))),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+          child: Row(children: [
+            for (final t in const [['foods', 'Foods'], ['rests', 'Restaurants']])
+              GestureDetector(
+                onTap: () => setState(() => tab = t[0]),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 24),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(t[1], style: FC.t(14, w: tab == t[0] ? FontWeight.w700 : FontWeight.w400, c: tab == t[0] ? FC.ink : FC.body)),
+                    const SizedBox(height: 6),
+                    Container(width: 34, height: 3, decoration: BoxDecoration(color: tab == t[0] ? FC.red : Colors.transparent, borderRadius: BorderRadius.circular(2))),
+                  ]),
+                ),
+              ),
+          ]),
+        ),
+        if (err != null) FoodMessage(err!, retry: _load)
+        else if (items == null) const FoodLoading()
+        else if (items.isEmpty) FoodMessage(tab == 'foods' ? 'No dishes in this category yet.' : 'No restaurants in this category yet.')
+        else if (tab == 'foods')
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 14, crossAxisSpacing: 14, childAspectRatio: 0.82,
+                children: items.map((p) => foodItemCard(p, widget.nav)).toList()),
+          )
+        else
+          ...items.map((r) => Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 18), child: RestaurantCard(r, imgH: 150, onTap: () => widget.nav.page('/restaurant/${r['slug'] ?? r['id']}')))),
+        const SizedBox(height: 16),
       ]),
     );
   }

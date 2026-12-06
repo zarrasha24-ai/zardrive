@@ -28,7 +28,8 @@ jobs:
           key() { printf '%s' "$1" | sed 's/[^A-Za-z0-9]/_/g'; }
           for p in '/cuisine' '/categories' '/banners' '/restaurants/popular?offset=1&limit=12&filter_data=all' \
                    '/restaurants/get-restaurants/all?offset=1&limit=50&filter_data=all' '/products/search?name=pizza&offset=1&limit=30' \
-                   '/cuisine/get_restaurants?cuisine_id=6&offset=1&limit=50'; do
+                   '/cuisine/get_restaurants?cuisine_id=6&offset=1&limit=50' '/categories/products/3?offset=1&limit=30&type=all' \
+                   '/categories/restaurants/3?offset=1&limit=50&type=all'; do
             curl -sf -H 'Accept: application/json' -H 'zoneId: [12,9]' -H 'latitude: 34.0072373' -H 'longitude: 71.5409946' -H 'X-localization: en' \
               "https://admin.zarrasha.com/api/v1$p" -o "test/fixtures/$(key "$p").json" || echo "could not save $p"
           done
@@ -59,6 +60,7 @@ jobs:
         run: |
           cp shorebird-main.yaml shorebird.yaml   # the app lists this file as an asset
           flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib || (echo "ANALYZE FAILED"; exit 1)
           flutter test test/food_shots_test.dart --update-goldens || (echo "TEST FAILED"; exit 1)
       - uses: actions/setup-node@v4
         with:
