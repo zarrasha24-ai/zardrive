@@ -8,7 +8,7 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   shots:
@@ -60,6 +60,14 @@ jobs:
           cp shorebird-main.yaml shorebird.yaml   # the app lists this file as an asset
           flutter pub get
           flutter test test/food_shots_test.dart --update-goldens || (echo "TEST FAILED"; exit 1)
+      - name: Keep the pictures on the food-shots branch (one folder per run)
+        run: |
+          mkdir -p /tmp/shots && cp apps/passenger/test/goldens/*.png /tmp/shots/
+          git config user.name "zarrasha24-ai"; git config user.email "320218977+zarrasha24-ai@users.noreply.github.com"
+          git fetch -q origin food-shots && git checkout -q food-shots || git checkout -q --orphan food-shots
+          git rm -rqf . 2>/dev/null || true
+          mkdir -p run-${{ github.run_number }} && cp /tmp/shots/*.png run-${{ github.run_number }}/
+          git add run-${{ github.run_number }} && git commit -qm "Food screens pictures, run ${{ github.run_number }} [skip ci]" && git push -q origin food-shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
