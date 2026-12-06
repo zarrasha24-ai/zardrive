@@ -189,7 +189,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (foodApp) {
       food.setMethodCallHandler((c) async { if (c.method == 'resumed') { await _natToPage(); await _toPage('window.ZRNativeChanged && window.ZRNativeChanged()'); _sbCheck(); } return null; });
       food.invokeMethod('init', {'base': foodBase, 'push': Push.on}).catchError((_) {});
-      _natT = Timer.periodic(const Duration(seconds: 30), (_) => _natToPage());
+      _natT = Timer.periodic(const Duration(seconds: 10), (_) => _natToPage());   // update 677: the page notices location switched off within 10 s
       _sbT = Timer.periodic(const Duration(minutes: 10), (_) => _sbCheck());
       Future.delayed(const Duration(seconds: 8), _sbCheck);
     }
