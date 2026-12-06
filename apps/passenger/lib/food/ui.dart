@@ -361,26 +361,29 @@ String foodTime(Map p) {
 
 /// Food card, as on zarrasha.store search and category pages: picture with minutes and +, name, price.
 Widget foodItemCard(Map<String, dynamic> p, FoodNav nav) {
+  // zarrasha.store food card at phone size: 5 inside, picture 142 high (radius 8) with a dark fade, time and + at the bottom right,
+  // name up to 2 lines, price at the bottom of the card
   return GestureDetector(
     onTap: () => nav.page('/restaurant/${p['restaurant_id']}'),
     child: Container(
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12),
-          boxShadow: const [BoxShadow(color: Color(0x14101828), blurRadius: 10, offset: Offset(0, 2))]),
-      padding: const EdgeInsets.all(8),
+          boxShadow: const [BoxShadow(color: Color(0x1F101828), blurRadius: 12, offset: Offset(0, 2))]),
+      padding: const EdgeInsets.all(5),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Stack(children: [
-          FoodPic('${p['image_full_url'] ?? ''}', w: double.infinity, h: 118, radius: BorderRadius.circular(10)),
-          Positioned(left: 0, right: 0, bottom: 0, child: Container(height: 46, decoration: BoxDecoration(borderRadius: const BorderRadius.vertical(bottom: Radius.circular(10)),
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black.withValues(alpha: 0.55)])))),
-          if (foodTime(p).isNotEmpty) Positioned(left: 8, bottom: 8, child: Text(foodTime(p), style: FC.t(12, w: FontWeight.w500, c: const Color(0xFFF9FAFC)))),
-          Positioned(right: 8, bottom: 8, child: Container(width: 30, height: 30, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+          FoodPic('${p['image_full_url'] ?? ''}', w: double.infinity, h: 142, radius: BorderRadius.circular(8)),
+          Positioned(left: 0, right: 0, bottom: 0, child: Container(height: 50, decoration: BoxDecoration(borderRadius: const BorderRadius.vertical(bottom: Radius.circular(8)),
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black.withValues(alpha: 0.6)])))),
+          if (foodTime(p).isNotEmpty) Positioned(right: 44, bottom: 10, child: Text(foodTime(p).replaceAll(RegExp(r'\s*min.*$'), ''), style: FC.t(12, w: FontWeight.w600, c: const Color(0xFFF9FAFC)))),
+          Positioned(right: 6, bottom: 6, child: Container(width: 30, height: 30, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
               alignment: Alignment.center, child: Text('+', style: FC.t(24, w: FontWeight.w700, c: FC.red, h: 1)))),
         ]),
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 10, 4, 2),
-          child: Text('${p['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(13, w: FontWeight.w500, c: FC.body)),
+          padding: const EdgeInsets.fromLTRB(5, 8, 5, 0),
+          child: Text('${p['name'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: FC.t(13, w: FontWeight.w500, c: FC.body, h: 1.3)),
         ),
-        Padding(padding: const EdgeInsets.fromLTRB(4, 14, 4, 4), child: Text(foodPrice(p), style: FC.t(13, w: FontWeight.w700, c: FC.red))),
+        const Spacer(),
+        Padding(padding: const EdgeInsets.fromLTRB(5, 0, 5, 6), child: Text(foodPrice(p), style: FC.t(13, w: FontWeight.w700, c: FC.red))),
       ]),
     ),
   );
