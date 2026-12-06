@@ -272,7 +272,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
         else if (tab == 'foods')
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 14, crossAxisSpacing: 14, childAspectRatio: 0.82,
+            child: GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 14, crossAxisSpacing: 14, childAspectRatio: 0.78,
                 children: items.map((p) => foodItemCard(p, widget.nav)).toList()),
           )
         else
