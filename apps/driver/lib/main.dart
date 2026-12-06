@@ -255,6 +255,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.paused) bio.paused();
     if (s == AppLifecycleState.resumed) { bio.resumed(); if (bio.locked.value) bio.unlock(appTitle); }
+    // update 681 (owner, 6 Dec 2026: "battery consumption is very high"): while the app is in the background or the screen is off, the screens
+    // stop their own checks and animations (the phone's location service and order alerts keep working on their own); they wake up on return
+    if (s == AppLifecycleState.paused) { _toPage('window.zrBg && zrBg(1)'); _natT?.cancel(); _natT = null; }
+    if (s == AppLifecycleState.resumed) {
+      _toPage('window.zrBg && zrBg(0)');
+      if (foodApp && _natT == null) { _natToPage(); _natT = Timer.periodic(const Duration(seconds: 10), (_) => _natToPage()); }
+    }
   }
 
   // ---- food rider app (owner, 2 Dec 2026): the page's window.ZRNative.* calls arrive here as {"cmd":"f_…"} messages
