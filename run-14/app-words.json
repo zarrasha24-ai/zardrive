@@ -1,6 +1,20 @@
 {
  "1-home-a": [
   {
+   "t": "Z",
+   "color": "",
+   "size": "17.0",
+   "weight": "700",
+   "family": "serif"
+  },
+  {
+   "t": "Z",
+   "color": "rgb(184, 18, 30)",
+   "size": "17.0",
+   "weight": "700",
+   "family": "serif"
+  },
+  {
    "t": "",
    "color": "rgb(255, 255, 255)",
    "size": "18.0",
@@ -1011,6 +1025,20 @@
  ],
  "1-home-b": [
   {
+   "t": "Z",
+   "color": "",
+   "size": "17.0",
+   "weight": "700",
+   "family": "serif"
+  },
+  {
+   "t": "Z",
+   "color": "rgb(184, 18, 30)",
+   "size": "17.0",
+   "weight": "700",
+   "family": "serif"
+  },
+  {
    "t": "",
    "color": "rgb(255, 255, 255)",
    "size": "18.0",
@@ -1993,6 +2021,20 @@
  ],
  "1-home-c": [
   {
+   "t": "Z",
+   "color": "",
+   "size": "17.0",
+   "weight": "700",
+   "family": "serif"
+  },
+  {
+   "t": "Z",
+   "color": "rgb(184, 18, 30)",
+   "size": "17.0",
+   "weight": "700",
+   "family": "serif"
+  },
+  {
    "t": "",
    "color": "rgb(255, 255, 255)",
    "size": "18.0",
@@ -2974,6 +3016,20 @@
   }
  ],
  "1-home-d": [
+  {
+   "t": "Z",
+   "color": "",
+   "size": "17.0",
+   "weight": "700",
+   "family": "serif"
+  },
+  {
+   "t": "Z",
+   "color": "rgb(184, 18, 30)",
+   "size": "17.0",
+   "weight": "700",
+   "family": "serif"
+  },
   {
    "t": "",
    "color": "rgb(255, 255, 255)",
@@ -6044,6 +6100,20 @@
  ],
  "6-menu": [
   {
+   "t": "Z",
+   "color": "",
+   "size": "17.0",
+   "weight": "700",
+   "family": "serif"
+  },
+  {
+   "t": "Z",
+   "color": "rgb(184, 18, 30)",
+   "size": "17.0",
+   "weight": "700",
+   "family": "serif"
+  },
+  {
    "t": "",
    "color": "rgb(255, 255, 255)",
    "size": "18.0",
@@ -7172,6 +7242,20 @@
   }
  ],
  "6-menu-categories": [
+  {
+   "t": "Z",
+   "color": "",
+   "size": "17.0",
+   "weight": "700",
+   "family": "serif"
+  },
+  {
+   "t": "Z",
+   "color": "rgb(184, 18, 30)",
+   "size": "17.0",
+   "weight": "700",
+   "family": "serif"
+  },
   {
    "t": "",
    "color": "rgb(255, 255, 255)",
