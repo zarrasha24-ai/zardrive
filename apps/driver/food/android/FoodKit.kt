@@ -443,6 +443,10 @@ object RingPlayer {
     private var vib: android.os.Vibrator? = null
     private val h = android.os.Handler(Looper.getMainLooper())
     private val stopper = Runnable { stop(null) }
+    // update 745 (owner "go 6", 7 Dec 2026): the phone reported "ring playing alarm vol 5/15" with the ring volume at 15/15, so the tone played at a
+    // third of full loudness and was missed. While the Zarrasha tone rings, the alarm volume is raised to match the rider's ring volume, and put back after.
+    private var alarmWas = -1
+    private var amRef: android.media.AudioManager? = null
     fun start(c: Context) {
         h.post {
             try {
@@ -464,7 +468,11 @@ object RingPlayer {
                 h.removeCallbacks(stopper); h.postDelayed(stopper, 10_000L)   // update 610 (owner: ring only 10 seconds); was 15 (608)
                 p.setVolume(1f, 1f)
                 val am = c.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
-                report(c, "ring playing alarm vol " + am.getStreamVolume(android.media.AudioManager.STREAM_ALARM) + "/" + am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM))
+                val A = android.media.AudioManager.STREAM_ALARM; val R0 = android.media.AudioManager.STREAM_RING
+                val was = am.getStreamVolume(A); val aMax = am.getStreamMaxVolume(A)
+                val want = Math.ceil(am.getStreamVolume(R0).toDouble() / Math.max(1, am.getStreamMaxVolume(R0)) * aMax).toInt().coerceIn(0, aMax)
+                if (want > was) { try { am.setStreamVolume(A, want, 0); alarmWas = was; amRef = am } catch (e: Exception) { report(c, "alarm volume not raised " + e.javaClass.simpleName) } }
+                report(c, "ring playing alarm vol " + am.getStreamVolume(A) + "/" + aMax + (if (alarmWas >= 0) " (raised from $was)" else ""))
             } catch (e: Exception) { report(c, "ring failed " + e.javaClass.simpleName + " " + (e.message ?: "").take(100)) }
         }
     }
@@ -475,6 +483,8 @@ object RingPlayer {
         try { mp?.release() } catch (e: Exception) {}
         try { vib?.cancel() } catch (e: Exception) {}
         mp = null; vib = null; h.removeCallbacks(stopper)
+        if (alarmWas >= 0) { try { amRef?.setStreamVolume(android.media.AudioManager.STREAM_ALARM, alarmWas, 0) } catch (e: Exception) {} }   // update 745: put the alarm volume back
+        alarmWas = -1; amRef = null
     }
     fun state(c: Context, channel: String): String = try {
         val nm = c.getSystemService(NotificationManager::class.java)
