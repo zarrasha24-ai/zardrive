@@ -393,7 +393,13 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
                 .putExtra("zr_act", kind).putExtra("zr_trip", trip).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             if (type == "request" && trip.isNotEmpty()) b.addAction(0, "Accept", act("accept", 3))
-            b.addAction(0, if (resv) "Open Booking" else "Open Order", if (trip.isNotEmpty()) act("open", 4) else open).addAction(0, "Skip", skip)
+            // update 755 (owner: tapping the alert lands exactly on the booking): Open Booking and a tap on the alert open that Advance Booking
+            val resId = d["res"] ?: ""
+            val openRes = if (resv && resId.isNotEmpty()) PendingIntent.getActivity(this, id + 5, Intent(this, MainActivity::class.java)
+                .putExtra("zr_act", "res").putExtra("zr_trip", resId).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) else null
+            if (openRes != null) b.setContentIntent(openRes)
+            b.addAction(0, if (resv) "Open Booking" else "Open Order", openRes ?: if (trip.isNotEmpty()) act("open", 4) else open).addAction(0, "Skip", skip)
         }
         if (ring) b.setTimeoutAfter(120_000L)   // update 609 (owner: ring ok but no notification on the screen): the alert stays 2 minutes; the ring itself is 15 seconds (RingPlayer)
         // owner (4 Dec 2026: rings but nothing on the screen when the phone is locked): a ringing alert also opens the app over the locked
@@ -515,7 +521,7 @@ class RingAction : BroadcastReceiver() {
 /** Update 610: Accept or Open Order pressed on the alert. Kept for 90 seconds; the rider page reads it from the app status and acts once. */
 object AlertAct {
     fun set(c: Context, kind: String, trip: String) {
-        if (!Regex("^(accept|open)$").matches(kind) || !Regex("^[0-9]{1,12}$").matches(trip)) return
+        if (!Regex("^(accept|open|res)$").matches(kind) || !Regex("^[0-9]{1,12}$").matches(trip)) return
         c.getSharedPreferences("zr", Context.MODE_PRIVATE).edit().putString("alertAct", kind + ":" + trip + ":" + System.currentTimeMillis()).apply()
     }
     fun get(c: Context): String {
