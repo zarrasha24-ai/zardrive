@@ -365,11 +365,14 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
         if (Build.VERSION.SDK_INT >= 33 && !Phone.has(this, Manifest.permission.POST_NOTIFICATIONS)) return
         Channels.create(this)
         val type = d["type"] ?: ""
-        val ride = type == "request" || type == "call"   // ride requests and ZarRide calls; other trip news uses the order sound
+        // update 748 (owner, 7 Dec 2026: "no ringing and no screen notification" for a new Advance Booking): a new booking offer now rings and
+        // pops up on the screen like a ride request, with Open Booking and Skip on the alert
+        val resv = type == "reserve_new"
+        val ride = type == "request" || type == "call" || resv   // ride requests, ZarRide calls and new Advance Bookings; other trip news uses the order sound
         val ring = ride || type in setOf("new", "offer", "test", "assigned", "open") ||
             Regex("new order|open order|new ride", RegexOption.IGNORE_CASE).containsMatchIn(title)
         val channel = when { ride -> Channels.RIDES2; ring -> Channels.FOOD2; else -> Channels.ORDERS }   // update 603: Zarrasha ring channels
-        val key = d["trip"] ?: d["order_id"] ?: title
+        val key = d["trip"] ?: d["order_id"] ?: d["res"]?.let { "res$it" } ?: title
         val id = 7000 + (key.hashCode() and 0xFFFF)
         val open = PendingIntent.getActivity(this, id, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -390,7 +393,7 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
                 .putExtra("zr_act", kind).putExtra("zr_trip", trip).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             if (type == "request" && trip.isNotEmpty()) b.addAction(0, "Accept", act("accept", 3))
-            b.addAction(0, "Open Order", if (trip.isNotEmpty()) act("open", 4) else open).addAction(0, "Skip", skip)
+            b.addAction(0, if (resv) "Open Booking" else "Open Order", if (trip.isNotEmpty()) act("open", 4) else open).addAction(0, "Skip", skip)
         }
         if (ring) b.setTimeoutAfter(120_000L)   // update 609 (owner: ring ok but no notification on the screen): the alert stays 2 minutes; the ring itself is 15 seconds (RingPlayer)
         // owner (4 Dec 2026: rings but nothing on the screen when the phone is locked): a ringing alert also opens the app over the locked
