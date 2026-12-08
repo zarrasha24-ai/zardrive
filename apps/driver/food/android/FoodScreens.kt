@@ -311,19 +311,19 @@ class SetupActivity : ComponentActivity() {
  * and that it is used also when the app is closed or not in use.
  */
 object LocNotice {
-    const val TITLE = "Allow Location All the Time"
-    const val TEXT = "Zarrasha Rider collects your location to send you orders and rides near you, show customers and Zarrasha Support where you are on a trip, and share your live place if you press SOS. This happens even when the app is closed or not in use, but only while you are Online."
+    const val TITLE = "Allow Location During Duty Time"   // owner wording, 8 Dec 2026
+    const val TEXT = "Zarrasha Rider collects your location to send you orders and rides near you, show customers and Zarrasha Support where you are on a trip, and share your live place if you press SOS. This happens even when the app is closed or not in use, but only during your duty time, while you are Online."
     fun add(a: android.app.Activity, col: LinearLayout) {
         val d = { v: Int -> Ui.dp(a, v) }
         val card = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; background = Ui.round(Color.WHITE, d(14), d(1)); setPadding(d(14), d(12), d(14), d(12)) }
         listOf("✅  Orders and rides near you" to Ui.INK, "✅  Customers and Support see you coming" to Ui.INK, "✅  SOS sends your live place in an emergency" to Ui.INK,
-            "⛔  Never after you go Offline" to Ui.BAD, "⛔  Never sold or shared for adverts" to Ui.BAD).forEach { (t, c) ->
+            "⛔  Never off duty, after you go Offline" to Ui.BAD, "⛔  Never sold or shared for adverts" to Ui.BAD).forEach { (t, c) ->
             card.addView(Ui.text(a, t, 14f, c, c == Ui.BAD), Ui.lp(top = d(4)))
         }
         col.addView(card, Ui.lp(top = d(16)))
         // how the Android page looks: the option to choose is highlighted
         val how = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; background = Ui.round(0xFFF2F4F7.toInt(), d(14)); setPadding(d(14), d(12), d(14), d(12)) }
-        how.addView(Ui.text(a, "On the Next Screen, Choose:", 13.5f, Ui.MUT, true))
+        how.addView(Ui.text(a, "Android Calls It \"Allow All the Time\". On the Next Screen, Choose:", 13.5f, Ui.MUT, true))
         listOf("Allow all the time" to true, "Allow only while using the app" to false, "Ask every time" to false, "Don't allow" to false).forEach { (t, on) ->
             how.addView(Ui.text(a, (if (on) "◉  " else "○  ") + t, 15f, if (on) Ui.GREEN else 0xFF98A2B3.toInt(), on).apply {
                 if (on) { background = Ui.round(0xFFDCFAE6.toInt(), d(10)); setPadding(d(10), d(8), d(10), d(8)) } else setPadding(d(10), d(6), d(10), d(6))
