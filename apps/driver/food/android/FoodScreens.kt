@@ -139,8 +139,7 @@ class PhoneCheckActivity : ComponentActivity() {
     private fun fixLocation() {
         if (!Phone.location(this)) { fgAsk.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)); return }
         if (Build.VERSION.SDK_INT < 29) { openLocationByHand(); return }
-        askedAt = System.currentTimeMillis()
-        bgAsk.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        LocNotice.ask(this) { askedAt = System.currentTimeMillis(); bgAsk.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) }   // update 759: notice first
     }
 
     private fun appSettings() = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
@@ -237,7 +236,7 @@ class SetupActivity : ComponentActivity() {
                 { Phone.precise(this) }) {
                 locAsk.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
             },
-            Step("🔒", "Location when phone is locked", "On the next screen choose \"Allow all the time\". It is used only while you are online – never after you go offline.", "Open setting",
+            Step("🔒", LocNotice.TITLE, LocNotice.TEXT, "Continue",
                 { Phone.background(this) }) {
                 if (!Phone.location(this)) { locAsk.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)); return@Step }
                 // Android 10+: this request opens the app's Location page directly ("Allow all the time"); if Android refuses at once, open App info
@@ -292,7 +291,8 @@ class SetupActivity : ComponentActivity() {
         col.addView(circle, LinearLayout.LayoutParams(Ui.dp(this, 84), Ui.dp(this, 84)).apply { topMargin = Ui.dp(this@SetupActivity, if (i == 0) 22 else 26) })
         col.addView(Ui.text(this, s.title, 20f, Ui.INK, true, true), Ui.lp(top = Ui.dp(this, 14)))
         col.addView(Ui.text(this, s.text, 14.5f, Ui.MUT, center = true), Ui.lp(top = Ui.dp(this, 8)))
-        col.addView(Ui.button(this, s.button) { s.ask() }, Ui.lp(top = Ui.dp(this, 26)))
+        if (s.title == LocNotice.TITLE) LocNotice.add(this, col)   // update 759
+        col.addView(Ui.button(this, s.button) { s.ask() }, Ui.lp(top = Ui.dp(this, if (s.title == LocNotice.TITLE) 16 else 26)))
         col.addView(Ui.button(this, "Not now", primary = false) { next() }, Ui.lp(top = Ui.dp(this, 4)))
         val dots = LinearLayout(this).apply { gravity = Gravity.CENTER }
         steps.indices.forEach { k ->
@@ -301,5 +301,40 @@ class SetupActivity : ComponentActivity() {
         }
         col.addView(dots, Ui.lp(top = Ui.dp(this, 14)))
         col.setBackgroundColor(Color.TRANSPARENT)
+    }
+}
+
+
+/**
+ * Update 759 (owner: "create a clear screen for allow location"): the notice shown before Android asks for "Allow all the time".
+ * Google Play asks for a clear notice in the app, before the permission request, that says what location is collected, why,
+ * and that it is used also when the app is closed or not in use.
+ */
+object LocNotice {
+    const val TITLE = "Allow Location All the Time"
+    const val TEXT = "Zarrasha Rider collects your location to send you orders and rides near you, show customers and Zarrasha Support where you are on a trip, and share your live place if you press SOS. This happens even when the app is closed or not in use, but only while you are Online."
+    fun add(a: android.app.Activity, col: LinearLayout) {
+        val d = { v: Int -> Ui.dp(a, v) }
+        val card = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; background = Ui.round(Color.WHITE, d(14), d(1)); setPadding(d(14), d(12), d(14), d(12)) }
+        listOf("✅  Orders and rides near you" to Ui.INK, "✅  Customers and Support see you coming" to Ui.INK, "✅  SOS sends your live place in an emergency" to Ui.INK,
+            "⛔  Never after you go Offline" to Ui.BAD, "⛔  Never sold or shared for adverts" to Ui.BAD).forEach { (t, c) ->
+            card.addView(Ui.text(a, t, 14f, c, c == Ui.BAD), Ui.lp(top = d(4)))
+        }
+        col.addView(card, Ui.lp(top = d(16)))
+        // how the Android page looks: the option to choose is highlighted
+        val how = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; background = Ui.round(0xFFF2F4F7.toInt(), d(14)); setPadding(d(14), d(12), d(14), d(12)) }
+        how.addView(Ui.text(a, "On the Next Screen, Choose:", 13.5f, Ui.MUT, true))
+        listOf("Allow all the time" to true, "Allow only while using the app" to false, "Ask every time" to false, "Don't allow" to false).forEach { (t, on) ->
+            how.addView(Ui.text(a, (if (on) "◉  " else "○  ") + t, 15f, if (on) Ui.GREEN else 0xFF98A2B3.toInt(), on).apply {
+                if (on) { background = Ui.round(0xFFDCFAE6.toInt(), d(10)); setPadding(d(10), d(8), d(10), d(8)) } else setPadding(d(10), d(6), d(10), d(6))
+            }, Ui.lp(top = d(6)))
+        }
+        col.addView(how, Ui.lp(top = d(12)))
+    }
+    /** For places that ask straight away (Phone check): the same notice in a box first, then Continue asks. */
+    fun ask(a: android.app.Activity, go: () -> Unit) {
+        android.app.AlertDialog.Builder(a).setTitle(TITLE)
+            .setMessage(TEXT + "\n\nOn the next screen choose \"Allow all the time\". You can change it any time in Settings.")
+            .setPositiveButton("Continue") { _, _ -> go() }.setNegativeButton("Not Now", null).show()
     }
 }
