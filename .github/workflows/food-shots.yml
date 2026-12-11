@@ -79,7 +79,7 @@ jobs:
               k = re.sub(r'[^A-Za-z0-9]', '_', u)
               try:
                   # the server refuses picture downloads without a browser name
-                  open('test/fixtures/img/' + k, 'wb').write(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile'}), timeout=30).read()); n += 1
+                  b = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile'}), timeout=30).read(); open('test/fixtures/img/' + k, 'wb').write(b); n += 1
               except Exception as e: print('no picture', u[-60:], e)
           print('pictures saved', n, 'of', len(urls))
           PY

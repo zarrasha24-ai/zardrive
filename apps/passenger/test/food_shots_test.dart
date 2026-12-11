@@ -100,7 +100,7 @@ void main() {
     };
     FoodApi.imageOverride = (url) {
       final f = File('test/fixtures/img/${key(url)}');
-      return f.existsSync() ? MemoryImage(f.readAsBytesSync()) : MemoryImage(blank);   // a picture that could not be saved shows the grey box
+      return f.existsSync() && f.lengthSync() > 0 ? MemoryImage(f.readAsBytesSync()) : MemoryImage(blank);   // a picture that could not be saved shows the grey box
     };
   });
 
