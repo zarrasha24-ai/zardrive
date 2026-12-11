@@ -9777,7 +9777,7 @@
    "family": "MaterialIcons"
   },
   {
-   "t": "Closed Now · Open at 4:00 PM. You can look at the menu.",
+   "t": "Closed Until 4:00 PM · You Can Look at the Menu",
    "color": "rgb(143, 27, 0)",
    "size": "13.5",
    "weight": "600",
@@ -10088,9 +10088,9 @@
   },
   {
    "t": "Rs 220",
-   "color": "rgb(204, 2, 27)",
+   "color": "rgb(17, 24, 39)",
    "size": "14.5",
-   "weight": "700",
+   "weight": "600",
    "family": "Rubik"
   },
   {
@@ -10109,9 +10109,9 @@
   },
   {
    "t": "Rs 180",
-   "color": "rgb(204, 2, 27)",
+   "color": "rgb(17, 24, 39)",
    "size": "14.5",
-   "weight": "700",
+   "weight": "600",
    "family": "Rubik"
   },
   {
@@ -10130,9 +10130,9 @@
   },
   {
    "t": "Rs 80",
-   "color": "rgb(204, 2, 27)",
+   "color": "rgb(17, 24, 39)",
    "size": "14.5",
-   "weight": "700",
+   "weight": "600",
    "family": "Rubik"
   },
   {
@@ -10151,15 +10151,36 @@
   },
   {
    "t": "Rs 140",
-   "color": "rgb(204, 2, 27)",
+   "color": "rgb(17, 24, 39)",
    "size": "14.5",
-   "weight": "700",
+   "weight": "600",
    "family": "Rubik"
   },
   {
    "t": "",
    "color": "rgb(204, 2, 27)",
    "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(17, 24, 39)",
+   "size": "24.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Cheese N Heat Pizza",
+   "color": "rgb(20, 19, 19)",
+   "size": "17.0",
+   "weight": "800",
+   "family": "Rubik"
+  },
+  {
+   "t": "󰄽",
+   "color": "rgb(17, 24, 39)",
+   "size": "24.0",
    "weight": "",
    "family": "MaterialIcons"
   },
@@ -10251,9 +10272,9 @@
   },
   {
    "t": "Rs 220",
-   "color": "rgb(204, 2, 27)",
+   "color": "rgb(17, 24, 39)",
    "size": "16.0",
-   "weight": "800",
+   "weight": "700",
    "family": "Rubik"
   },
   {
@@ -10271,7 +10292,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Required",
+   "t": "1 Required",
    "color": "rgb(204, 2, 27)",
    "size": "11.5",
    "weight": "700",
@@ -10334,6 +10355,41 @@
    "family": "Rubik"
   },
   {
+   "t": "Special Instructions",
+   "color": "rgb(20, 19, 19)",
+   "size": "15.5",
+   "weight": "800",
+   "family": "Rubik"
+  },
+  {
+   "t": "Tell the restaurant about allergies or how you like it",
+   "color": "rgb(107, 114, 128)",
+   "size": "12.0",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Optional",
+   "color": "rgb(107, 114, 128)",
+   "size": "11.5",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "e.g. less spicy, no onion",
+   "color": "rgb(152, 162, 179)",
+   "size": "15.0",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "0/120",
+   "color": "rgb(73, 69, 79)",
+   "size": "12.0",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
    "t": "󰃱",
    "color": "rgb(152, 162, 179)",
    "size": "20.900000000000002",
@@ -10371,45 +10427,10 @@
  ],
  "12-cart": [
   {
-   "t": "",
-   "color": "rgb(255, 255, 255)",
-   "size": "22.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "My Cart",
-   "color": "rgb(255, 255, 255)",
-   "size": "18.0",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "Clear Cart",
-   "color": "rgb(255, 255, 255)",
-   "size": "13.5",
-   "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "Cheese N Heat Pizza",
-   "color": "rgb(20, 19, 19)",
-   "size": "16.0",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "+ Add More",
-   "color": "rgb(204, 2, 27)",
-   "size": "13.5",
-   "weight": "700",
-   "family": "Rubik"
-  },
-  {
    "t": "1.5 Liter Cold Drink",
    "color": "rgb(17, 24, 39)",
    "size": "15.0",
-   "weight": "700",
+   "weight": "600",
    "family": "Rubik"
   },
   {
@@ -10421,14 +10442,14 @@
   },
   {
    "t": "Rs 440",
-   "color": "rgb(204, 2, 27)",
-   "size": "14.5",
-   "weight": "800",
+   "color": "rgb(17, 24, 39)",
+   "size": "15.0",
+   "weight": "700",
    "family": "Rubik"
   },
   {
    "t": "󰃱",
-   "color": "rgb(204, 2, 27)",
+   "color": "rgb(17, 24, 39)",
    "size": "18.0",
    "weight": "",
    "family": "MaterialIcons"
@@ -10437,7 +10458,7 @@
    "t": "2",
    "color": "rgb(17, 24, 39)",
    "size": "15.0",
-   "weight": "800",
+   "weight": "700",
    "family": "Rubik"
   },
   {
@@ -10451,7 +10472,7 @@
    "t": "1 Liter cold Drink",
    "color": "rgb(17, 24, 39)",
    "size": "15.0",
-   "weight": "700",
+   "weight": "600",
    "family": "Rubik"
   },
   {
@@ -10463,14 +10484,14 @@
   },
   {
    "t": "Rs 180",
-   "color": "rgb(204, 2, 27)",
-   "size": "14.5",
-   "weight": "800",
+   "color": "rgb(17, 24, 39)",
+   "size": "15.0",
+   "weight": "700",
    "family": "Rubik"
   },
   {
    "t": "",
-   "color": "rgb(204, 2, 27)",
+   "color": "rgb(17, 24, 39)",
    "size": "18.0",
    "weight": "",
    "family": "MaterialIcons"
@@ -10479,7 +10500,7 @@
    "t": "1",
    "color": "rgb(17, 24, 39)",
    "size": "15.0",
-   "weight": "800",
+   "weight": "700",
    "family": "Rubik"
   },
   {
@@ -10490,7 +10511,91 @@
    "family": "MaterialIcons"
   },
   {
-   "t": "Items (3)",
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Add More Items",
+   "color": "rgb(204, 2, 27)",
+   "size": "14.5",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "Popular With Your Order",
+   "color": "rgb(20, 19, 19)",
+   "size": "16.5",
+   "weight": "800",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "19.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Rs 80",
+   "color": "rgb(17, 24, 39)",
+   "size": "13.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "345 ml Drink (Regular)",
+   "color": "rgb(75, 86, 107)",
+   "size": "12.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "19.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Rs 140",
+   "color": "rgb(17, 24, 39)",
+   "size": "13.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "Sting",
+   "color": "rgb(75, 86, 107)",
+   "size": "12.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "19.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "From Rs 70",
+   "color": "rgb(17, 24, 39)",
+   "size": "13.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "Water Soft Drink",
+   "color": "rgb(75, 86, 107)",
+   "size": "12.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Subtotal",
    "color": "rgb(17, 24, 39)",
    "size": "14.5",
    "weight": "400",
@@ -10500,7 +10605,7 @@
    "t": "Rs 620",
    "color": "rgb(17, 24, 39)",
    "size": "14.5",
-   "weight": "600",
+   "weight": "500",
    "family": "Rubik"
   },
   {
@@ -10511,197 +10616,78 @@
    "family": "Rubik"
   },
   {
-   "t": "At Checkout",
+   "t": "Shown at Checkout",
    "color": "rgb(107, 114, 128)",
    "size": "14.5",
-   "weight": "600",
+   "weight": "500",
    "family": "Rubik"
-  },
-  {
-   "t": "Food Bill",
-   "color": "rgb(17, 24, 39)",
-   "size": "16.0",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "Rs 620",
-   "color": "rgb(17, 24, 39)",
-   "size": "16.0",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "Go to Checkout",
-   "color": "rgb(255, 255, 255)",
-   "size": "17.0",
-   "weight": "800",
-   "family": "Rubik"
-  }
- ],
- "13-checkout-a": [
-  {
-   "t": "",
-   "color": "rgb(255, 255, 255)",
-   "size": "22.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "",
-   "color": "rgb(255, 255, 255)",
-   "size": "18.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Peshawar",
-   "color": "rgb(255, 255, 255)",
-   "size": "13.5",
-   "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "",
-   "color": "rgb(255, 255, 255)",
-   "size": "20.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "",
-   "color": "rgb(255, 255, 255)",
-   "size": "26.0",
-   "weight": "",
-   "family": "MaterialIcons"
   },
   {
    "t": "",
-   "color": "rgb(255, 255, 255)",
-   "size": "20.0",
+   "color": "rgb(17, 24, 39)",
+   "size": "24.0",
    "weight": "",
    "family": "MaterialIcons"
   },
   {
-   "t": "Checkout",
-   "color": "rgb(255, 255, 255)",
+   "t": "Cart",
+   "color": "rgb(20, 19, 19)",
    "size": "18.0",
    "weight": "800",
    "family": "Rubik"
   },
   {
    "t": "Cheese N Heat Pizza",
-   "color": "rgb(16, 24, 40)",
+   "color": "rgb(107, 114, 128)",
+   "size": "12.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Total",
+   "color": "rgb(17, 24, 39)",
+   "size": "16.0",
+   "weight": "800",
+   "family": "Rubik"
+  },
+  {
+   "t": "(Food Bill)",
+   "color": "rgb(107, 114, 128)",
+   "size": "13.0",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 620",
+   "color": "rgb(17, 24, 39)",
+   "size": "16.0",
+   "weight": "800",
+   "family": "Rubik"
+  },
+  {
+   "t": "Review Payment and Address",
+   "color": "rgb(255, 255, 255)",
+   "size": "16.0",
+   "weight": "700",
+   "family": "Rubik"
+  }
+ ],
+ "13-checkout-a": [
+  {
+   "t": "",
+   "color": "rgb(17, 24, 39)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Delivery Address",
+   "color": "rgb(20, 19, 19)",
    "size": "16.5",
    "weight": "800",
    "family": "Rubik"
   },
   {
-   "t": "",
-   "color": "rgb(204, 2, 27)",
-   "size": "13.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Pickup Point",
-   "color": "rgb(102, 112, 133)",
-   "size": "12.0",
-   "weight": "400",
-   "family": "Rubik"
-  },
-  {
-   "t": "",
-   "color": "rgb(245, 166, 35)",
-   "size": "16.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Your Order",
-   "color": "rgb(71, 84, 103)",
-   "size": "13.5",
-   "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "2×",
-   "color": "rgb(204, 2, 27)",
-   "size": "14.5",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "1.5 Liter Cold Drink",
-   "color": "rgb(16, 24, 40)",
-   "size": "14.5",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "Pepsi",
-   "color": "rgb(102, 112, 133)",
-   "size": "12.0",
-   "weight": "400",
-   "family": "Rubik"
-  },
-  {
-   "t": "Rs 440",
-   "color": "rgb(16, 24, 40)",
-   "size": "14.5",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "1×",
-   "color": "rgb(204, 2, 27)",
-   "size": "14.5",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "1 Liter cold Drink",
-   "color": "rgb(16, 24, 40)",
-   "size": "14.5",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "Pepsi",
-   "color": "rgb(102, 112, 133)",
-   "size": "12.0",
-   "weight": "400",
-   "family": "Rubik"
-  },
-  {
-   "t": "Rs 180",
-   "color": "rgb(16, 24, 40)",
-   "size": "14.5",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "Your Details",
-   "color": "rgb(71, 84, 103)",
-   "size": "13.5",
-   "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "Name",
-   "color": "rgb(152, 162, 179)",
-   "size": "15.0",
-   "weight": "400",
-   "family": "Rubik"
-  },
-  {
-   "t": "Mobile Number",
-   "color": "rgb(152, 162, 179)",
-   "size": "15.0",
-   "weight": "400",
-   "family": "Rubik"
-  },
-  {
    "t": "Deliver To",
    "color": "rgb(71, 84, 103)",
    "size": "13.5",
@@ -10779,87 +10765,59 @@
    "family": "Rubik"
   },
   {
-   "t": "",
-   "color": "rgb(255, 255, 255)",
+   "t": "󰁬",
+   "color": "rgb(17, 24, 39)",
    "size": "20.0",
    "weight": "",
    "family": "MaterialIcons"
   },
   {
-   "t": "Delivery Charge",
-   "color": "rgb(143, 27, 0)",
-   "size": "16.0",
+   "t": "Your Details",
+   "color": "rgb(20, 19, 19)",
+   "size": "16.5",
    "weight": "800",
    "family": "Rubik"
   },
   {
-   "t": "5.0 km · ￼Service Agent will confirm",
-   "color": "rgb(29, 27, 32)",
-   "size": "14.0",
+   "t": "Name",
+   "color": "rgb(152, 162, 179)",
+   "size": "15.0",
    "weight": "400",
    "family": "Rubik"
   },
   {
-   "t": "",
-   "color": "rgb(6, 118, 71)",
-   "size": "13.0",
+   "t": "Mobile Number",
+   "color": "rgb(152, 162, 179)",
+   "size": "15.0",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(17, 24, 39)",
+   "size": "20.0",
    "weight": "",
    "family": "MaterialIcons"
   },
   {
-   "t": "Rs 370",
-   "color": "rgb(204, 2, 27)",
-   "size": "24.0",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "Food Bill",
-   "color": "rgb(16, 24, 40)",
-   "size": "15.0",
-   "weight": "400",
-   "family": "Rubik"
-  },
-  {
-   "t": "Rs 620",
-   "color": "rgb(16, 24, 40)",
-   "size": "15.0",
-   "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "󰄫",
-   "color": "rgb(52, 64, 84)",
-   "size": "17.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Total Time",
-   "color": "rgb(52, 64, 84)",
-   "size": "15.0",
-   "weight": "400",
-   "family": "Rubik"
-  },
-  {
-   "t": "45 to 60 Minutes",
-   "color": "rgb(16, 24, 40)",
-   "size": "15.0",
+   "t": "Payment Method",
+   "color": "rgb(20, 19, 19)",
+   "size": "16.5",
    "weight": "800",
    "family": "Rubik"
   },
   {
    "t": "",
-   "color": "rgb(6, 118, 71)",
-   "size": "24.0",
+   "color": "rgb(17, 24, 39)",
+   "size": "22.0",
    "weight": "",
    "family": "MaterialIcons"
   },
   {
    "t": "Cash on Delivery",
-   "color": "rgb(16, 24, 40)",
+   "color": "rgb(17, 24, 39)",
    "size": "15.0",
-   "weight": "800",
+   "weight": "700",
    "family": "Rubik"
   },
   {
@@ -10870,222 +10828,173 @@
    "family": "MaterialIcons"
   },
   {
-   "t": "Place Order · Cash on Delivery",
-   "color": "rgb(255, 255, 255)",
-   "size": "16.0",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "Rs 990",
-   "color": "rgb(255, 255, 255)",
-   "size": "16.0",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "",
-   "color": "rgb(101, 116, 139)",
-   "size": "22.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Home",
-   "color": "rgb(101, 116, 139)",
-   "size": "11.0",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "",
-   "color": "rgb(101, 116, 139)",
-   "size": "22.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Cart (3)",
-   "color": "rgb(101, 116, 139)",
-   "size": "11.0",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "Ride",
-   "color": "rgb(101, 116, 139)",
-   "size": "11.0",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
    "t": "",
-   "color": "rgb(101, 116, 139)",
-   "size": "22.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Orders",
-   "color": "rgb(101, 116, 139)",
-   "size": "11.0",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "󰁬",
-   "color": "rgb(101, 116, 139)",
-   "size": "22.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Account",
-   "color": "rgb(101, 116, 139)",
-   "size": "11.0",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "",
-   "color": "rgb(204, 2, 27)",
-   "size": "28.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  }
- ],
- "13-checkout-b": [
-  {
-   "t": "",
-   "color": "rgb(255, 255, 255)",
-   "size": "22.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "",
-   "color": "rgb(255, 255, 255)",
-   "size": "18.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Peshawar",
-   "color": "rgb(255, 255, 255)",
-   "size": "13.5",
-   "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "",
-   "color": "rgb(255, 255, 255)",
+   "color": "rgb(17, 24, 39)",
    "size": "20.0",
    "weight": "",
    "family": "MaterialIcons"
   },
   {
-   "t": "",
-   "color": "rgb(255, 255, 255)",
-   "size": "26.0",
+   "t": "Order Summary",
+   "color": "rgb(20, 19, 19)",
+   "size": "16.5",
+   "weight": "800",
+   "family": "Rubik"
+  },
+  {
+   "t": "2×",
+   "color": "rgb(107, 114, 128)",
+   "size": "14.5",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "1.5 Liter Cold Drink",
+   "color": "rgb(16, 24, 40)",
+   "size": "14.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Pepsi",
+   "color": "rgb(102, 112, 133)",
+   "size": "12.0",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 440",
+   "color": "rgb(16, 24, 40)",
+   "size": "14.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "1×",
+   "color": "rgb(107, 114, 128)",
+   "size": "14.5",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "1 Liter cold Drink",
+   "color": "rgb(16, 24, 40)",
+   "size": "14.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Pepsi",
+   "color": "rgb(102, 112, 133)",
+   "size": "12.0",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 180",
+   "color": "rgb(16, 24, 40)",
+   "size": "14.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Subtotal (Food Bill)",
+   "color": "rgb(17, 24, 39)",
+   "size": "14.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 620",
+   "color": "rgb(17, 24, 39)",
+   "size": "14.5",
+   "weight": "500",
+   "family": "Rubik"
+  },
+  {
+   "t": "Delivery Charge · 5.0 km",
+   "color": "rgb(17, 24, 39)",
+   "size": "14.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 370",
+   "color": "rgb(17, 24, 39)",
+   "size": "14.5",
+   "weight": "500",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(107, 114, 128)",
+   "size": "14.0",
    "weight": "",
    "family": "MaterialIcons"
   },
   {
    "t": "",
-   "color": "rgb(255, 255, 255)",
-   "size": "20.0",
+   "color": "rgb(17, 24, 39)",
+   "size": "24.0",
    "weight": "",
    "family": "MaterialIcons"
   },
   {
    "t": "Checkout",
-   "color": "rgb(255, 255, 255)",
+   "color": "rgb(20, 19, 19)",
    "size": "18.0",
    "weight": "800",
    "family": "Rubik"
   },
   {
-   "t": "Your Order",
-   "color": "rgb(71, 84, 103)",
-   "size": "13.5",
-   "weight": "700",
+   "t": "Cheese N Heat Pizza",
+   "color": "rgb(107, 114, 128)",
+   "size": "12.5",
+   "weight": "400",
    "family": "Rubik"
   },
   {
-   "t": "2×",
-   "color": "rgb(204, 2, 27)",
-   "size": "14.5",
+   "t": "Total",
+   "color": "rgb(17, 24, 39)",
+   "size": "16.0",
    "weight": "800",
    "family": "Rubik"
   },
   {
-   "t": "1.5 Liter Cold Drink",
-   "color": "rgb(16, 24, 40)",
-   "size": "14.5",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "Pepsi",
-   "color": "rgb(102, 112, 133)",
-   "size": "12.0",
+   "t": "(incl. Delivery Charge)",
+   "color": "rgb(107, 114, 128)",
+   "size": "12.5",
    "weight": "400",
    "family": "Rubik"
   },
   {
-   "t": "Rs 440",
-   "color": "rgb(16, 24, 40)",
-   "size": "14.5",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "1×",
-   "color": "rgb(204, 2, 27)",
-   "size": "14.5",
+   "t": "Rs 990",
+   "color": "rgb(17, 24, 39)",
+   "size": "16.0",
    "weight": "800",
    "family": "Rubik"
   },
   {
-   "t": "1 Liter cold Drink",
-   "color": "rgb(16, 24, 40)",
-   "size": "14.5",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "Pepsi",
-   "color": "rgb(102, 112, 133)",
-   "size": "12.0",
-   "weight": "400",
-   "family": "Rubik"
-  },
-  {
-   "t": "Rs 180",
-   "color": "rgb(16, 24, 40)",
-   "size": "14.5",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "Your Details",
-   "color": "rgb(71, 84, 103)",
-   "size": "13.5",
+   "t": "Place Order",
+   "color": "rgb(255, 255, 255)",
+   "size": "16.0",
    "weight": "700",
    "family": "Rubik"
+  }
+ ],
+ "13-checkout-b": [
+  {
+   "t": "",
+   "color": "rgb(17, 24, 39)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
-   "t": "Name",
-   "color": "rgb(152, 162, 179)",
-   "size": "15.0",
-   "weight": "400",
-   "family": "Rubik"
-  },
-  {
-   "t": "Mobile Number",
-   "color": "rgb(152, 162, 179)",
-   "size": "15.0",
-   "weight": "400",
+   "t": "Delivery Address",
+   "color": "rgb(20, 19, 19)",
+   "size": "16.5",
+   "weight": "800",
    "family": "Rubik"
   },
   {
@@ -11166,87 +11075,59 @@
    "family": "Rubik"
   },
   {
-   "t": "",
-   "color": "rgb(255, 255, 255)",
+   "t": "󰁬",
+   "color": "rgb(17, 24, 39)",
    "size": "20.0",
    "weight": "",
    "family": "MaterialIcons"
   },
   {
-   "t": "Delivery Charge",
-   "color": "rgb(143, 27, 0)",
-   "size": "16.0",
+   "t": "Your Details",
+   "color": "rgb(20, 19, 19)",
+   "size": "16.5",
    "weight": "800",
    "family": "Rubik"
   },
   {
-   "t": "5.0 km · ￼Service Agent will confirm",
-   "color": "rgb(29, 27, 32)",
-   "size": "14.0",
+   "t": "Name",
+   "color": "rgb(152, 162, 179)",
+   "size": "15.0",
    "weight": "400",
    "family": "Rubik"
   },
   {
-   "t": "",
-   "color": "rgb(6, 118, 71)",
-   "size": "13.0",
+   "t": "Mobile Number",
+   "color": "rgb(152, 162, 179)",
+   "size": "15.0",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(17, 24, 39)",
+   "size": "20.0",
    "weight": "",
    "family": "MaterialIcons"
   },
   {
-   "t": "Rs 370",
-   "color": "rgb(204, 2, 27)",
-   "size": "24.0",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "Food Bill",
-   "color": "rgb(16, 24, 40)",
-   "size": "15.0",
-   "weight": "400",
-   "family": "Rubik"
-  },
-  {
-   "t": "Rs 620",
-   "color": "rgb(16, 24, 40)",
-   "size": "15.0",
-   "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "󰄫",
-   "color": "rgb(52, 64, 84)",
-   "size": "17.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Total Time",
-   "color": "rgb(52, 64, 84)",
-   "size": "15.0",
-   "weight": "400",
-   "family": "Rubik"
-  },
-  {
-   "t": "45 to 60 Minutes",
-   "color": "rgb(16, 24, 40)",
-   "size": "15.0",
+   "t": "Payment Method",
+   "color": "rgb(20, 19, 19)",
+   "size": "16.5",
    "weight": "800",
    "family": "Rubik"
   },
   {
    "t": "",
-   "color": "rgb(6, 118, 71)",
-   "size": "24.0",
+   "color": "rgb(17, 24, 39)",
+   "size": "22.0",
    "weight": "",
    "family": "MaterialIcons"
   },
   {
    "t": "Cash on Delivery",
-   "color": "rgb(16, 24, 40)",
+   "color": "rgb(17, 24, 39)",
    "size": "15.0",
-   "weight": "800",
+   "weight": "700",
    "family": "Rubik"
   },
   {
@@ -11257,88 +11138,158 @@
    "family": "MaterialIcons"
   },
   {
-   "t": "Place Order · Cash on Delivery",
-   "color": "rgb(255, 255, 255)",
+   "t": "",
+   "color": "rgb(17, 24, 39)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Order Summary",
+   "color": "rgb(20, 19, 19)",
+   "size": "16.5",
+   "weight": "800",
+   "family": "Rubik"
+  },
+  {
+   "t": "2×",
+   "color": "rgb(107, 114, 128)",
+   "size": "14.5",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "1.5 Liter Cold Drink",
+   "color": "rgb(16, 24, 40)",
+   "size": "14.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Pepsi",
+   "color": "rgb(102, 112, 133)",
+   "size": "12.0",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 440",
+   "color": "rgb(16, 24, 40)",
+   "size": "14.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "1×",
+   "color": "rgb(107, 114, 128)",
+   "size": "14.5",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "1 Liter cold Drink",
+   "color": "rgb(16, 24, 40)",
+   "size": "14.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Pepsi",
+   "color": "rgb(102, 112, 133)",
+   "size": "12.0",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 180",
+   "color": "rgb(16, 24, 40)",
+   "size": "14.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Subtotal (Food Bill)",
+   "color": "rgb(17, 24, 39)",
+   "size": "14.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 620",
+   "color": "rgb(17, 24, 39)",
+   "size": "14.5",
+   "weight": "500",
+   "family": "Rubik"
+  },
+  {
+   "t": "Delivery Charge · 5.0 km",
+   "color": "rgb(17, 24, 39)",
+   "size": "14.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 370",
+   "color": "rgb(17, 24, 39)",
+   "size": "14.5",
+   "weight": "500",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(107, 114, 128)",
+   "size": "14.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(17, 24, 39)",
+   "size": "24.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Checkout",
+   "color": "rgb(20, 19, 19)",
+   "size": "18.0",
+   "weight": "800",
+   "family": "Rubik"
+  },
+  {
+   "t": "Cheese N Heat Pizza",
+   "color": "rgb(107, 114, 128)",
+   "size": "12.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Total",
+   "color": "rgb(17, 24, 39)",
    "size": "16.0",
    "weight": "800",
+   "family": "Rubik"
+  },
+  {
+   "t": "(incl. Delivery Charge)",
+   "color": "rgb(107, 114, 128)",
+   "size": "12.5",
+   "weight": "400",
    "family": "Rubik"
   },
   {
    "t": "Rs 990",
-   "color": "rgb(255, 255, 255)",
+   "color": "rgb(17, 24, 39)",
    "size": "16.0",
    "weight": "800",
    "family": "Rubik"
   },
   {
-   "t": "",
-   "color": "rgb(101, 116, 139)",
-   "size": "22.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Home",
-   "color": "rgb(101, 116, 139)",
-   "size": "11.0",
-   "weight": "600",
+   "t": "Place Order",
+   "color": "rgb(255, 255, 255)",
+   "size": "16.0",
+   "weight": "700",
    "family": "Rubik"
-  },
-  {
-   "t": "",
-   "color": "rgb(101, 116, 139)",
-   "size": "22.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Cart (3)",
-   "color": "rgb(101, 116, 139)",
-   "size": "11.0",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "Ride",
-   "color": "rgb(101, 116, 139)",
-   "size": "11.0",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "",
-   "color": "rgb(101, 116, 139)",
-   "size": "22.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Orders",
-   "color": "rgb(101, 116, 139)",
-   "size": "11.0",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "󰁬",
-   "color": "rgb(101, 116, 139)",
-   "size": "22.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Account",
-   "color": "rgb(101, 116, 139)",
-   "size": "11.0",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
-   "t": "",
-   "color": "rgb(204, 2, 27)",
-   "size": "28.0",
-   "weight": "",
-   "family": "MaterialIcons"
   }
  ],
  "10-menu-c-cart-bar": [
@@ -11399,7 +11350,7 @@
    "family": "MaterialIcons"
   },
   {
-   "t": "Closed Now · Open at 4:00 PM. You can look at the menu.",
+   "t": "Closed Until 4:00 PM · You Can Look at the Menu",
    "color": "rgb(143, 27, 0)",
    "size": "13.5",
    "weight": "600",
@@ -11541,45 +11492,45 @@
  ],
  "14-cart-empty": [
   {
-   "t": "",
-   "color": "rgb(255, 255, 255)",
-   "size": "22.0",
+   "t": "",
+   "color": "rgb(152, 162, 179)",
+   "size": "44.0",
    "weight": "",
    "family": "MaterialIcons"
   },
   {
-   "t": "My Cart",
-   "color": "rgb(255, 255, 255)",
-   "size": "18.0",
+   "t": "Hungry?",
+   "color": "rgb(20, 19, 19)",
+   "size": "20.0",
    "weight": "800",
    "family": "Rubik"
   },
   {
-   "t": "",
-   "color": "rgb(196, 201, 208)",
-   "size": "56.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Your Cart Is Empty",
-   "color": "rgb(17, 24, 39)",
-   "size": "18.0",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "Open a restaurant and tap + on a dish to add it.",
+   "t": "You haven't added anything to your cart.",
    "color": "rgb(107, 114, 128)",
-   "size": "14.0",
+   "size": "14.5",
    "weight": "400",
    "family": "Rubik"
   },
   {
    "t": "Browse Restaurants",
-   "color": "rgb(204, 2, 27)",
-   "size": "14.5",
+   "color": "rgb(255, 255, 255)",
+   "size": "15.0",
    "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(17, 24, 39)",
+   "size": "24.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Cart",
+   "color": "rgb(20, 19, 19)",
+   "size": "18.0",
+   "weight": "800",
    "family": "Rubik"
   }
  ]
