@@ -439,6 +439,7 @@ class _DishSheetState extends State<DishSheet> {
 
   bool _single(Map g) => '${g['type']}' != 'multi';
   bool _required(Map g) => '${g['required']}' == 'on' || '${g['required']}' == '1' || g['required'] == true;
+  double _minOpt(Map g) => _values(g).map((v) => num0(v['optionPrice'])).fold<double>(double.infinity, (m, v) => v < m ? v : m).clamp(0, double.infinity).toDouble();
   List<Map> _values(Map g) => (g['values'] as List).whereType<Map>().toList();
 
   List<CartChoice> get _choices => [
@@ -502,7 +503,7 @@ class _DishSheetState extends State<DishSheet> {
                 color: on ? FC.red : const Color(0xFF98A2B3), size: 22),
             const SizedBox(width: 10),
             Expanded(child: Text(label, style: FC.t(15, w: on ? FontWeight.w600 : FontWeight.w400, c: FC.ink))),
-            Text(price > 0 ? '+ ${rs(price)}' : 'Free', style: FC.t(14, w: FontWeight.w600, c: price > 0 ? FC.ink : FC.grey)),
+            if (price > 0) Text('+ ${rs(price)}', style: FC.t(14, w: FontWeight.w600, c: FC.ink)),
           ]),
         ),
       );
@@ -558,7 +559,8 @@ class _DishSheetState extends State<DishSheet> {
             for (final g in groups) ...[
               _groupTitle('${g['name']}', _single(g) ? 'Choose 1' : 'Choose any${(int.tryParse('${g['max'] ?? 0}') ?? 0) > 0 ? ' (up to ${g['max']})' : ''}', _required(g)),
               for (var i = 0; i < _values(g).length; i++)
-                _option('${_values(g)[i]['label']}', num0(_values(g)[i]['optionPrice']), chosen['${g['name']}']!.contains(i), _single(g), () => setState(() {
+                // a required size is already in the price shown above, so each option shows only what it adds to the cheapest one
+                _option('${_values(g)[i]['label']}', num0(_values(g)[i]['optionPrice']) - (_required(g) ? _minOpt(g) : 0), chosen['${g['name']}']!.contains(i), _single(g), () => setState(() {
                   warn = null;
                   final s = chosen['${g['name']}']!;
                   if (_single(g)) { s..clear()..add(i); return; }

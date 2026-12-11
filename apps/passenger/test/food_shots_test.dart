@@ -221,7 +221,11 @@ void main() {
     // two lines in the cart
     FoodCart.i.add(r, CartLine(d, [for (final v in vars) CartChoice('${v['name']}', '${(v['values'] as List).first['label']}', num0((v['values'] as List).first['optionPrice']))],
         adds.isNotEmpty ? [CartAddOn(int.tryParse('${adds.first['id']}') ?? 0, '${adds.first['name']}', num0(adds.first['price']), 1)] : [], 2));
-    if (dishes.length > 1) FoodCart.i.add(r, CartLine(dishes.firstWhere((x) => x != d), const [], const [], 1));
+    if (dishes.length > 1) {
+      final d2 = dishes.firstWhere((x) => x != d);
+      final v2 = d2['variations'] is List ? (d2['variations'] as List).whereType<Map>().where((v) => v['values'] is List && (v['values'] as List).isNotEmpty).toList() : <Map>[];
+      FoodCart.i.add(r, CartLine(d2, [for (final v in v2) CartChoice('${v['name']}', '${(v['values'] as List).first['label']}', num0((v['values'] as List).first['optionPrice']))], const [], 1));
+    }
     await show(t, CartScreen(nav: nav));
     await shot(t, '12-cart');
     signedInTest = true; FoodApi.token = 'test';
