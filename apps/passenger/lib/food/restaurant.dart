@@ -114,10 +114,18 @@ class _MenuScreenState extends State<MenuScreen> {
     }
   }
 
-  void _jump(int i) {
+  Future<void> _jump(int i) async {
     setState(() => on = i);
     final c = heads[i]?.currentContext;
-    if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 300), alignment: 0.02);
+    if (c == null) return;
+    _jumping = true;
+    final top = MediaQuery.of(context).padding.top;
+    await Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 300), alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+        alignment: 0, curve: Curves.easeOut);
+    // leave room for the name bar and the tabs above the section title
+    if (scroll.hasClients) scroll.jumpTo((scroll.offset - top - 56 - 50 + 8).clamp(0, scroll.position.maxScrollExtent));
+    _jumping = false;
+    if (mounted) setState(() => on = i);
   }
 
   // foodpanda-style header: full-width cover with round white buttons, logo, name, rating, minutes, closed banner
@@ -158,7 +166,8 @@ class _MenuScreenState extends State<MenuScreen> {
           Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 4, children: [
             if (rt > 0) ...[
               const Icon(Icons.star_rounded, size: 17, color: Color(0xFFF5A623)),
-              Text('${rt.toStringAsFixed(1)}${reviews > 0 ? ' ($reviews+)' : ''}', style: FC.t(13.5, w: FontWeight.w700, c: FC.ink)),
+              Text(rt.toStringAsFixed(1), style: FC.t(13.5, w: FontWeight.w700, c: FC.ink)),
+              if (reviews > 0) Text('($reviews+ Ratings)', style: FC.t(13.5, c: FC.grey)),
               Text('·', style: FC.t(13.5, c: FC.grey)),
             ],
             if (R.cuisines(r).isNotEmpty) Text(R.cuisines(r), style: FC.t(13.5, c: FC.grey)),
@@ -182,7 +191,7 @@ class _MenuScreenState extends State<MenuScreen> {
               child: Row(children: [
                 const Icon(Icons.schedule_rounded, size: 18, color: FC.red),
                 const SizedBox(width: 8),
-                Expanded(child: Text('Closed Now · ${R.opensAt(r)}. You can look at the menu.', style: FC.t(13.5, w: FontWeight.w600, c: const Color(0xFF8F1B00)))),
+                Expanded(child: Text('Closed Until ${R.opensAt(r).replaceFirst('Open at ', '')} · You Can Look at the Menu', style: FC.t(13.5, w: FontWeight.w600, c: const Color(0xFF8F1B00)))),
               ]),
             ),
         ]),
@@ -292,7 +301,7 @@ class _MenuScreenState extends State<MenuScreen> {
             if (desc.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(desc, maxLines: 2, overflow: TextOverflow.ellipsis, style: FC.t(12.5, c: FC.grey, h: 1.4))),
             const SizedBox(height: 8),
             Row(children: [
-              Text(price > 0 ? '${from ? 'From ' : ''}${rs(price)}' : 'Price on Bill', style: FC.t(14.5, w: FontWeight.w700, c: FC.red)),
+              Text(price > 0 ? '${from ? 'From ' : ''}${rs(price)}' : 'Price on Bill', style: FC.t(14.5, w: FontWeight.w600, c: FC.ink)),
               if (price < base) Padding(padding: const EdgeInsets.only(left: 6),
                   child: Text(rs(base), style: FC.t(12.5, c: FC.grey).copyWith(decoration: TextDecoration.lineThrough))),
             ]),
@@ -321,37 +330,66 @@ class _MenuScreenState extends State<MenuScreen> {
     await showDishSheet(context, widget.r, d);
   }
 
+  // the tab follows the section on screen (foodpanda pattern)
+  void _follow() {
+    if (groups == null || _jumping) return;
+    var best = 0;
+    for (final e in heads.entries) {
+      final c = e.value.currentContext;
+      final box = c?.findRenderObject() as RenderBox?;
+      if (box == null || !box.attached) continue;
+      if (box.localToGlobal(Offset.zero).dy < MediaQuery.of(context).padding.top + 56 + 50 + 30) best = e.key > best ? e.key : best;
+    }
+    if (best != on) setState(() => on = best);
+    final show = scroll.hasClients && scroll.offset > 150;
+    if (show != collapsed) setState(() => collapsed = show);
+  }
+
+  bool collapsed = false, _jumping = false;
+
   @override
   Widget build(BuildContext context) {
     final g = groups;
-    heads.clear();
+    final r = widget.r;
+    final top = MediaQuery.of(context).padding.top;
+    if (!scroll.hasListeners) scroll.addListener(_follow);
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Column(children: [
-        Expanded(
-          child: err != null
-              ? ListView(padding: EdgeInsets.zero, children: [_header(), FoodMessage(err!, retry: _load)])
-              : g == null
-                  ? ListView(padding: EdgeInsets.zero, children: [_header(), const FoodLoading()])
-                  : CustomScrollView(controller: scroll, slivers: [
-                      SliverToBoxAdapter(child: _header()),
-                      SliverToBoxAdapter(child: g.isEmpty ? const SizedBox(height: 12) : _popular(g.expand((e) => e.value).toList())),
-                      if (g.isEmpty) const SliverToBoxAdapter(child: FoodMessage('This restaurant has no dishes online yet.'))
-                      else ...[
-                        SliverPersistentHeader(pinned: true, delegate: _Pinned(_tabs(g.map((e) => e.key).toList()))),
-                        for (var i = 0; i < g.length; i++) ...[
-                          SliverToBoxAdapter(child: Padding(
-                            key: heads[i] = GlobalKey(),
-                            padding: const EdgeInsets.fromLTRB(16, 22, 16, 2),
-                            child: Text(g[i].key, style: FC.t(19, w: FontWeight.w800, c: FC.title)),
-                          )),
-                          SliverList.list(children: g[i].value.map(_dish).toList()),
-                        ],
+      body: err != null
+          ? ListView(padding: EdgeInsets.zero, children: [_header(), FoodMessage(err!, retry: _load)])
+          : g == null
+              ? ListView(padding: EdgeInsets.zero, children: [_header(), const FoodLoading()])
+              : Stack(children: [
+                  CustomScrollView(controller: scroll, slivers: [
+                    SliverToBoxAdapter(child: _header()),
+                    SliverToBoxAdapter(child: g.isEmpty ? const SizedBox(height: 12) : _popular(g.expand((e) => e.value).toList())),
+                    if (g.isEmpty) const SliverToBoxAdapter(child: FoodMessage('This restaurant has no dishes online yet.'))
+                    else ...[
+                      SliverPersistentHeader(pinned: true, delegate: _Pinned(_tabs(g.map((e) => e.key).toList()), top: collapsed ? top + 56 : 0)),
+                      for (var i = 0; i < g.length; i++) ...[
+                        SliverToBoxAdapter(child: Padding(
+                          key: heads.putIfAbsent(i, () => GlobalKey()),
+                          padding: const EdgeInsets.fromLTRB(16, 22, 16, 2),
+                          child: Text(g[i].key, style: FC.t(19, w: FontWeight.w800, c: FC.title)),
+                        )),
+                        SliverList.list(children: g[i].value.map(_dish).toList()),
                       ],
-                      const SliverToBoxAdapter(child: SizedBox(height: 90)),
-                    ]),
-        ),
-      ]),
+                    ],
+                    const SliverToBoxAdapter(child: SizedBox(height: 90)),
+                  ]),
+                  // white bar with the restaurant name once the cover has scrolled away
+                  if (collapsed)
+                    Positioned(left: 0, right: 0, top: 0, child: Container(
+                      color: Colors.white,
+                      padding: EdgeInsets.only(top: top),
+                      child: SizedBox(height: 56, child: Row(children: [
+                        IconButton(onPressed: () => Navigator.of(context).maybePop(), tooltip: 'Back', icon: const Icon(Icons.arrow_back_rounded, color: FC.ink)),
+                        Expanded(child: Text(R.name(r), maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(17, w: FontWeight.w800, c: FC.title))),
+                        IconButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FoodSearch(nav: widget.nav))), tooltip: 'Search',
+                            icon: const Icon(Icons.search_rounded, color: FC.ink)),
+                      ])),
+                    )),
+                ]),
       bottomNavigationBar: cart.isEmpty || '${cart.restaurant?['id']}' != '${widget.r['id']}'
           ? SafeArea(top: false, child: FoodBottomBar(nav: widget.nav, homeOn: false))
           : CartBar(nav: widget.nav),
@@ -361,14 +399,18 @@ class _MenuScreenState extends State<MenuScreen> {
 
 class _Pinned extends SliverPersistentHeaderDelegate {
   final Widget child;
-  _Pinned(this.child);
+  final double top;
+  _Pinned(this.child, {this.top = 0});
   @override
-  double get minExtent => 50;
+  double get minExtent => 50 + top;
   @override
-  double get maxExtent => 50;
+  double get maxExtent => 50 + top;
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) =>
-      DecoratedBox(decoration: BoxDecoration(color: Colors.white, boxShadow: overlapsContent || shrinkOffset > 0 ? const [BoxShadow(color: Color(0x14101828), blurRadius: 6, offset: Offset(0, 2))] : null), child: child);
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => Container(
+        color: Colors.white,
+        padding: EdgeInsets.only(top: top),
+        child: DecoratedBox(decoration: BoxDecoration(color: Colors.white, boxShadow: overlapsContent || shrinkOffset > 0 ? const [BoxShadow(color: Color(0x14101828), blurRadius: 6, offset: Offset(0, 2))] : null), child: child),
+      );
   @override
   bool shouldRebuild(covariant _Pinned old) => true;
 }
@@ -404,19 +446,18 @@ List<Map<String, dynamic>> _groups(Map d) =>
     (d['variations'] is List ? d['variations'] as List : const []).whereType<Map>().where((v) => v['values'] is List).map((v) => Map<String, dynamic>.from(v)).toList();
 List<Map<String, dynamic>> _addOns(Map d) => (d['add_ons'] is List ? d['add_ons'] as List : const []).whereType<Map>().map((v) => Map<String, dynamic>.from(v)).toList();
 
-Future<void> showDishSheet(BuildContext context, Map<String, dynamic> r, Map<String, dynamic> d) => showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (_) => DishSheet(r: r, d: d),
-    );
+/// The dish opens full screen (picture, choices, Special Instructions, quantity and Add to Cart).
+Future<void> showDishSheet(BuildContext context, Map<String, dynamic> r, Map<String, dynamic> d) => Navigator.of(context).push(MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => Scaffold(backgroundColor: Colors.white, body: DishSheet(r: r, d: d, full: true)),
+    ));
 
 class DishSheet extends StatefulWidget {
   final Map<String, dynamic> r, d;
   final Map<String, Set<int>>? preset; // tests: chosen options
   final Map<int, int>? presetAddOns;
-  const DishSheet({super.key, required this.r, required this.d, this.preset, this.presetAddOns});
+  final bool full;
+  const DishSheet({super.key, required this.r, required this.d, this.preset, this.presetAddOns, this.full = false});
   @override
   State<DishSheet> createState() => _DishSheetState();
 }
@@ -427,6 +468,9 @@ class _DishSheetState extends State<DishSheet> {
   final Map<int, int> extra = {};
   int qty = 1;
   String? warn;
+  final note = TextEditingController();
+  @override
+  void dispose() { note.dispose(); super.dispose(); }
 
   @override
   void initState() {
@@ -461,7 +505,7 @@ class _DishSheetState extends State<DishSheet> {
     }
     final c = FoodCart.i;
     void go() {
-      c.add(widget.r, CartLine(widget.d, _choices, _picked, qty));
+      c.add(widget.r, CartLine(widget.d, _choices, _picked, qty, note: note.text.trim()));
       Navigator.of(context).pop();
     }
     if (!c.sameRestaurant(widget.r)) {
@@ -489,7 +533,7 @@ class _DishSheetState extends State<DishSheet> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(color: req ? FC.soft : const Color(0xFFF2F4F7), borderRadius: BorderRadius.circular(99)),
-            child: Text(req ? 'Required' : 'Optional', style: FC.t(11.5, w: FontWeight.w700, c: req ? FC.red : FC.grey)),
+            child: Text(req ? '1 Required' : 'Optional', style: FC.t(11.5, w: FontWeight.w700, c: req ? FC.red : FC.grey)),
           ),
         ]),
       );
@@ -528,16 +572,17 @@ class _DishSheetState extends State<DishSheet> {
     final desc = '${d['description'] ?? ''}'.replaceAll(RegExp(r'<[^>]*>'), '').trim();
     final (price, from) = menuPrice(d);
     final base = price + num0(d['price']) - dishPrice(d);
+    final topPad = widget.full ? MediaQuery.of(context).padding.top : 0.0;
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.9),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
+      constraints: BoxConstraints(maxHeight: widget.full ? double.infinity : MediaQuery.of(context).size.height * 0.9),
+      child: Column(mainAxisSize: widget.full ? MainAxisSize.max : MainAxisSize.min, children: [
         Flexible(
           child: ListView(shrinkWrap: true, padding: EdgeInsets.zero, children: [
             Stack(children: [
               pic.isNotEmpty
-                  ? FoodPic(pic, w: double.infinity, h: 200, radius: const BorderRadius.vertical(top: Radius.circular(20)))
-                  : const SizedBox(height: 56),
-              Positioned(right: 10, top: 10, child: InkWell(
+                  ? FoodPic(pic, w: double.infinity, h: 240 + topPad, radius: widget.full ? BorderRadius.zero : const BorderRadius.vertical(top: Radius.circular(20)))
+                  : SizedBox(height: 60 + topPad),
+              Positioned(left: 12, top: 10 + topPad, child: InkWell(
                 onTap: () => Navigator.of(context).pop(),
                 customBorder: const CircleBorder(),
                 child: Container(width: 34, height: 34, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle,
@@ -550,7 +595,7 @@ class _DishSheetState extends State<DishSheet> {
                 Text('${d['name'] ?? ''}', style: FC.t(19, w: FontWeight.w800, c: FC.title)),
                 const SizedBox(height: 4),
                 Row(children: [
-                  Text(price > 0 ? '${from ? 'From ' : ''}${rs(price)}' : 'Price on Bill', style: FC.t(16, w: FontWeight.w800, c: FC.red)),
+                  Text(price > 0 ? '${from ? 'From ' : ''}${rs(price)}' : 'Price on Bill', style: FC.t(16, w: FontWeight.w700, c: FC.ink)),
                   if (price < base) Padding(padding: const EdgeInsets.only(left: 6), child: Text(rs(base), style: FC.t(13, c: FC.grey).copyWith(decoration: TextDecoration.lineThrough))),
                 ]),
                 if (desc.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(desc, style: FC.t(13.5, c: FC.grey, h: 1.45))),
@@ -569,7 +614,7 @@ class _DishSheetState extends State<DishSheet> {
                 })),
             ],
             if (addOns.isNotEmpty) ...[
-              _groupTitle('Add-Ons', 'Add as many as you like', false),
+              _groupTitle('Add-Ons', 'Add as Many as You Like', false),
               for (final a in addOns)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -582,6 +627,12 @@ class _DishSheetState extends State<DishSheet> {
                   ]),
                 ),
             ],
+            _groupTitle('Special Instructions', 'Tell the restaurant about allergies or how you like it', false),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+              child: TextField(controller: note, maxLength: 120, maxLines: 2, minLines: 2, style: FC.t(15, c: FC.ink),
+                  decoration: ofBox('e.g. less spicy, no onion')),
+            ),
             const SizedBox(height: 8),
           ]),
         ),
@@ -611,6 +662,67 @@ class _DishSheetState extends State<DishSheet> {
 
 // ---------------------------------------------------------------- cart
 
+/// White top bar for the cart and checkout (clean, as in the big food apps): back, title, small grey line under it.
+class WhiteBar extends StatelessWidget implements PreferredSizeWidget {
+  final String title, sub;
+  final List<Widget> actions;
+  const WhiteBar(this.title, {super.key, this.sub = '', this.actions = const []});
+  @override
+  Size get preferredSize => const Size.fromHeight(60);
+  @override
+  Widget build(BuildContext context) => AppBar(
+        backgroundColor: Colors.white, surfaceTintColor: Colors.white, elevation: 0, scrolledUnderElevation: 1, toolbarHeight: 60,
+        leading: IconButton(onPressed: () => Navigator.of(context).maybePop(), tooltip: 'Back', icon: const Icon(Icons.arrow_back_rounded, color: FC.ink)),
+        titleSpacing: 0,
+        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: FC.t(18, w: FontWeight.w800, c: FC.title)),
+          if (sub.isNotEmpty) Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(12.5, c: FC.grey)),
+        ]),
+        actions: actions,
+        bottom: const PreferredSize(preferredSize: Size.fromHeight(1), child: Divider(height: 1, color: Color(0xFFEAECF0))),
+      );
+}
+
+Widget _section(String title, Widget child, {Widget? right, IconData? icon}) => Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      color: Colors.white,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          if (icon != null) ...[Icon(icon, size: 20, color: FC.ink), const SizedBox(width: 8)],
+          Expanded(child: Text(title, style: FC.t(16.5, w: FontWeight.w800, c: FC.title))),
+          if (right != null) right,
+        ]),
+        const SizedBox(height: 10),
+        child,
+      ]),
+    );
+
+Widget _stepper(int q, VoidCallback less, VoidCallback more) => Container(
+      height: 36,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: const Color(0xFFD0D5DD))),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        IconButton(visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, onPressed: less, tooltip: q == 1 ? 'Remove' : 'Less',
+            icon: Icon(q == 1 ? Icons.delete_outline_rounded : Icons.remove_rounded, size: 18, color: FC.ink)),
+        SizedBox(width: 18, child: Text('$q', textAlign: TextAlign.center, style: FC.t(15, w: FontWeight.w700))),
+        IconButton(visualDensity: VisualDensity.compact, padding: EdgeInsets.zero, onPressed: more, tooltip: 'More', icon: const Icon(Icons.add_rounded, size: 18, color: FC.red)),
+      ]),
+    );
+
+Widget _bigButton(String text, String right, VoidCallback? onTap, {bool busy = false}) => SizedBox(
+      width: double.infinity, height: 52,
+      child: FilledButton(
+        style: FilledButton.styleFrom(backgroundColor: FC.red, disabledBackgroundColor: const Color(0xFFE4E7EC), padding: const EdgeInsets.symmetric(horizontal: 16),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+        onPressed: onTap,
+        child: busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
+            : Row(children: [
+                Expanded(child: Text(text, style: FC.t(16, w: FontWeight.w700, c: Colors.white))),
+                if (right.isNotEmpty) Text(right, style: FC.t(16, w: FontWeight.w700, c: Colors.white)),
+              ]),
+      ),
+    );
+
 class CartScreen extends StatefulWidget {
   final FoodNav nav;
   const CartScreen({super.key, required this.nav});
@@ -620,101 +732,142 @@ class CartScreen extends StatefulWidget {
 
 class _CartScreenState extends State<CartScreen> {
   final c = FoodCart.i;
+  List<Map<String, dynamic>> more = [];
   @override
-  void initState() { super.initState(); c.addListener(_r); }
+  void initState() { super.initState(); c.addListener(_r); _more(); }
   @override
   void dispose() { c.removeListener(_r); super.dispose(); }
   void _r() { if (mounted) setState(() {}); }
 
-  Widget _line(CartLine l) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFF2F4F7)))),
+  /// "Popular With Your Order": other dishes of this restaurant with pictures, not in the cart yet
+  Future<void> _more() async {
+    if (c.restaurant == null) return;
+    try {
+      final l = await FoodApi.menu(c.restaurantId);
+      final inCart = c.lines.map((x) => '${x.dish['id']}').toSet();
+      if (mounted) setState(() => more = l.where(isFood).where((d) => !inCart.contains('${d['id']}') && '${d['image_full_url'] ?? ''}'.isNotEmpty).take(8).toList());
+    } catch (_) {}
+  }
+
+  Widget _line(CartLine l) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          l.picture.isNotEmpty ? FoodPic(l.picture, w: 60, h: 60, radius: BorderRadius.circular(10))
-              : Container(width: 60, height: 60, decoration: BoxDecoration(color: FC.soft, borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.restaurant_rounded, color: FC.red)),
+          l.picture.isNotEmpty ? FoodPic(l.picture, w: 64, h: 64, radius: BorderRadius.circular(10))
+              : Container(width: 64, height: 64, decoration: BoxDecoration(color: const Color(0xFFF2F4F7), borderRadius: BorderRadius.circular(10)),
+                  child: const Icon(Icons.restaurant_rounded, color: Color(0xFF98A2B3))),
           const SizedBox(width: 12),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: FC.t(15, w: FontWeight.w700, c: FC.ink)),
+            Text(l.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: FC.t(15, w: FontWeight.w600, c: FC.ink)),
             if (l.details.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(l.details, style: FC.t(12.5, c: FC.grey, h: 1.35))),
-            const SizedBox(height: 6),
-            Text(rs(l.total), style: FC.t(14.5, w: FontWeight.w800, c: FC.red)),
-          ])),
-          Container(
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: FC.line)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              IconButton(visualDensity: VisualDensity.compact, onPressed: () => c.setQty(l, l.qty - 1), tooltip: l.qty == 1 ? 'Remove' : 'Less',
-                  icon: Icon(l.qty == 1 ? Icons.delete_outline_rounded : Icons.remove_rounded, size: 18, color: FC.red)),
-              Text('${l.qty}', style: FC.t(15, w: FontWeight.w800)),
-              IconButton(visualDensity: VisualDensity.compact, onPressed: () => c.setQty(l, l.qty + 1), tooltip: 'More', icon: const Icon(Icons.add_rounded, size: 18, color: FC.red)),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(child: Text(rs(l.total), style: FC.t(15, w: FontWeight.w700, c: FC.ink))),
+              _stepper(l.qty, () => c.setQty(l, l.qty - 1), () => c.setQty(l, l.qty + 1)),
             ]),
-          ),
+          ])),
         ]),
       );
 
   @override
   Widget build(BuildContext context) {
     final r = c.restaurant;
+    if (c.isEmpty || r == null) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: const WhiteBar('Cart'),
+        body: Center(child: Padding(padding: const EdgeInsets.all(32), child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(width: 96, height: 96, decoration: const BoxDecoration(color: Color(0xFFF2F4F7), shape: BoxShape.circle),
+              child: const Icon(Icons.shopping_bag_outlined, size: 44, color: Color(0xFF98A2B3))),
+          const SizedBox(height: 16),
+          Text('Hungry?', style: FC.t(20, w: FontWeight.w800, c: FC.title)),
+          const SizedBox(height: 4),
+          Text("You haven't added anything to your cart.", textAlign: TextAlign.center, style: FC.t(14.5, c: FC.grey)),
+          const SizedBox(height: 18),
+          SizedBox(width: 220, height: 46, child: FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: FC.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+            onPressed: () => Navigator.of(context).popUntil((x) => x.isFirst || x.settings.name == 'foodHome'),
+            child: Text('Browse Restaurants', style: FC.t(15, w: FontWeight.w700, c: Colors.white)),
+          )),
+        ]))),
+      );
+    }
     return Scaffold(
-      backgroundColor: FC.page,
-      body: Column(children: [
+      backgroundColor: const Color(0xFFF2F4F7),
+      appBar: WhiteBar('Cart', sub: R.name(r)),
+      body: ListView(padding: const EdgeInsets.only(top: 10), children: [
         Container(
-          color: FC.red,
-          padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-          child: SizedBox(height: 50, child: Row(children: [
-            IconButton(onPressed: () => Navigator.of(context).maybePop(), tooltip: 'Back', icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 22)),
-            Expanded(child: Text('My Cart', style: FC.t(18, w: FontWeight.w800, c: Colors.white))),
-            if (!c.isEmpty) TextButton(onPressed: c.clear, child: Text('Clear Cart', style: FC.t(13.5, w: FontWeight.w700, c: Colors.white))),
-          ])),
+          color: Colors.white,
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+          child: Column(children: [
+            ...c.lines.map(_line),
+            const Divider(height: 1, color: Color(0xFFEAECF0)),
+            InkWell(
+              onTap: () => Navigator.of(context).maybePop(),
+              child: Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Row(children: [
+                const Icon(Icons.add_rounded, size: 20, color: FC.red),
+                const SizedBox(width: 6),
+                Text('Add More Items', style: FC.t(14.5, w: FontWeight.w700, c: FC.red)),
+              ])),
+            ),
+          ]),
         ),
-        Expanded(
-          child: c.isEmpty || r == null
-              ? Center(child: Padding(padding: const EdgeInsets.all(32), child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.shopping_cart_outlined, size: 56, color: Color(0xFFC4C9D0)),
-                  const SizedBox(height: 10),
-                  Text('Your Cart Is Empty', style: FC.t(18, w: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  Text('Open a restaurant and tap + on a dish to add it.', textAlign: TextAlign.center, style: FC.t(14, c: FC.grey)),
-                  const SizedBox(height: 14),
-                  OutlinedButton(onPressed: () => Navigator.of(context).popUntil((x) => x.isFirst || x.settings.name == 'foodHome'),
-                      style: OutlinedButton.styleFrom(side: const BorderSide(color: FC.red), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-                      child: Text('Browse Restaurants', style: FC.t(14.5, w: FontWeight.w700, c: FC.red))),
-                ])))
-              : ListView(padding: const EdgeInsets.fromLTRB(16, 14, 16, 16), children: [
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: OF.line)),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(children: [
-                        FoodPic(R.logo(r), w: 34, h: 34, radius: BorderRadius.circular(8)),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text(R.name(r), maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(16, w: FontWeight.w800, c: FC.title))),
-                        TextButton(onPressed: () => Navigator.of(context).maybePop(), child: Text('+ Add More', style: FC.t(13.5, w: FontWeight.w700, c: FC.red))),
+        if (more.isNotEmpty)
+          Container(
+            margin: const EdgeInsets.only(top: 10),
+            color: Colors.white,
+            padding: const EdgeInsets.fromLTRB(0, 14, 0, 14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text('Popular With Your Order', style: FC.t(16.5, w: FontWeight.w800, c: FC.title))),
+              const SizedBox(height: 10),
+              SizedBox(height: 168, child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: more.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (_, i) {
+                  final d = more[i];
+                  final (price, from) = menuPrice(d);
+                  return GestureDetector(
+                    onTap: () => showDishSheet(context, r, d).then((_) => _more()),
+                    child: SizedBox(width: 118, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Stack(children: [
+                        FoodPic('${d['image_full_url']}', w: 118, h: 96, radius: BorderRadius.circular(10)),
+                        Positioned(right: 5, bottom: 5, child: Container(width: 28, height: 28, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle,
+                            boxShadow: [BoxShadow(color: Color(0x33101828), blurRadius: 5)]), child: const Icon(Icons.add_rounded, size: 19, color: FC.red))),
                       ]),
-                      ...c.lines.map(_line),
-                    ]),
-                  ),
-                  Container(
-                    margin: const EdgeInsets.only(top: 12),
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: OF.line)),
-                    child: Column(children: [
-                      _sum('Items (${c.count})', rs(c.itemsTotal)),
-                      _sum('Delivery Charge', 'At Checkout', muted: true),
-                      const Divider(height: 18, color: OF.line),
-                      _sum('Food Bill', rs(c.itemsTotal), bold: true),
-                    ]),
-                  ),
-                ]),
+                      const SizedBox(height: 6),
+                      Text('${from ? 'From ' : ''}${rs(price)}', style: FC.t(13, w: FontWeight.w700, c: FC.ink)),
+                      Text('${d['name'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: FC.t(12.5, c: FC.body, h: 1.3)),
+                    ])),
+                  );
+                },
+              )),
+            ]),
+          ),
+        Container(
+          margin: const EdgeInsets.only(top: 10),
+          color: Colors.white,
+          padding: const EdgeInsets.all(16),
+          child: Column(children: [
+            _sum('Subtotal', rs(c.itemsTotal)),
+            _sum('Delivery Charge', 'Shown at Checkout', muted: true),
+          ]),
         ),
+        const SizedBox(height: 16),
       ]),
-      bottomNavigationBar: c.isEmpty ? null : Container(
+      bottomNavigationBar: Container(
         color: Colors.white,
-        padding: EdgeInsets.fromLTRB(16, 8, 16, 10 + MediaQuery.of(context).padding.bottom),
-        child: SizedBox(height: 54, child: FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: FC.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CheckoutScreen(nav: widget.nav))),
-          child: Text('Go to Checkout', style: FC.t(17, w: FontWeight.w800, c: Colors.white)),
-        )),
+        padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + MediaQuery.of(context).padding.bottom),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(children: [
+            Text('Total', style: FC.t(16, w: FontWeight.w800, c: FC.ink)),
+            Text(' (Food Bill)', style: FC.t(13, c: FC.grey)),
+            const Spacer(),
+            Text(rs(c.itemsTotal), style: FC.t(16, w: FontWeight.w800, c: FC.ink)),
+          ]),
+          const SizedBox(height: 10),
+          _bigButton('Review Payment and Address', '', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CheckoutScreen(nav: widget.nav)))),
+        ]),
       ),
     );
   }
@@ -725,14 +878,15 @@ Widget _sum(String a, String b, {bool bold = false, bool muted = false}) => Padd
       child: Row(children: [
         Text(a, style: FC.t(bold ? 16 : 14.5, w: bold ? FontWeight.w800 : FontWeight.w400, c: FC.ink)),
         const Spacer(),
-        Text(b, style: FC.t(bold ? 16 : 14.5, w: bold ? FontWeight.w800 : FontWeight.w600, c: muted ? FC.grey : FC.ink)),
+        Text(b, style: FC.t(bold ? 16 : 14.5, w: bold ? FontWeight.w800 : FontWeight.w500, c: muted ? FC.grey : FC.ink)),
       ]),
     );
 
 // ---------------------------------------------------------------- checkout
 
-/// Checkout for menu restaurants. The order goes to the Service Support Agent like the Order Form (Cash on Delivery),
-/// with the cart written out line by line, so the rider buys exactly these dishes.
+/// Checkout for menu restaurants, in clear sections: Delivery Address, Your Details, Payment Method, Order Summary.
+/// The order goes to the Service Support Agent like the Order Form (Cash on Delivery), with the cart written out line by line,
+/// so the rider buys exactly these dishes.
 class CheckoutScreen extends StatefulWidget {
   final FoodNav nav;
   const CheckoutScreen({super.key, required this.nav});
@@ -794,13 +948,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (mounted) setState(() { quote = q; quoting = false; });
   }
 
-  String _orderText() => c.lines.map((l) => '${l.qty} × ${l.name}${l.details.isNotEmpty ? ' (${l.details})' : ''} = ${rs(l.total)}').join('\n') +
+  String _orderText() => '${c.lines.map((l) => '${l.qty} × ${l.name}${l.details.isNotEmpty ? ' (${l.details})' : ''} = ${rs(l.total)}').join('\n')}'
       '\nFood Bill (menu prices): ${rs(c.itemsTotal)}';
 
   Future<void> _place() async {
     setState(() { error = null; missAddr = dest == null; });
-    if (dest == null) { setState(() => error = 'Please choose where to deliver.'); return; }
     if (!FoodApi.signedIn) { widget.nav.page('/account'); return; }
+    if (dest == null) { setState(() => error = 'Please choose where to deliver.'); return; }
     if (phone.text.replaceAll(RegExp(r'[^0-9]'), '').length < 10) { setState(() => error = 'Add a mobile number the rider can call, e.g. 0300 1234567.'); return; }
     final d = dest!;
     setState(() => busy = true);
@@ -825,96 +979,104 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
   }
 
+  Widget _done() {
+    final oid = '${done!['order_id'] ?? ''}';
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(child: Padding(padding: const EdgeInsets.all(24), child: Column(children: [
+        const Spacer(),
+        Container(width: 96, height: 96, decoration: const BoxDecoration(color: Color(0xFFECFDF3), shape: BoxShape.circle),
+            child: const Icon(Icons.check_rounded, size: 52, color: OF.ok)),
+        const SizedBox(height: 18),
+        Text(oid.isNotEmpty ? 'Order #$oid Placed' : 'Order Placed', style: FC.t(21, w: FontWeight.w800, c: FC.title)),
+        const SizedBox(height: 6),
+        Text('Our Service Agent will confirm the delivery charge. You will get a notification.', textAlign: TextAlign.center, style: FC.t(14.5, c: FC.grey, h: 1.45)),
+        const Spacer(),
+        _bigButton('Track My Order', '', () => widget.nav.page(oid.isNotEmpty ? '/my-order/$oid' : '/my-orders')),
+        TextButton(onPressed: () => Navigator.of(context).popUntil((x) => x.isFirst || x.settings.name == 'foodHome'),
+            child: Text('Back to Restaurants', style: FC.t(14.5, w: FontWeight.w700, c: FC.ink))),
+      ]))),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (done != null) return _done();
     final r = c.restaurant ?? {};
-    if (done != null) {
-      final oid = '${done!['order_id'] ?? ''}';
-      return OrderShell(r: r, title: 'Order Placed', nav: widget.nav, child: Column(children: [
-        const SizedBox(height: 18),
-        const Icon(Icons.check_circle_rounded, size: 52, color: OF.ok),
-        Text(oid.isNotEmpty ? 'Order #$oid Placed' : 'Order Sent', style: FC.t(18, w: FontWeight.w800, c: OF.text)),
-        const SizedBox(height: 4),
-        Text('Our Service Agent will confirm the delivery charge. You will get a notification.', textAlign: TextAlign.center, style: FC.t(13.5, c: OF.muted)),
-        const SizedBox(height: 16),
-        SizedBox(width: double.infinity, height: 48, child: FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: FC.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-          onPressed: () => widget.nav.page(oid.isNotEmpty ? '/my-order/$oid' : '/my-orders'),
-          child: Text('Track My Order', style: FC.t(16, w: FontWeight.w800, c: Colors.white)),
-        )),
-      ]));
-    }
     final fee = quote != null ? num0(quote!['fee']) : 0;
-    return OrderShell(
-      r: r,
-      title: 'Checkout',
-      nav: widget.nav,
-      bottom: Container(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-        color: Colors.white,
-        child: SizedBox(width: double.infinity, height: 54, child: FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: FC.red, padding: const EdgeInsets.symmetric(horizontal: 16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-          onPressed: busy ? null : _place,
-          child: busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-              : Row(children: [
-                  Expanded(child: Text('Place Order · Cash on Delivery', style: FC.t(16, w: FontWeight.w800, c: Colors.white))),
-                  Text(rs(c.itemsTotal + fee), style: FC.t(16, w: FontWeight.w800, c: Colors.white)),
-                ]),
-        )),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        ofLabel('Your Order'),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: OF.line)),
-          child: Column(children: [
-            for (final l in c.lines)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  SizedBox(width: 30, child: Text('${l.qty}×', style: FC.t(14.5, w: FontWeight.w800, c: FC.red))),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(l.name, style: FC.t(14.5, w: FontWeight.w600, c: OF.text)),
-                    if (l.details.isNotEmpty) Text(l.details, style: FC.t(12, c: OF.muted)),
-                  ])),
-                  Text(rs(l.total), style: FC.t(14.5, w: FontWeight.w600, c: OF.text)),
-                ]),
-              ),
-          ]),
-        ),
-        if (FoodApi.signedIn || to.saved.isNotEmpty) ...[
-          ofLabel('Your Details'),
-          Row(children: [
-            Expanded(child: TextField(controller: name, style: FC.t(16, c: OF.text), decoration: ofBox('Name'))),
-            const SizedBox(width: 6),
-            Expanded(child: TextField(controller: phone, keyboardType: TextInputType.phone, style: FC.t(16, c: OF.text), decoration: ofBox('Mobile Number'))),
-          ]),
-        ],
-        AddressPicker(to: to, missing: missAddr, signedIn: FoodApi.signedIn || to.saved.isNotEmpty, onAdd: () => widget.nav.page('/info?page=profile')),
-        const SizedBox(height: 10),
-        TextField(controller: note, maxLength: 150, style: FC.t(15, c: OF.text), decoration: ofBox('Note for Rider (Optional)').copyWith(counterText: '')),
-        ChargeCard(ready: dest != null, busy: quoting, quote: quote, waitText: 'Shows after you choose the address', foodBill: rs(c.itemsTotal)),
-        Container(
-          margin: const EdgeInsets.only(top: 12),
+    final km = num0(quote?['km']);
+    final signed = FoodApi.signedIn || to.saved.isNotEmpty;
+    return Scaffold(
+      backgroundColor: const Color(0xFFF2F4F7),
+      appBar: WhiteBar('Checkout', sub: R.name(r)),
+      body: ListView(padding: const EdgeInsets.only(top: 10), children: [
+        _section('Delivery Address', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          AddressPicker(to: to, missing: missAddr, signedIn: signed, onAdd: () => widget.nav.page('/info?page=profile')),
+          const SizedBox(height: 10),
+          TextField(controller: note, maxLength: 150, style: FC.t(15, c: OF.text), decoration: ofBox('Note for Rider (Optional)').copyWith(counterText: '')),
+        ]), icon: Icons.location_on_outlined),
+        if (signed)
+          _section('Your Details', Row(children: [
+            Expanded(child: TextField(controller: name, style: FC.t(15.5, c: OF.text), decoration: ofBox('Name'))),
+            const SizedBox(width: 8),
+            Expanded(child: TextField(controller: phone, keyboardType: TextInputType.phone, style: FC.t(15.5, c: OF.text), decoration: ofBox('Mobile Number'))),
+          ]), icon: Icons.person_outline_rounded),
+        _section('Payment Method', Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: const Color(0xFFF9FAFB), borderRadius: BorderRadius.circular(12), border: Border.all(color: OF.line)),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: FC.red, width: 1.5)),
           child: Row(children: [
-            const Icon(Icons.payments_outlined, color: OF.ok, size: 24),
+            const Icon(Icons.payments_outlined, color: FC.ink, size: 22),
             const SizedBox(width: 10),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Cash on Delivery', style: FC.t(15, w: FontWeight.w800, c: OF.text)),
-              Text('Pay the rider the food bill as on the restaurant receipt plus the delivery charge.', style: FC.t(12.5, c: OF.muted, h: 1.4)),
+              Text('Cash on Delivery', style: FC.t(15, w: FontWeight.w700, c: FC.ink)),
+              Text('Pay the rider the food bill as on the restaurant receipt plus the delivery charge.', style: FC.t(12.5, c: FC.grey, h: 1.4)),
             ])),
             const Icon(Icons.radio_button_checked_rounded, color: FC.red),
           ]),
-        ),
+        ), icon: Icons.account_balance_wallet_outlined),
+        _section('Order Summary', Column(children: [
+          for (final l in c.lines)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                SizedBox(width: 30, child: Text('${l.qty}×', style: FC.t(14.5, w: FontWeight.w600, c: FC.grey))),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(l.name, style: FC.t(14.5, c: OF.text)),
+                  if (l.details.isNotEmpty) Text(l.details, style: FC.t(12, c: OF.muted)),
+                ])),
+                Text(rs(l.total), style: FC.t(14.5, c: OF.text)),
+              ]),
+            ),
+          const Divider(height: 18, color: Color(0xFFEAECF0)),
+          _sum('Subtotal (Food Bill)', rs(c.itemsTotal)),
+          _sum('Delivery Charge${km > 0 ? ' · ${(km * 10).round() / 10} km' : ''}', dest == null ? 'Choose Address' : quoting ? '…' : fee > 0 ? rs(fee) : 'Agent Will Confirm', muted: fee <= 0),
+          Padding(padding: const EdgeInsets.only(top: 2), child: Row(children: [
+            const Icon(Icons.info_outline_rounded, size: 14, color: FC.grey),
+            const SizedBox(width: 4),
+            Expanded(child: Text('The Service Support Agent confirms the delivery charge. The food bill is as on the restaurant receipt.', style: FC.t(12, c: FC.grey, h: 1.4))),
+          ])),
+        ]), icon: Icons.receipt_long_outlined),
         if (error != null)
           Container(
-            margin: const EdgeInsets.only(top: 12), padding: const EdgeInsets.all(12),
+            margin: const EdgeInsets.fromLTRB(16, 0, 16, 10), padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: const Color(0xFFFEF3F2), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFFECDCA))),
             child: Text(error!, style: FC.t(13.5, c: const Color(0xFFB42318))),
           ),
       ]),
+      bottomNavigationBar: Container(
+        color: Colors.white,
+        padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + MediaQuery.of(context).padding.bottom),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(children: [
+            Text('Total', style: FC.t(16, w: FontWeight.w800, c: FC.ink)),
+            Text(' (incl. Delivery Charge)', style: FC.t(12.5, c: FC.grey)),
+            const Spacer(),
+            Text(rs(c.itemsTotal + fee), style: FC.t(16, w: FontWeight.w800, c: FC.ink)),
+          ]),
+          const SizedBox(height: 10),
+          _bigButton(signed ? 'Place Order' : 'Sign In to Place Order', '', busy ? null : _place, busy: busy),
+        ]),
+      ),
     );
   }
 }

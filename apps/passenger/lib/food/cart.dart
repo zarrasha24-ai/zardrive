@@ -60,7 +60,8 @@ class CartLine {
   final List<CartChoice> choices;
   final List<CartAddOn> addOns;
   int qty;
-  CartLine(this.dish, this.choices, this.addOns, this.qty);
+  final String note; // Special Instructions for the restaurant
+  CartLine(this.dish, this.choices, this.addOns, this.qty, {this.note = ''});
 
   String get name => '${dish['name'] ?? ''}';
   String get picture => '${dish['image_full_url'] ?? ''}';
@@ -68,8 +69,8 @@ class CartLine {
   double get addOnTotal => addOns.fold<double>(0, (s, a) => s + a.price * a.qty);
   double get total => unit * qty + addOnTotal * qty;
   /// "Large · Extra Cheese ×1" under the name
-  String get details => [...choices.map((c) => c.label), ...addOns.map((a) => a.qty > 1 ? '${a.name} ×${a.qty}' : a.name)].join(' · ');
-  String get key => '${dish['id']}|${choices.map((c) => '${c.group}=${c.label}').join(',')}|${addOns.map((a) => '${a.id}x${a.qty}').join(',')}';
+  String get details => [...choices.map((c) => c.label), ...addOns.map((a) => a.qty > 1 ? '${a.name} ×${a.qty}' : a.name), if (note.isNotEmpty) 'Note: $note'].join(' · ');
+  String get key => '${dish['id']}|${choices.map((c) => '${c.group}=${c.label}').join(',')}|${addOns.map((a) => '${a.id}x${a.qty}').join(',')}|$note';
 }
 
 class FoodCart extends ChangeNotifier {
