@@ -9784,7 +9784,7 @@
    "family": "MaterialIcons"
   },
   {
-   "t": "40 to 50 to  Min",
+   "t": "40 to 50 Min",
    "color": "rgb(17, 24, 39)",
    "size": "12.5",
    "weight": "700",
@@ -9819,17 +9819,10 @@
    "family": "Rubik"
   },
   {
-   "t": "Menu",
+   "t": "Cold Drinks",
    "color": "rgb(255, 255, 255)",
    "size": "13.5",
    "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "Cold Drinks",
-   "color": "rgb(52, 64, 84)",
-   "size": "13.5",
-   "weight": "500",
    "family": "Rubik"
   },
   {
@@ -9847,31 +9840,10 @@
    "family": "Rubik"
   },
   {
-   "t": "Menu (1)",
-   "color": "rgb(20, 19, 19)",
-   "size": "17.0",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "Delivery Charges",
-   "color": "rgb(17, 24, 39)",
-   "size": "15.0",
-   "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "Rs 50",
-   "color": "rgb(204, 2, 27)",
-   "size": "14.5",
-   "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "+",
-   "color": "rgb(204, 2, 27)",
-   "size": "24.0",
-   "weight": "700",
+   "t": "Pizza",
+   "color": "rgb(52, 64, 84)",
+   "size": "13.5",
+   "weight": "500",
    "family": "Rubik"
   },
   {
@@ -9889,7 +9861,49 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 1",
+   "t": "Rs 220",
+   "color": "rgb(204, 2, 27)",
+   "size": "14.5",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "+",
+   "color": "rgb(204, 2, 27)",
+   "size": "24.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "1 Liter cold Drink",
+   "color": "rgb(17, 24, 39)",
+   "size": "15.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 180",
+   "color": "rgb(204, 2, 27)",
+   "size": "14.5",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "+",
+   "color": "rgb(204, 2, 27)",
+   "size": "24.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "345 ml Drink (Regular)",
+   "color": "rgb(17, 24, 39)",
+   "size": "15.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 80",
    "color": "rgb(204, 2, 27)",
    "size": "14.5",
    "weight": "700",
@@ -10010,17 +10024,10 @@
    "family": "MaterialIcons"
   },
   {
-   "t": "Menu",
+   "t": "Cold Drinks",
    "color": "rgb(255, 255, 255)",
    "size": "13.5",
    "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "Cold Drinks",
-   "color": "rgb(52, 64, 84)",
-   "size": "13.5",
-   "weight": "500",
    "family": "Rubik"
   },
   {
@@ -10038,31 +10045,10 @@
    "family": "Rubik"
   },
   {
-   "t": "Delivery Charges",
-   "color": "rgb(17, 24, 39)",
-   "size": "15.0",
-   "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "Rs 50",
-   "color": "rgb(204, 2, 27)",
-   "size": "14.5",
-   "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "+",
-   "color": "rgb(204, 2, 27)",
-   "size": "24.0",
-   "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "Cold Drinks (5)",
-   "color": "rgb(20, 19, 19)",
-   "size": "17.0",
-   "weight": "800",
+   "t": "Pizza",
+   "color": "rgb(52, 64, 84)",
+   "size": "13.5",
+   "weight": "500",
    "family": "Rubik"
   },
   {
@@ -10073,7 +10059,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 1",
+   "t": "Rs 220",
    "color": "rgb(204, 2, 27)",
    "size": "14.5",
    "weight": "700",
@@ -10094,7 +10080,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 1",
+   "t": "Rs 180",
    "color": "rgb(204, 2, 27)",
    "size": "14.5",
    "weight": "700",
@@ -10115,7 +10101,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 1",
+   "t": "Rs 80",
    "color": "rgb(204, 2, 27)",
    "size": "14.5",
    "weight": "700",
@@ -10157,7 +10143,35 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 70",
+   "t": "From Rs 70",
+   "color": "rgb(204, 2, 27)",
+   "size": "14.5",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "+",
+   "color": "rgb(204, 2, 27)",
+   "size": "24.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "Starters (12)",
+   "color": "rgb(20, 19, 19)",
+   "size": "17.0",
+   "weight": "800",
+   "family": "Rubik"
+  },
+  {
+   "t": "Pizza Fries",
+   "color": "rgb(17, 24, 39)",
+   "size": "15.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "From Rs 500",
    "color": "rgb(204, 2, 27)",
    "size": "14.5",
    "weight": "700",
@@ -10257,7 +10271,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 1",
+   "t": "Rs 220",
    "color": "rgb(204, 2, 27)",
    "size": "16.0",
    "weight": "800",
@@ -10483,14 +10497,14 @@
    "family": "MaterialIcons"
   },
   {
-   "t": "Delivery Charges",
+   "t": "1 Liter cold Drink",
    "color": "rgb(17, 24, 39)",
    "size": "15.0",
    "weight": "700",
    "family": "Rubik"
   },
   {
-   "t": "Rs 50",
+   "t": "Rs 1",
    "color": "rgb(204, 2, 27)",
    "size": "14.5",
    "weight": "800",
@@ -10525,7 +10539,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 490",
+   "t": "Rs 441",
    "color": "rgb(17, 24, 39)",
    "size": "14.5",
    "weight": "600",
@@ -10553,7 +10567,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 490",
+   "t": "Rs 441",
    "color": "rgb(17, 24, 39)",
    "size": "16.0",
    "weight": "800",
@@ -10688,14 +10702,14 @@
    "family": "Rubik"
   },
   {
-   "t": "Delivery Charges",
+   "t": "1 Liter cold Drink",
    "color": "rgb(16, 24, 40)",
    "size": "14.5",
    "weight": "600",
    "family": "Rubik"
   },
   {
-   "t": "Rs 50",
+   "t": "Rs 1",
    "color": "rgb(16, 24, 40)",
    "size": "14.5",
    "weight": "600",
@@ -10842,7 +10856,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 490",
+   "t": "Rs 441",
    "color": "rgb(16, 24, 40)",
    "size": "15.0",
    "weight": "700",
@@ -10898,7 +10912,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 860",
+   "t": "Rs 811",
    "color": "rgb(255, 255, 255)",
    "size": "16.0",
    "weight": "800",
@@ -11068,14 +11082,14 @@
    "family": "Rubik"
   },
   {
-   "t": "Delivery Charges",
+   "t": "1 Liter cold Drink",
    "color": "rgb(16, 24, 40)",
    "size": "14.5",
    "weight": "600",
    "family": "Rubik"
   },
   {
-   "t": "Rs 50",
+   "t": "Rs 1",
    "color": "rgb(16, 24, 40)",
    "size": "14.5",
    "weight": "600",
@@ -11222,7 +11236,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 490",
+   "t": "Rs 441",
    "color": "rgb(16, 24, 40)",
    "size": "15.0",
    "weight": "700",
@@ -11278,7 +11292,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 860",
+   "t": "Rs 811",
    "color": "rgb(255, 255, 255)",
    "size": "16.0",
    "weight": "800",
@@ -11420,7 +11434,7 @@
    "family": "MaterialIcons"
   },
   {
-   "t": "40 to 50 to  Min",
+   "t": "40 to 50 Min",
    "color": "rgb(17, 24, 39)",
    "size": "12.5",
    "weight": "700",
@@ -11455,17 +11469,10 @@
    "family": "Rubik"
   },
   {
-   "t": "Menu",
+   "t": "Cold Drinks",
    "color": "rgb(255, 255, 255)",
    "size": "13.5",
    "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "Cold Drinks",
-   "color": "rgb(52, 64, 84)",
-   "size": "13.5",
-   "weight": "500",
    "family": "Rubik"
   },
   {
@@ -11483,38 +11490,10 @@
    "family": "Rubik"
   },
   {
-   "t": "Menu (1)",
-   "color": "rgb(20, 19, 19)",
-   "size": "17.0",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "1×",
-   "color": "rgb(255, 255, 255)",
-   "size": "11.5",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "Delivery Charges",
-   "color": "rgb(17, 24, 39)",
-   "size": "15.0",
-   "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "Rs 50",
-   "color": "rgb(204, 2, 27)",
-   "size": "14.5",
-   "weight": "700",
-   "family": "Rubik"
-  },
-  {
-   "t": "+",
-   "color": "rgb(204, 2, 27)",
-   "size": "24.0",
-   "weight": "700",
+   "t": "Pizza",
+   "color": "rgb(52, 64, 84)",
+   "size": "13.5",
+   "weight": "500",
    "family": "Rubik"
   },
   {
@@ -11539,7 +11518,56 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 1",
+   "t": "Rs 220",
+   "color": "rgb(204, 2, 27)",
+   "size": "14.5",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "+",
+   "color": "rgb(204, 2, 27)",
+   "size": "24.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "1×",
+   "color": "rgb(255, 255, 255)",
+   "size": "11.5",
+   "weight": "800",
+   "family": "Rubik"
+  },
+  {
+   "t": "1 Liter cold Drink",
+   "color": "rgb(17, 24, 39)",
+   "size": "15.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 180",
+   "color": "rgb(204, 2, 27)",
+   "size": "14.5",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "+",
+   "color": "rgb(204, 2, 27)",
+   "size": "24.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "345 ml Drink (Regular)",
+   "color": "rgb(17, 24, 39)",
+   "size": "15.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 80",
    "color": "rgb(204, 2, 27)",
    "size": "14.5",
    "weight": "700",
@@ -11567,7 +11595,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 490",
+   "t": "Rs 441",
    "color": "rgb(255, 255, 255)",
    "size": "16.5",
    "weight": "800",
