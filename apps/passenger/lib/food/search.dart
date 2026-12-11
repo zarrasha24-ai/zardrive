@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'api.dart';
 import 'lists.dart';
+import 'restaurant.dart';
 import 'ui.dart';
 
 class FoodSearch extends StatefulWidget {
@@ -127,7 +128,7 @@ class _FoodSearchState extends State<FoodSearch> {
             ),
           )
         else
-          ...items!.map((r) => Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 18), child: RestaurantCard(r, imgH: 150, onTap: () => widget.nav.page('/restaurant/${r['slug'] ?? r['id']}')))),
+          ...items!.map((r) => Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 18), child: RestaurantCard(r, imgH: 150, onTap: () => openRestaurant(context, r, widget.nav)))),
         const SizedBox(height: 16),
       ]),
     );

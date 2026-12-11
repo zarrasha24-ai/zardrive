@@ -86,6 +86,15 @@ fs.mkdirSync(OUT, { recursive: true });
   await go('/search?query=pizza'); await shot('4-search-foods'); info.search = await words();
   const rt = p.getByText('Restaurants', { exact: true });
   if (await rt.count()) { await rt.last().click().catch(() => {}); await p.waitForTimeout(2500); await shot('5-search-restaurants'); }
+  // stage 3 (owner, 11 Dec 2026): the same two restaurants as the app pictures
+  try {
+    const F = process.env.PICKS || '';
+    const pk = JSON.parse(fs.readFileSync(F + '/picks.json', 'utf8'));
+    const slug = (id) => { try { const d = JSON.parse(fs.readFileSync(F + '/_restaurants_details_' + id + '.json', 'utf8')); return d.slug || id; } catch (e) { return id; } };
+    await go('/restaurant/' + slug(pk.form)); await p.waitForTimeout(2000); await shot('9-form-a-signed-out'); info.form = await words();
+    await go('/restaurant/' + slug(pk.menu)); await p.waitForTimeout(2500); await shot('10-menu-a'); info.menuPage = await words();
+    await p.evaluate(() => window.scrollTo(0, 500)); await p.waitForTimeout(900); await shot('10-menu-b');
+  } catch (e) { console.log('restaurant pages', e.message); }
   fs.writeFileSync(`${OUT}/web-words.json`, JSON.stringify(info, null, 1));
   await b.close();
 })();

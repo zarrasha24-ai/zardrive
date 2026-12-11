@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'api.dart';
+import 'restaurant.dart';
 import 'ui.dart';
 
 /// Red top with Back, then the page title and the restaurant cards (zarrasha.store "Cuisine Restaurant" layout).
@@ -59,7 +60,7 @@ class _RestaurantListScreenState extends State<RestaurantListScreen> {
   Widget _card(Map<String, dynamic> r) {
     final open = R.open(r);
     return GestureDetector(
-      onTap: () => widget.nav.page('/restaurant/${r['slug'] ?? r['id']}'),
+      onTap: () => openRestaurant(context, r, widget.nav),
       child: Container(
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         padding: const EdgeInsets.all(10),
@@ -283,7 +284,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                 children: items.map((p) => foodItemCard(p, widget.nav)).toList()),
           )
         else
-          ...items.map((r) => Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 18), child: RestaurantCard(r, imgH: 150, onTap: () => widget.nav.page('/restaurant/${r['slug'] ?? r['id']}')))),
+          ...items.map((r) => Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 18), child: RestaurantCard(r, imgH: 150, onTap: () => openRestaurant(context, r, widget.nav)))),
         const SizedBox(height: 16),
       ]),
     );

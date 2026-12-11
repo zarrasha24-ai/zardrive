@@ -21,6 +21,12 @@ class FoodApi {
   // the last categories and cuisines the Home loaded, for the ≡ menu on other food pages
   static List<Map<String, dynamic>> lastCats = [], lastCuisines = [];
 
+  // the customer's zarrasha.store sign-in (read from the page when the native screens open; empty = signed out)
+  static String token = '';
+  static bool get signedIn => token.isNotEmpty;
+  /// Tests answer posts from here instead of the network.
+  static Future<dynamic> Function(String path, Map<String, String> body)? postOverride;
+
   static Future<dynamic> get(String path, {bool fresh = false}) async {
     if (override != null) return override!(path);
     if (!fresh && _cache.containsKey(path)) return _cache[path];
@@ -32,6 +38,7 @@ class FoodApi {
       rq.headers.set('latitude', lat.toString());
       rq.headers.set('longitude', lng.toString());
       rq.headers.set('X-localization', 'en');
+      if (token.isNotEmpty) rq.headers.set('Authorization', 'Bearer $token');
       final rs = await rq.close().timeout(const Duration(seconds: 20));
       final body = await rs.transform(utf8.decoder).join();
       if (rs.statusCode != 200) throw FoodError('The food list could not load. Please try again.');
@@ -48,6 +55,31 @@ class FoodApi {
   }
 
   static void clearCache() => _cache.clear();
+
+  /// Form post (the same fields zarrasha.store sends). Answers the server's JSON, also for 4xx answers that carry a message.
+  static Future<dynamic> post(String path, Map<String, String> body) async {
+    if (postOverride != null) return postOverride!(path, body);
+    final c = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+    try {
+      final rq = await c.postUrl(Uri.parse(base + path));
+      rq.headers.set('Accept', 'application/json');
+      rq.headers.set('Content-Type', 'application/x-www-form-urlencoded');
+      rq.headers.set('zoneId', zoneIds);
+      rq.headers.set('X-software-id', '33571750');
+      if (token.isNotEmpty) rq.headers.set('Authorization', 'Bearer $token');
+      rq.write(body.entries.map((e) => '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}').join('&'));
+      final rs = await rq.close().timeout(const Duration(seconds: 25));
+      final txt = await rs.transform(utf8.decoder).join();
+      if (rs.statusCode == 401) throw FoodError('Please sign in again.');
+      try { return jsonDecode(txt); } catch (_) { throw FoodError('Could not send. Please try again.'); }
+    } on FoodError {
+      rethrow;
+    } catch (_) {
+      throw FoodError('No connection. Check your internet and try again.');
+    } finally {
+      c.close();
+    }
+  }
 
   static ImageProvider image(String url) => imageOverride != null ? imageOverride!(url) : NetworkImage(url);
 
@@ -81,6 +113,47 @@ class FoodApi {
   }
   static Future<List<Map<String, dynamic>>> searchFoods(String q) async =>
       _list((await get('/products/search?name=${Uri.encodeQueryComponent(q)}&offset=1&limit=30', fresh: true))['products']);
+
+  // ---- stage 3: restaurant page, menu, order form ----
+  static Future<Map<String, dynamic>> restaurant(Object idOrSlug) async {
+    final j = await get('/restaurants/details/$idOrSlug');
+    return j is Map ? Map<String, dynamic>.from(j) : <String, dynamic>{};
+  }
+  static Future<List<Map<String, dynamic>>> menu(int restaurantId) async {
+    final j = await get('/products/latest?restaurant_id=$restaurantId&category_id=0&offset=1&limit=100&type=all');
+    return _list(j is List ? j : j['products']);
+  }
+  static Future<List<Map<String, dynamic>>> allCategories() async => _list(await get('/categories'));
+  /// Admin switch "Show menu to customers": 'menu' or 'form'. If it cannot be read, the order form shows (as on zarrasha.store).
+  static Future<String> orderMode(int restaurantId) async {
+    for (var i = 0; i < 2; i++) {
+      try {
+        final j = await get('/zr/request/flags?ids=$restaurantId', fresh: true);
+        final m = j is Map && j['ok'] == true && j['mode'] is Map ? '${j['mode']['$restaurantId'] ?? ''}' : '';
+        if (m.isNotEmpty) return m == 'menu' ? 'menu' : 'form';
+      } catch (_) {}
+    }
+    return 'form';
+  }
+  /// Delivery charge estimate for the order form: {km, fee, area} or null.
+  static Future<Map<String, dynamic>?> quote(int restaurantId, double lat, double lng) async {
+    try {
+      final j = await get('/zr/request/quote?restaurant_id=$restaurantId&latitude=$lat&longitude=$lng', fresh: true);
+      return j is Map && j['ok'] == true ? Map<String, dynamic>.from(j) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+  static Future<List<Map<String, dynamic>>> addresses() async {
+    if (!signedIn && override == null) return [];
+    final j = await get('/customer/address/list', fresh: true);
+    return _list(j is Map ? j['addresses'] : j).where((a) => '${a['address'] ?? ''}'.isNotEmpty && a['latitude'] != null && a['longitude'] != null).toList();
+  }
+  static Future<Map<String, dynamic>> customer() async {
+    if (!signedIn && override == null) return {};
+    final j = await get('/customer/info', fresh: true);
+    return j is Map ? Map<String, dynamic>.from(j) : {};
+  }
 
   static List<Map<String, dynamic>> _list(dynamic v) =>
       v is List ? v.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : <Map<String, dynamic>>[];

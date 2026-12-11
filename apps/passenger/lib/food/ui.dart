@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 
 import 'api.dart';
+import 'cart.dart';
+import 'restaurant.dart';
 
 class FC {
   static const red = Color(0xFFCC021B);
@@ -120,7 +122,8 @@ class FoodBottomBar extends StatelessWidget {
                 boxShadow: [BoxShadow(color: Color(0x1A101828), blurRadius: 12, offset: Offset(0, -2))]),
             child: Row(children: [
               _it(Icons.home_rounded, 'Home', homeOn, () => Navigator.of(context).popUntil((r) => r.isFirst || r.settings.name == 'foodHome')),
-              _it(Icons.shopping_cart_outlined, 'Cart', false, () => nav.page('/home?cart=1')),   // the website cart (native cart comes in stage 3)
+              _it(Icons.shopping_cart_outlined, FoodCart.i.count > 0 ? 'Cart (${FoodCart.i.count})' : 'Cart', false,
+                  () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CartScreen(nav: nav)))),   // native cart (stage 3)
               Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
                 Text('Ride', style: FC.t(11, w: FontWeight.w600, c: FC.slate)),
                 const SizedBox(height: 8),
@@ -363,11 +366,12 @@ String foodTime(Map p) {
 }
 
 /// Food card, as on zarrasha.store search and category pages: picture with minutes and +, name, price.
-Widget foodItemCard(Map<String, dynamic> p, FoodNav nav) {
+Widget foodItemCard(Map<String, dynamic> p, FoodNav nav) => Builder(builder: (context) => _foodItemCard(context, p, nav));
+Widget _foodItemCard(BuildContext context, Map<String, dynamic> p, FoodNav nav) {
   // zarrasha.store food card at phone size: 5 inside, picture 142 high (radius 8) with a dark fade, time and + at the bottom right,
   // name up to 2 lines, price at the bottom of the card
   return GestureDetector(
-    onTap: () => nav.page('/restaurant/${p['restaurant_id']}'),
+    onTap: () => openRestaurant(context, {'id': p['restaurant_id']}, nav),
     child: Container(
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12),
           boxShadow: const [BoxShadow(color: Color(0x1F101828), blurRadius: 12, offset: Offset(0, 2))]),

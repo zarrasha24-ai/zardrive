@@ -12,6 +12,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import 'bio.dart';
+import 'food/api.dart';
 import 'food/food.dart';
 import 'gmap.dart';
 import 'push.dart';
@@ -103,6 +104,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (!mounted) return;
       var signed = false;
       try { signed = '${await web.runJavaScriptReturningResult("localStorage.getItem('token') ? 1 : 0")}'.contains('1'); } catch (_) {}
+      // stage 3: the native order form and checkout send with the same sign-in as the page
+      try {
+        var t = '${await web.runJavaScriptReturningResult("localStorage.getItem('token') || ''")}';
+        if (t.length > 1 && t.startsWith('"') && t.endsWith('"')) t = t.substring(1, t.length - 1);
+        FoodApi.token = t == 'null' ? '' : t;
+      } catch (_) {}
       if (!mounted) return;
       final nav = FoodNav(
         signedIn: signed,

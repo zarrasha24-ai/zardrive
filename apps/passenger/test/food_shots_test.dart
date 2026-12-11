@@ -8,10 +8,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zardrive/food/api.dart';
+import 'package:zardrive/food/cart.dart';
+import 'package:zardrive/food/order_form.dart';
+import 'package:zardrive/food/restaurant.dart';
 import 'package:zardrive/food/home.dart';
 import 'package:zardrive/food/lists.dart';
 import 'package:zardrive/food/search.dart';
 import 'package:zardrive/food/ui.dart';
+
+bool signedInTest = false;
+Map<String, dynamic> picks() => File('test/fixtures/picks.json').existsSync() ? jsonDecode(File('test/fixtures/picks.json').readAsStringSync()) : {'menu': 39, 'form': 39};
 
 String key(String s) => s.replaceAll(RegExp(r'[^A-Za-z0-9]'), '_');
 
@@ -71,6 +77,21 @@ void main() {
   setUpAll(() async {
     await loadFonts();
     FoodApi.override = (path) async {
+      // stage 3: a made-up test customer (no real customer data in the pictures)
+      if (path.startsWith('/customer/')) {
+        if (!signedInTest) throw FoodError('Please sign in again.');
+        if (path.startsWith('/customer/address/list')) {
+          return {'addresses': [
+            {'id': 1, 'address_type': 'home', 'address': 'Street 4, University Town, Peshawar', 'house': '12', 'latitude': '34.0050', 'longitude': '71.4960'},
+            {'id': 2, 'address_type': 'office', 'address': 'Saddar Road, Peshawar Cantt', 'latitude': '34.0030', 'longitude': '71.5400'},
+          ]};
+        }
+        return {'f_name': 'Test', 'l_name': 'Customer', 'phone': '03001234567'};
+      }
+      if (path.startsWith('/zr/request/quote')) {
+        final f = File('test/fixtures/quote.json');
+        return f.existsSync() ? jsonDecode(f.readAsStringSync()) : {'ok': true, 'km': 3.4, 'fee': 150};
+      }
       final f = File('test/fixtures/${key(path)}.json');
       if (!f.existsSync()) throw FoodError('No saved data for $path');
       return jsonDecode(f.readAsStringSync());
@@ -143,5 +164,74 @@ void main() {
     await t.tap(find.text('Restaurants'));
     await settle(t);
     await shot(t, '5-search-restaurants');
+  });
+
+  // ---- stage 3 (owner, 11 Dec 2026): restaurant page, order form, menu, food details, cart, checkout ----
+  testWidgets('order form signed out', (t) async {
+    signedInTest = false; FoodApi.token = '';
+    final r = await FoodApi.restaurant(picks()['form']);
+    await show(t, OrderFormScreen(restaurant: r, nav: nav));
+    await shot(t, '9-form-a-signed-out');
+  });
+
+  testWidgets('order form signed in', (t) async {
+    signedInTest = true; FoodApi.token = 'test';
+    final r = await FoodApi.restaurant(picks()['form']);
+    await show(t, OrderFormScreen(restaurant: r, nav: nav));
+    await t.enterText(find.byType(TextField).first, '2 plates special haleem\n4 naan, 1 raita');
+    await settle(t);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await settle(t);
+    await shot(t, '9-form-b-signed-in');
+    await scroll(t, 400);
+    await shot(t, '9-form-c-charge');
+    await t.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await settle(t);
+    await t.tap(find.textContaining('Order Already Placed'));
+    await settle(t);
+    await shot(t, '9-form-d-already-placed');
+    signedInTest = false; FoodApi.token = '';
+  });
+
+  testWidgets('menu', (t) async {
+    FoodCart.i.clear();
+    final r = await FoodApi.restaurant(picks()['menu']);
+    await show(t, MenuScreen(r: r, nav: nav));
+    await shot(t, '10-menu-a');
+    await scroll(t, 500);
+    await shot(t, '10-menu-b');
+  });
+
+  testWidgets('food details and cart', (t) async {
+    FoodCart.i.clear();
+    final r = await FoodApi.restaurant(picks()['menu']);
+    final dishes = await FoodApi.menu(int.parse('${r['id']}'));
+    // a dish with sizes or add-ons if there is one
+    final withExtras = dishes.where((d) => (d['add_ons'] is List && (d['add_ons'] as List).isNotEmpty) || (d['variations'] is List && (d['variations'] as List).isNotEmpty)).toList();
+    final d = withExtras.isNotEmpty ? withExtras.first : dishes.first;
+    final adds = d['add_ons'] is List ? (d['add_ons'] as List).whereType<Map>().toList() : <Map>[];
+    final vars = d['variations'] is List ? (d['variations'] as List).whereType<Map>().where((v) => v['values'] is List).toList() : <Map>[];
+    await show(t, Scaffold(backgroundColor: const Color(0x99000000), body: Align(alignment: Alignment.bottomCenter, child: Material(
+      color: Colors.white, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      child: DishSheet(r: r, d: d, preset: {for (final v in vars) '${v['name']}': {0}}, presetAddOns: adds.isNotEmpty ? {int.tryParse('${adds.first['id']}') ?? 0: 1} : null),
+    ))));
+    await shot(t, '11-food-details');
+    // two lines in the cart
+    FoodCart.i.add(r, CartLine(d, [for (final v in vars) CartChoice('${v['name']}', '${(v['values'] as List).first['label']}', num0((v['values'] as List).first['optionPrice']))],
+        adds.isNotEmpty ? [CartAddOn(int.tryParse('${adds.first['id']}') ?? 0, '${adds.first['name']}', num0(adds.first['price']), 1)] : [], 2));
+    if (dishes.length > 1) FoodCart.i.add(r, CartLine(dishes.firstWhere((x) => x != d), const [], const [], 1));
+    await show(t, CartScreen(nav: nav));
+    await shot(t, '12-cart');
+    signedInTest = true; FoodApi.token = 'test';
+    await show(t, CheckoutScreen(nav: nav));
+    await shot(t, '13-checkout-a');
+    await scroll(t, 500);
+    await shot(t, '13-checkout-b');
+    signedInTest = false; FoodApi.token = '';
+    await show(t, MenuScreen(r: r, nav: nav));
+    await shot(t, '10-menu-c-cart-bar');
+    FoodCart.i.clear();
+    await show(t, CartScreen(nav: nav));
+    await shot(t, '14-cart-empty');
   });
 }
