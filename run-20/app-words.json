@@ -8250,9 +8250,44 @@
  ],
  "9-form-a-signed-out": [
   {
-   "t": "",
+   "t": "",
    "color": "rgb(255, 255, 255)",
    "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "18.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Peshawar",
+   "color": "rgb(255, 255, 255)",
+   "size": "13.5",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "26.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
    "weight": "",
    "family": "MaterialIcons"
   },
@@ -8271,35 +8306,63 @@
    "family": "Rubik"
   },
   {
-   "t": "📍 Mall Rd, Peshawar Cantonment, Peshawar · Pickup Point",
-   "color": "rgb(29, 27, 32)",
-   "size": "14.0",
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "13.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Mall Rd, Peshawar Cantonment, Peshawar · Pickup Point",
+   "color": "rgb(102, 112, 133)",
+   "size": "12.0",
    "weight": "400",
    "family": "Rubik"
   },
   {
-   "t": "🔒",
-   "color": "rgb(152, 162, 179)",
-   "size": "14.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(245, 166, 35)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
-   "t": "🛍️ New Order",
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "17.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "New Order",
    "color": "rgb(255, 255, 255)",
    "size": "14.0",
    "weight": "700",
    "family": "Rubik"
   },
   {
-   "t": "🧾 Order Already Placed",
+   "t": "",
+   "color": "rgb(52, 64, 84)",
+   "size": "17.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Order Already Placed",
    "color": "rgb(52, 64, 84)",
    "size": "14.0",
    "weight": "500",
    "family": "Rubik"
   },
   {
-   "t": "✏️ Type Order Details",
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "18.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Type Order Details",
    "color": "rgb(204, 2, 27)",
    "size": "16.0",
    "weight": "800",
@@ -8334,39 +8397,39 @@
    "family": "Rubik"
   },
   {
-   "t": "",
-   "color": "rgb(204, 2, 27)",
-   "size": "18.0",
+   "t": "",
+   "color": "rgb(52, 64, 84)",
+   "size": "16.0",
    "weight": "",
    "family": "MaterialIcons"
   },
   {
-   "t": "Add Address",
-   "color": "rgb(204, 2, 27)",
-   "size": "13.5",
-   "weight": "700",
+   "t": "Current Location",
+   "color": "rgb(52, 64, 84)",
+   "size": "14.0",
+   "weight": "500",
    "family": "Rubik"
   },
   {
-   "t": "Tap Add Address to pick it on the map.",
+   "t": "Tap Current Location. Your saved addresses show after you sign in.",
    "color": "rgb(102, 112, 133)",
    "size": "12.5",
    "weight": "400",
    "family": "Rubik"
   },
   {
-   "t": "Note for Rider (optional), e.g. call at the gate",
+   "t": "Note for Rider (Optional)",
    "color": "rgb(152, 162, 179)",
    "size": "15.0",
    "weight": "400",
    "family": "Rubik"
   },
   {
-   "t": "🛵",
-   "color": "rgb(29, 27, 32)",
-   "size": "16.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Delivery Charge",
@@ -8404,7 +8467,14 @@
    "family": "Rubik"
   },
   {
-   "t": "🕒 Total Time",
+   "t": "󰄫",
+   "color": "rgb(52, 64, 84)",
+   "size": "17.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Total Time",
    "color": "rgb(52, 64, 84)",
    "size": "15.0",
    "weight": "400",
@@ -8430,13 +8500,118 @@
    "size": "11.5",
    "weight": "400",
    "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Home",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Cart",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "Ride",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Orders",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "󰁬",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Account",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "28.0",
+   "weight": "",
+   "family": "MaterialIcons"
   }
  ],
  "9-form-b-signed-in": [
   {
-   "t": "",
+   "t": "",
    "color": "rgb(255, 255, 255)",
    "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "18.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Peshawar",
+   "color": "rgb(255, 255, 255)",
+   "size": "13.5",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "26.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
    "weight": "",
    "family": "MaterialIcons"
   },
@@ -8455,35 +8630,63 @@
    "family": "Rubik"
   },
   {
-   "t": "📍 Mall Rd, Peshawar Cantonment, Peshawar · Pickup Point",
-   "color": "rgb(29, 27, 32)",
-   "size": "14.0",
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "13.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Mall Rd, Peshawar Cantonment, Peshawar · Pickup Point",
+   "color": "rgb(102, 112, 133)",
+   "size": "12.0",
    "weight": "400",
    "family": "Rubik"
   },
   {
-   "t": "🔒",
-   "color": "rgb(152, 162, 179)",
-   "size": "14.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(245, 166, 35)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
-   "t": "🛍️ New Order",
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "17.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "New Order",
    "color": "rgb(255, 255, 255)",
    "size": "14.0",
    "weight": "700",
    "family": "Rubik"
   },
   {
-   "t": "🧾 Order Already Placed",
+   "t": "",
+   "color": "rgb(52, 64, 84)",
+   "size": "17.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Order Already Placed",
    "color": "rgb(52, 64, 84)",
    "size": "14.0",
    "weight": "500",
    "family": "Rubik"
   },
   {
-   "t": "✏️ Type Order Details",
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "18.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Type Order Details",
    "color": "rgb(204, 2, 27)",
    "size": "16.0",
    "weight": "800",
@@ -8560,11 +8763,11 @@
    "family": "Rubik"
   },
   {
-   "t": "🏠",
-   "color": "rgb(29, 27, 32)",
-   "size": "13.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Home",
@@ -8574,14 +8777,28 @@
    "family": "Rubik"
   },
   {
-   "t": "🏢",
-   "color": "rgb(29, 27, 32)",
-   "size": "13.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(52, 64, 84)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Office",
+   "color": "rgb(52, 64, 84)",
+   "size": "14.0",
+   "weight": "500",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(52, 64, 84)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Current Location",
    "color": "rgb(52, 64, 84)",
    "size": "14.0",
    "weight": "500",
@@ -8595,18 +8812,18 @@
    "family": "Rubik"
   },
   {
-   "t": "Note for Rider (optional), e.g. call at the gate",
+   "t": "Note for Rider (Optional)",
    "color": "rgb(152, 162, 179)",
    "size": "15.0",
    "weight": "400",
    "family": "Rubik"
   },
   {
-   "t": "🛵",
-   "color": "rgb(29, 27, 32)",
-   "size": "16.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Delivery Charge",
@@ -8616,11 +8833,18 @@
    "family": "Rubik"
   },
   {
-   "t": "5.0 km · ✔ Service Agent will confirm",
+   "t": "5.0 km · ￼Service Agent will confirm",
    "color": "rgb(29, 27, 32)",
    "size": "14.0",
    "weight": "400",
    "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(6, 118, 71)",
+   "size": "13.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Rs 370",
@@ -8644,7 +8868,14 @@
    "family": "Rubik"
   },
   {
-   "t": "🕒 Total Time",
+   "t": "󰄫",
+   "color": "rgb(52, 64, 84)",
+   "size": "17.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Total Time",
    "color": "rgb(52, 64, 84)",
    "size": "15.0",
    "weight": "400",
@@ -8663,13 +8894,118 @@
    "size": "17.0",
    "weight": "800",
    "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Home",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Cart",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "Ride",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Orders",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "󰁬",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Account",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "28.0",
+   "weight": "",
+   "family": "MaterialIcons"
   }
  ],
  "9-form-c-charge": [
   {
-   "t": "",
+   "t": "",
    "color": "rgb(255, 255, 255)",
    "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "18.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Peshawar",
+   "color": "rgb(255, 255, 255)",
+   "size": "13.5",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "26.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
    "weight": "",
    "family": "MaterialIcons"
   },
@@ -8681,21 +9017,42 @@
    "family": "Rubik"
   },
   {
-   "t": "🛍️ New Order",
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "17.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "New Order",
    "color": "rgb(255, 255, 255)",
    "size": "14.0",
    "weight": "700",
    "family": "Rubik"
   },
   {
-   "t": "🧾 Order Already Placed",
+   "t": "",
+   "color": "rgb(52, 64, 84)",
+   "size": "17.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Order Already Placed",
    "color": "rgb(52, 64, 84)",
    "size": "14.0",
    "weight": "500",
    "family": "Rubik"
   },
   {
-   "t": "✏️ Type Order Details",
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "18.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Type Order Details",
    "color": "rgb(204, 2, 27)",
    "size": "16.0",
    "weight": "800",
@@ -8772,11 +9129,11 @@
    "family": "Rubik"
   },
   {
-   "t": "🏠",
-   "color": "rgb(29, 27, 32)",
-   "size": "13.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Home",
@@ -8786,14 +9143,28 @@
    "family": "Rubik"
   },
   {
-   "t": "🏢",
-   "color": "rgb(29, 27, 32)",
-   "size": "13.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(52, 64, 84)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Office",
+   "color": "rgb(52, 64, 84)",
+   "size": "14.0",
+   "weight": "500",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(52, 64, 84)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Current Location",
    "color": "rgb(52, 64, 84)",
    "size": "14.0",
    "weight": "500",
@@ -8807,18 +9178,18 @@
    "family": "Rubik"
   },
   {
-   "t": "Note for Rider (optional), e.g. call at the gate",
+   "t": "Note for Rider (Optional)",
    "color": "rgb(152, 162, 179)",
    "size": "15.0",
    "weight": "400",
    "family": "Rubik"
   },
   {
-   "t": "🛵",
-   "color": "rgb(29, 27, 32)",
-   "size": "16.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Delivery Charge",
@@ -8828,11 +9199,18 @@
    "family": "Rubik"
   },
   {
-   "t": "5.0 km · ✔ Service Agent will confirm",
+   "t": "5.0 km · ￼Service Agent will confirm",
    "color": "rgb(29, 27, 32)",
    "size": "14.0",
    "weight": "400",
    "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(6, 118, 71)",
+   "size": "13.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Rs 370",
@@ -8856,7 +9234,14 @@
    "family": "Rubik"
   },
   {
-   "t": "🕒 Total Time",
+   "t": "󰄫",
+   "color": "rgb(52, 64, 84)",
+   "size": "17.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Total Time",
    "color": "rgb(52, 64, 84)",
    "size": "15.0",
    "weight": "400",
@@ -8875,13 +9260,118 @@
    "size": "17.0",
    "weight": "800",
    "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Home",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Cart",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "Ride",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Orders",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "󰁬",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Account",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "28.0",
+   "weight": "",
+   "family": "MaterialIcons"
   }
  ],
  "9-form-d-already-placed": [
   {
-   "t": "",
+   "t": "",
    "color": "rgb(255, 255, 255)",
    "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "18.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Peshawar",
+   "color": "rgb(255, 255, 255)",
+   "size": "13.5",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "26.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
    "weight": "",
    "family": "MaterialIcons"
   },
@@ -8900,35 +9390,63 @@
    "family": "Rubik"
   },
   {
-   "t": "📍 Mall Rd, Peshawar Cantonment, Peshawar · Pickup Point",
-   "color": "rgb(29, 27, 32)",
-   "size": "14.0",
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "13.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Mall Rd, Peshawar Cantonment, Peshawar · Pickup Point",
+   "color": "rgb(102, 112, 133)",
+   "size": "12.0",
    "weight": "400",
    "family": "Rubik"
   },
   {
-   "t": "🔒",
-   "color": "rgb(152, 162, 179)",
-   "size": "14.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(245, 166, 35)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
-   "t": "🛍️ New Order",
+   "t": "",
+   "color": "rgb(52, 64, 84)",
+   "size": "17.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "New Order",
    "color": "rgb(52, 64, 84)",
    "size": "14.0",
    "weight": "500",
    "family": "Rubik"
   },
   {
-   "t": "🧾 Order Already Placed",
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "17.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Order Already Placed",
    "color": "rgb(255, 255, 255)",
    "size": "14.0",
    "weight": "700",
    "family": "Rubik"
   },
   {
-   "t": "🧾 Your Order at the Restaurant",
+   "t": "󰃡",
+   "color": "rgb(204, 2, 27)",
+   "size": "18.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Your Order at the Restaurant",
    "color": "rgb(204, 2, 27)",
    "size": "15.0",
    "weight": "800",
@@ -8998,11 +9516,11 @@
    "family": "Rubik"
   },
   {
-   "t": "🏠",
-   "color": "rgb(29, 27, 32)",
-   "size": "13.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Home",
@@ -9012,14 +9530,28 @@
    "family": "Rubik"
   },
   {
-   "t": "🏢",
-   "color": "rgb(29, 27, 32)",
-   "size": "13.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(52, 64, 84)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Office",
+   "color": "rgb(52, 64, 84)",
+   "size": "14.0",
+   "weight": "500",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(52, 64, 84)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Current Location",
    "color": "rgb(52, 64, 84)",
    "size": "14.0",
    "weight": "500",
@@ -9033,18 +9565,18 @@
    "family": "Rubik"
   },
   {
-   "t": "Note for Rider (optional), e.g. call at the gate",
+   "t": "Note for Rider (Optional)",
    "color": "rgb(152, 162, 179)",
    "size": "15.0",
    "weight": "400",
    "family": "Rubik"
   },
   {
-   "t": "🛵",
-   "color": "rgb(29, 27, 32)",
-   "size": "16.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Delivery Charge",
@@ -9054,11 +9586,18 @@
    "family": "Rubik"
   },
   {
-   "t": "5.0 km · ✔ Service Agent will confirm",
+   "t": "5.0 km · ￼Service Agent will confirm",
    "color": "rgb(29, 27, 32)",
    "size": "14.0",
    "weight": "400",
    "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(6, 118, 71)",
+   "size": "13.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Rs 370",
@@ -9082,7 +9621,14 @@
    "family": "Rubik"
   },
   {
-   "t": "🕒 Total Time",
+   "t": "󰄫",
+   "color": "rgb(52, 64, 84)",
+   "size": "17.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Total Time",
    "color": "rgb(52, 64, 84)",
    "size": "15.0",
    "weight": "400",
@@ -9101,6 +9647,76 @@
    "size": "17.0",
    "weight": "800",
    "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Home",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Cart",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "Ride",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Orders",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "󰁬",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Account",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "28.0",
+   "weight": "",
+   "family": "MaterialIcons"
   }
  ],
  "10-menu-a": [
@@ -9953,9 +10569,44 @@
  ],
  "13-checkout-a": [
   {
-   "t": "",
+   "t": "",
    "color": "rgb(255, 255, 255)",
    "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "18.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Peshawar",
+   "color": "rgb(255, 255, 255)",
+   "size": "13.5",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "26.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
    "weight": "",
    "family": "MaterialIcons"
   },
@@ -9974,18 +10625,25 @@
    "family": "Rubik"
   },
   {
-   "t": "📍 Pickup Point",
-   "color": "rgb(29, 27, 32)",
-   "size": "14.0",
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "13.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Pickup Point",
+   "color": "rgb(102, 112, 133)",
+   "size": "12.0",
    "weight": "400",
    "family": "Rubik"
   },
   {
-   "t": "🔒",
-   "color": "rgb(152, 162, 179)",
-   "size": "14.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(245, 166, 35)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Your Order",
@@ -10086,11 +10744,11 @@
    "family": "Rubik"
   },
   {
-   "t": "🏠",
-   "color": "rgb(29, 27, 32)",
-   "size": "13.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Home",
@@ -10100,14 +10758,28 @@
    "family": "Rubik"
   },
   {
-   "t": "🏢",
-   "color": "rgb(29, 27, 32)",
-   "size": "13.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(52, 64, 84)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Office",
+   "color": "rgb(52, 64, 84)",
+   "size": "14.0",
+   "weight": "500",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(52, 64, 84)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Current Location",
    "color": "rgb(52, 64, 84)",
    "size": "14.0",
    "weight": "500",
@@ -10121,18 +10793,18 @@
    "family": "Rubik"
   },
   {
-   "t": "Note for Rider (optional), e.g. call at the gate",
+   "t": "Note for Rider (Optional)",
    "color": "rgb(152, 162, 179)",
    "size": "15.0",
    "weight": "400",
    "family": "Rubik"
   },
   {
-   "t": "🛵",
-   "color": "rgb(29, 27, 32)",
-   "size": "16.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Delivery Charge",
@@ -10142,11 +10814,18 @@
    "family": "Rubik"
   },
   {
-   "t": "5.0 km · ✔ Service Agent will confirm",
+   "t": "5.0 km · ￼Service Agent will confirm",
    "color": "rgb(29, 27, 32)",
    "size": "14.0",
    "weight": "400",
    "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(6, 118, 71)",
+   "size": "13.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Rs 370",
@@ -10170,7 +10849,14 @@
    "family": "Rubik"
   },
   {
-   "t": "🕒 Total Time",
+   "t": "󰄫",
+   "color": "rgb(52, 64, 84)",
+   "size": "17.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Total Time",
    "color": "rgb(52, 64, 84)",
    "size": "15.0",
    "weight": "400",
@@ -10184,11 +10870,11 @@
    "family": "Rubik"
   },
   {
-   "t": "💵",
-   "color": "rgb(29, 27, 32)",
-   "size": "20.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(6, 118, 71)",
+   "size": "24.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Cash on Delivery",
@@ -10217,13 +10903,118 @@
    "size": "16.0",
    "weight": "800",
    "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Home",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Cart (3)",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "Ride",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Orders",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "󰁬",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Account",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "28.0",
+   "weight": "",
+   "family": "MaterialIcons"
   }
  ],
  "13-checkout-b": [
   {
-   "t": "",
+   "t": "",
    "color": "rgb(255, 255, 255)",
    "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "18.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Peshawar",
+   "color": "rgb(255, 255, 255)",
+   "size": "13.5",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "26.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
    "weight": "",
    "family": "MaterialIcons"
   },
@@ -10232,27 +11023,6 @@
    "color": "rgb(255, 255, 255)",
    "size": "18.0",
    "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "Cheese N Heat Pizza",
-   "color": "rgb(16, 24, 40)",
-   "size": "16.5",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "📍 Pickup Point",
-   "color": "rgb(29, 27, 32)",
-   "size": "14.0",
-   "weight": "400",
-   "family": "Rubik"
-  },
-  {
-   "t": "🔒",
-   "color": "rgb(152, 162, 179)",
-   "size": "14.0",
-   "weight": "400",
    "family": "Rubik"
   },
   {
@@ -10354,11 +11124,11 @@
    "family": "Rubik"
   },
   {
-   "t": "🏠",
-   "color": "rgb(29, 27, 32)",
-   "size": "13.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Home",
@@ -10368,14 +11138,28 @@
    "family": "Rubik"
   },
   {
-   "t": "🏢",
-   "color": "rgb(29, 27, 32)",
-   "size": "13.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(52, 64, 84)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Office",
+   "color": "rgb(52, 64, 84)",
+   "size": "14.0",
+   "weight": "500",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(52, 64, 84)",
+   "size": "16.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Current Location",
    "color": "rgb(52, 64, 84)",
    "size": "14.0",
    "weight": "500",
@@ -10389,18 +11173,18 @@
    "family": "Rubik"
   },
   {
-   "t": "Note for Rider (optional), e.g. call at the gate",
+   "t": "Note for Rider (Optional)",
    "color": "rgb(152, 162, 179)",
    "size": "15.0",
    "weight": "400",
    "family": "Rubik"
   },
   {
-   "t": "🛵",
-   "color": "rgb(29, 27, 32)",
-   "size": "16.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(255, 255, 255)",
+   "size": "20.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Delivery Charge",
@@ -10410,11 +11194,18 @@
    "family": "Rubik"
   },
   {
-   "t": "5.0 km · ✔ Service Agent will confirm",
+   "t": "5.0 km · ￼Service Agent will confirm",
    "color": "rgb(29, 27, 32)",
    "size": "14.0",
    "weight": "400",
    "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(6, 118, 71)",
+   "size": "13.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Rs 370",
@@ -10438,7 +11229,14 @@
    "family": "Rubik"
   },
   {
-   "t": "🕒 Total Time",
+   "t": "󰄫",
+   "color": "rgb(52, 64, 84)",
+   "size": "17.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Total Time",
    "color": "rgb(52, 64, 84)",
    "size": "15.0",
    "weight": "400",
@@ -10452,11 +11250,11 @@
    "family": "Rubik"
   },
   {
-   "t": "💵",
-   "color": "rgb(29, 27, 32)",
-   "size": "20.0",
-   "weight": "400",
-   "family": "Rubik"
+   "t": "",
+   "color": "rgb(6, 118, 71)",
+   "size": "24.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "Cash on Delivery",
@@ -10485,6 +11283,76 @@
    "size": "16.0",
    "weight": "800",
    "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Home",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Cart (3)",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "Ride",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Orders",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "󰁬",
+   "color": "rgb(101, 116, 139)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Account",
+   "color": "rgb(101, 116, 139)",
+   "size": "11.0",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "28.0",
+   "weight": "",
+   "family": "MaterialIcons"
   }
  ],
  "10-menu-c-cart-bar": [
