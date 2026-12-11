@@ -17,6 +17,8 @@ import 'package:zardrive/food/search.dart';
 import 'package:zardrive/food/ui.dart';
 
 bool signedInTest = false;
+// 1 x 1 transparent PNG
+final Uint8List blank = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=');
 Map<String, dynamic> picks() => File('test/fixtures/picks.json').existsSync() ? jsonDecode(File('test/fixtures/picks.json').readAsStringSync()) : {'menu': 39, 'form': 39};
 
 String key(String s) => s.replaceAll(RegExp(r'[^A-Za-z0-9]'), '_');
@@ -98,7 +100,7 @@ void main() {
     };
     FoodApi.imageOverride = (url) {
       final f = File('test/fixtures/img/${key(url)}');
-      return f.existsSync() ? MemoryImage(f.readAsBytesSync()) : const AssetImage('missing.png') as ImageProvider;
+      return f.existsSync() ? MemoryImage(f.readAsBytesSync()) : MemoryImage(blank);   // a picture that could not be saved shows the grey box
     };
   });
 
@@ -193,7 +195,7 @@ void main() {
     signedInTest = false; FoodApi.token = '';
   });
 
-  testWidgets('menu', (t) async {
+  testWidgets('menu page', (t) async {
     FoodCart.i.clear();
     final r = await FoodApi.restaurant(picks()['menu']);
     await show(t, MenuScreen(r: r, nav: nav));
