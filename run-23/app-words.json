@@ -10292,13 +10292,6 @@
    "family": "Rubik"
   },
   {
-   "t": "+ Rs 219",
-   "color": "rgb(17, 24, 39)",
-   "size": "14.0",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
    "t": "󰃘",
    "color": "rgb(152, 162, 179)",
    "size": "22.0",
@@ -10310,13 +10303,6 @@
    "color": "rgb(17, 24, 39)",
    "size": "15.0",
    "weight": "400",
-   "family": "Rubik"
-  },
-  {
-   "t": "+ Rs 219",
-   "color": "rgb(17, 24, 39)",
-   "size": "14.0",
-   "weight": "600",
    "family": "Rubik"
   },
   {
@@ -10334,13 +10320,6 @@
    "family": "Rubik"
   },
   {
-   "t": "+ Rs 219",
-   "color": "rgb(17, 24, 39)",
-   "size": "14.0",
-   "weight": "600",
-   "family": "Rubik"
-  },
-  {
    "t": "󰃘",
    "color": "rgb(152, 162, 179)",
    "size": "22.0",
@@ -10352,13 +10331,6 @@
    "color": "rgb(17, 24, 39)",
    "size": "15.0",
    "weight": "400",
-   "family": "Rubik"
-  },
-  {
-   "t": "+ Rs 219",
-   "color": "rgb(17, 24, 39)",
-   "size": "14.0",
-   "weight": "600",
    "family": "Rubik"
   },
   {
@@ -10483,7 +10455,14 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 1",
+   "t": "Pepsi",
+   "color": "rgb(107, 114, 128)",
+   "size": "12.5",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 180",
    "color": "rgb(204, 2, 27)",
    "size": "14.5",
    "weight": "800",
@@ -10518,7 +10497,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 441",
+   "t": "Rs 620",
    "color": "rgb(17, 24, 39)",
    "size": "14.5",
    "weight": "600",
@@ -10546,7 +10525,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 441",
+   "t": "Rs 620",
    "color": "rgb(17, 24, 39)",
    "size": "16.0",
    "weight": "800",
@@ -10688,7 +10667,14 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 1",
+   "t": "Pepsi",
+   "color": "rgb(102, 112, 133)",
+   "size": "12.0",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 180",
    "color": "rgb(16, 24, 40)",
    "size": "14.5",
    "weight": "600",
@@ -10835,7 +10821,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 441",
+   "t": "Rs 620",
    "color": "rgb(16, 24, 40)",
    "size": "15.0",
    "weight": "700",
@@ -10891,7 +10877,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 811",
+   "t": "Rs 990",
    "color": "rgb(255, 255, 255)",
    "size": "16.0",
    "weight": "800",
@@ -11068,7 +11054,14 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 1",
+   "t": "Pepsi",
+   "color": "rgb(102, 112, 133)",
+   "size": "12.0",
+   "weight": "400",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 180",
    "color": "rgb(16, 24, 40)",
    "size": "14.5",
    "weight": "600",
@@ -11215,7 +11208,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 441",
+   "t": "Rs 620",
    "color": "rgb(16, 24, 40)",
    "size": "15.0",
    "weight": "700",
@@ -11271,7 +11264,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 811",
+   "t": "Rs 990",
    "color": "rgb(255, 255, 255)",
    "size": "16.0",
    "weight": "800",
@@ -11539,7 +11532,7 @@
    "family": "Rubik"
   },
   {
-   "t": "Rs 441",
+   "t": "Rs 620",
    "color": "rgb(255, 255, 255)",
    "size": "16.5",
    "weight": "800",
