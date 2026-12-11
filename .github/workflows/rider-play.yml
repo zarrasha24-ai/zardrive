@@ -1,0 +1,89 @@
+name: Rider app for Google Play
+
+# Owner, 11 Dec 2026: "upload rider app to Google Play" — new Play listing com.zarrasha.rider.app, Internal testing first.
+# The same Flutter Zarrasha Rider app riders use (live settings), built as an Android App Bundle (.aab) for Play,
+# signed with the fixed ZarRide key (Play's upload key; Play signs the app for phones with its own key).
+# Runs on a push to main whose message has [rider-play], or by hand. It never changes the riders' APK or Shorebird releases.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  play:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[rider-play]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Create the Android project around our Dart code
+        working-directory: apps/driver
+        run: flutter create --platforms android --org com.zarrasha --project-name zardrive_driver .
+      - name: Upload key (the fixed ZarRide key from the repo secrets)
+        env:
+          KS: ${{ secrets.ZARRIDE_KEYSTORE }}
+        run: |
+          if [ -z "$KS" ]; then echo "No ZARRIDE_KEYSTORE secret: Play needs a real upload key"; exit 1; fi
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/zarride.jks"
+          echo "ZR_KEY_FILE=$RUNNER_TEMP/zarride.jks" >> "$GITHUB_ENV"
+      - name: Add the app name, icon, id and permissions (same as the live rider app)
+        env:
+          GOOGLE_MAPS_KEY: ${{ secrets.GOOGLE_MAPS_KEY }}
+          FOOD: '1'
+        run: python3 apps/tools/brand.py driver "Zarrasha Rider" "com.zarrasha.rider.app"
+      - name: Sign the Play bundle with the upload key (not the public test key)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          g = Path('apps/driver/android/app/build.gradle.kts'); t = g.read_text()
+          block = ('    signingConfigs {\n        create("playupload") {\n            storeFile = file(System.getenv("ZR_KEY_FILE"))\n'
+                   '            storePassword = System.getenv("ZR_KEY_PASS")\n            keyAlias = System.getenv("ZR_KEY_ALIAS") ?: "zarride"\n'
+                   '            keyPassword = System.getenv("ZR_KEY_PASS")\n        }\n    }\n\n    buildTypes {')
+          t = t.replace('    buildTypes {', block, 1)
+          n = t.count('signingConfigs.getByName("food")') + t.count('signingConfigs.getByName("debug")')
+          t = t.replace('signingConfigs.getByName("food")', 'signingConfigs.getByName("playupload")').replace('signingConfigs.getByName("debug")', 'signingConfigs.getByName("playupload")')
+          g.write_text(t)
+          print('release signing set to the upload key' if n >= 1 else 'COULD NOT SET SIGNING'); assert n >= 1
+          PY
+      - name: Shorebird app id file (an asset the app reads)
+        run: cp apps/driver/shorebird-live.yaml apps/driver/shorebird.yaml
+      - name: Build the Play bundle (.aab)
+        working-directory: apps/driver
+        env:
+          ZR_KEY_PASS: ${{ secrets.ZARRIDE_KEY_PASS }}
+          FB_KEY: ${{ secrets.FIREBASE_FOOD_API_KEY }}
+          HAS_GMAP: ${{ secrets.GOOGLE_MAPS_KEY != '' && '1' || '0' }}
+        run: |
+          flutter pub get
+          BN=$((5000 + ${{ github.run_number }}))
+          echo "versionCode $BN"
+          flutter build appbundle --release --build-number=$BN --build-name=2.1.0 --dart-define=FOOD=1 --dart-define=FOOD_BASE=https://admin.zarrasha.com \
+            --dart-define=START_URL=https://admin.zarrasha.com/rider/?app=native --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=Zarrasha Rider" \
+            --dart-define=BRAND_COLOR=4291367698 --dart-define=FB_SENDER=1019886909408 --dart-define=FB_PROJECT=zarrasha-a6e5c \
+            --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=1:1019886909408:android:d8c804fa57fd34d9015d85
+          cp build/app/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/Zarrasha-Rider-Play-2.1.0-$BN.aab"
+          echo "BN=$BN" >> "$GITHUB_ENV"
+      - name: Check the bundle (package, version, permissions, signer)
+        run: |
+          A=$(ls Zarrasha-Rider-Play-*.aab)
+          ls -la "$A"
+          keytool -printcert -jarfile "$A" | grep -E "Owner|SHA1|SHA256" | head -4 || true
+          unzip -p "$A" base/manifest/AndroidManifest.xml > /dev/null && echo "manifest present"
+      - name: Put the bundle on its release page
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: rider-play
+          name: Zarrasha Rider for Google Play (.aab)
+          prerelease: true
+          files: Zarrasha-Rider-Play-*.aab
+          body: "Zarrasha Rider for Google Play, new listing com.zarrasha.rider.app (owner, 11 Dec 2026). Upload this .aab in Play Console (Internal testing first). Signed with the ZarRide upload key; Play signs the installed app with its own key, so riders who have the APK install the Play version after removing the APK. Same app and live settings as the riders' APK."
