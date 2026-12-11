@@ -1,6 +1,6 @@
 name: Rider app for Google Play
 
-# Owner, 11 Dec 2026: "upload rider app to Google Play" — new Play listing com.zarrasha.rider.app, Internal testing first.
+# Owner, 11 Dec 2026: "upload rider app to Google Play"; Play name ZarRide Driver (owner, same day) — new Play listing com.zarrasha.rider.app, Internal testing first.
 # The same Flutter Zarrasha Rider app riders use (live settings), built as an Android App Bundle (.aab) for Play,
 # signed with the fixed ZarRide key (Play's upload key; Play signs the app for phones with its own key).
 # Runs on a push to main whose message has [rider-play], or by hand. It never changes the riders' APK or Shorebird releases.
@@ -40,7 +40,7 @@ jobs:
         env:
           GOOGLE_MAPS_KEY: ${{ secrets.GOOGLE_MAPS_KEY }}
           FOOD: '1'
-        run: python3 apps/tools/brand.py driver "Zarrasha Rider" "com.zarrasha.rider.app"
+        run: python3 apps/tools/brand.py driver "ZarRide Driver" "com.zarrasha.rider.app"
       - name: Sign the Play bundle with the upload key (not the public test key)
         run: |
           python3 - <<'PY'
@@ -68,14 +68,14 @@ jobs:
           BN=$((5000 + ${{ github.run_number }}))
           echo "versionCode $BN"
           flutter build appbundle --release --build-number=$BN --build-name=2.1.0 --dart-define=FOOD=1 --dart-define=FOOD_BASE=https://admin.zarrasha.com \
-            --dart-define=START_URL=https://admin.zarrasha.com/rider/?app=native --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=Zarrasha Rider" \
+            --dart-define=START_URL=https://admin.zarrasha.com/rider/?app=native --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Driver" \
             --dart-define=BRAND_COLOR=4291367698 --dart-define=FB_SENDER=1019886909408 --dart-define=FB_PROJECT=zarrasha-a6e5c \
             --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=1:1019886909408:android:d8c804fa57fd34d9015d85
-          cp build/app/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/Zarrasha-Rider-Play-2.1.0-$BN.aab"
+          cp build/app/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/ZarRide-Driver-Play-2.1.0-$BN.aab"
           echo "BN=$BN" >> "$GITHUB_ENV"
       - name: Check the bundle (package, version, permissions, signer)
         run: |
-          A=$(ls Zarrasha-Rider-Play-*.aab)
+          A=$(ls ZarRide-Driver-Play-*.aab)
           ls -la "$A"
           keytool -printcert -jarfile "$A" | grep -E "Owner|SHA1|SHA256" | head -4 || true
           unzip -p "$A" base/manifest/AndroidManifest.xml > /dev/null && echo "manifest present"
@@ -83,7 +83,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: rider-play
-          name: Zarrasha Rider for Google Play (.aab)
+          name: ZarRide Driver for Google Play (.aab)
           prerelease: true
-          files: Zarrasha-Rider-Play-*.aab
-          body: "Zarrasha Rider for Google Play, new listing com.zarrasha.rider.app (owner, 11 Dec 2026). Upload this .aab in Play Console (Internal testing first). Signed with the ZarRide upload key; Play signs the installed app with its own key, so riders who have the APK install the Play version after removing the APK. Same app and live settings as the riders' APK."
+          files: ZarRide-Driver-Play-*.aab
+          body: "ZarRide Driver (the Zarrasha Rider app) for Google Play, new listing com.zarrasha.rider.app (owner, 11 Dec 2026). Upload this .aab in Play Console (Internal testing first). Signed with the ZarRide upload key; Play signs the installed app with its own key, so riders who have the APK install the Play version after removing the APK. Same app and live settings as the riders' APK."
