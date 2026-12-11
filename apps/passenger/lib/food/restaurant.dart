@@ -672,8 +672,7 @@ class CheckoutScreen extends StatefulWidget {
 class _CheckoutScreenState extends State<CheckoutScreen> {
   final c = FoodCart.i;
   final name = TextEditingController(), phone = TextEditingController(), note = TextEditingController();
-  List<Map<String, dynamic>> saved = [];
-  Object? pick;
+  final to = DeliverTo();
   Map<String, dynamic>? quote, done;
   bool quoting = false, busy = false, missAddr = false;
   String? error;
@@ -682,7 +681,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   void initState() {
     super.initState();
+    to.addListener(_moved);
     _load();
+  }
+
+  @override
+  void dispose() {
+    to.dispose();
+    for (final x in [name, phone, note]) { x.dispose(); }
+    super.dispose();
+  }
+
+  String? _at;
+  void _moved() {
+    final w = '${to.pick}|${to.here}';
+    if (to.dest != null && w != _at) { _at = w; _quote(); }
+    if (mounted) setState(() {});
   }
 
   Future<void> _load() async {
@@ -693,12 +707,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       if (!mounted) return;
       acctName = [u['f_name'], u['l_name']].where((x) => x != null && '$x'.trim().isNotEmpty).join(' ').trim();
       acctPhone = '${u['phone'] ?? ''}'.trim();
-      setState(() { saved = l; name.text = acctName; phone.text = acctPhone; pick = l.isNotEmpty ? l.first['id'] : null; });
-      _quote();
+      name.text = acctName; phone.text = acctPhone;
+      to.saved = l;
+      if (l.isNotEmpty) to.choose(l.first['id']);
     } catch (_) {}
   }
 
-  Map<String, dynamic>? get dest { final a = saved.where((x) => x['id'] == pick); return a.isEmpty ? null : a.first; }
+  Map<String, dynamic>? get dest => to.dest;
 
   Future<void> _quote() async {
     final d = dest;
@@ -746,7 +761,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       final oid = '${done!['order_id'] ?? ''}';
       return OrderShell(r: r, title: 'Order Placed', nav: widget.nav, child: Column(children: [
         const SizedBox(height: 18),
-        const Text('✅', style: TextStyle(fontSize: 38)),
+        const Icon(Icons.check_circle_rounded, size: 52, color: OF.ok),
         Text(oid.isNotEmpty ? 'Order #$oid Placed' : 'Order Sent', style: FC.t(18, w: FontWeight.w800, c: OF.text)),
         const SizedBox(height: 4),
         Text('Our Service Agent will confirm the delivery charge. You will get a notification.', textAlign: TextAlign.center, style: FC.t(13.5, c: OF.muted)),
@@ -764,8 +779,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       title: 'Checkout',
       nav: widget.nav,
       bottom: Container(
-        padding: EdgeInsets.fromLTRB(16, 8, 16, 10 + MediaQuery.of(context).padding.bottom),
-        decoration: const BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Color(0x14101828), blurRadius: 10, offset: Offset(0, -2))]),
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+        color: Colors.white,
         child: SizedBox(width: double.infinity, height: 54, child: FilledButton(
           style: FilledButton.styleFrom(backgroundColor: FC.red, padding: const EdgeInsets.symmetric(horizontal: 16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
           onPressed: busy ? null : _place,
@@ -796,7 +811,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
           ]),
         ),
-        if (FoodApi.signedIn || saved.isNotEmpty) ...[
+        if (FoodApi.signedIn || to.saved.isNotEmpty) ...[
           ofLabel('Your Details'),
           Row(children: [
             Expanded(child: TextField(controller: name, style: FC.t(16, c: OF.text), decoration: ofBox('Name'))),
@@ -804,16 +819,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             Expanded(child: TextField(controller: phone, keyboardType: TextInputType.phone, style: FC.t(16, c: OF.text), decoration: ofBox('Mobile Number'))),
           ]),
         ],
-        AddressPicker(saved: saved, pick: pick, missing: missAddr, onPick: (v) { setState(() => pick = v); _quote(); }, onAdd: () => widget.nav.page('/info?page=profile')),
+        AddressPicker(to: to, missing: missAddr, signedIn: FoodApi.signedIn || to.saved.isNotEmpty, onAdd: () => widget.nav.page('/info?page=profile')),
         const SizedBox(height: 10),
-        TextField(controller: note, maxLength: 150, style: FC.t(15, c: OF.text), decoration: ofBox('Note for Rider (optional), e.g. call at the gate').copyWith(counterText: '')),
+        TextField(controller: note, maxLength: 150, style: FC.t(15, c: OF.text), decoration: ofBox('Note for Rider (Optional)').copyWith(counterText: '')),
         ChargeCard(ready: dest != null, busy: quoting, quote: quote, waitText: 'Shows after you choose the address', foodBill: rs(c.itemsTotal)),
         Container(
           margin: const EdgeInsets.only(top: 12),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: const Color(0xFFF9FAFB), borderRadius: BorderRadius.circular(12), border: Border.all(color: OF.line)),
           child: Row(children: [
-            const Text('💵', style: TextStyle(fontSize: 20)),
+            const Icon(Icons.payments_outlined, color: OF.ok, size: 24),
             const SizedBox(width: 10),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Cash on Delivery', style: FC.t(15, w: FontWeight.w800, c: OF.text)),

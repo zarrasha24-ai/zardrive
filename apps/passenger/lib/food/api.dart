@@ -23,6 +23,18 @@ class FoodApi {
 
   // the customer's zarrasha.store sign-in (read from the page when the native screens open; empty = signed out)
   static String token = '';
+  /// Where the phone is now (set by the app; null = not available). Tests set it to a fixed point.
+  static Future<(double, double)?> Function()? locate;
+  /// Street address of a point, the same call zarrasha.store makes for Current Location.
+  static Future<String> placeName(double lat, double lng) async {
+    try {
+      final j = await get('/config/geocode-api?lat=$lat&lng=$lng', fresh: true);
+      final r = j is Map ? j['results'] : null;
+      return r is List && r.isNotEmpty && r.first is Map ? '${r.first['formatted_address'] ?? ''}' : '';
+    } catch (_) {
+      return '';
+    }
+  }
   static bool get signedIn => token.isNotEmpty;
   /// Tests answer posts from here instead of the network.
   static Future<dynamic> Function(String path, Map<String, String> body)? postOverride;

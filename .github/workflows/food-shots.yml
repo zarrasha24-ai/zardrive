@@ -78,7 +78,8 @@ jobs:
           for u in sorted(urls):
               k = re.sub(r'[^A-Za-z0-9]', '_', u)
               try:
-                  urllib.request.urlretrieve(u, 'test/fixtures/img/' + k); n += 1
+                  # the server refuses picture downloads without a browser name
+                  open('test/fixtures/img/' + k, 'wb').write(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile'}), timeout=30).read()); n += 1
               except Exception as e: print('no picture', u[-60:], e)
           print('pictures saved', n, 'of', len(urls))
           PY

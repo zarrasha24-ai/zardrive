@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import 'api.dart';
 import 'cart.dart';
+import 'lists.dart';
 import 'ui.dart';
 
 class OF {
@@ -30,9 +31,9 @@ String addressText(Map a) {
   return extra.isEmpty ? t : '$extra, $t';
 }
 
-String addressIcon(Map a) {
+IconData addressIconData(Map a) {
   final k = '${a['address_type'] ?? ''}'.toLowerCase();
-  return k.contains('home') ? '🏠' : (k.contains('office') || k.contains('work')) ? '🏢' : '📌';
+  return k.contains('home') ? Icons.home_rounded : (k.contains('office') || k.contains('work')) ? Icons.business_rounded : Icons.place_rounded;
 }
 
 String _title(String s) => s.isEmpty ? 'Other' : s[0].toUpperCase() + s.substring(1);
@@ -49,40 +50,46 @@ class OrderShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final logo = R.logo(r), name = R.name(r), addr = '${r['address'] ?? ''}';
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Column(children: [
-        Container(
-          color: FC.red,
-          padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-          child: SizedBox(height: 50, child: Row(children: [
-            IconButton(onPressed: () => Navigator.of(context).maybePop(), tooltip: 'Back', icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 22)),
-            Text(title, style: FC.t(18, w: FontWeight.w800, c: Colors.white)),
-          ])),
-        ),
-        Expanded(
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 20), children: [
-            Row(children: [
-              Container(
-                width: 40, height: 40, clipBehavior: Clip.antiAlias, alignment: Alignment.center,
-                decoration: BoxDecoration(color: const Color(0xFFFFF1F1), borderRadius: BorderRadius.circular(10)),
-                child: logo.isNotEmpty ? FoodPic(logo, w: 40, h: 40) : Text(name.isEmpty ? 'R' : name[0], style: FC.t(16, w: FontWeight.w800, c: FC.red)),
-              ),
-              const SizedBox(width: 10),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(16.5, w: FontWeight.w800, c: OF.text, h: 1.25)),
-                Text.rich(TextSpan(children: [
-                  TextSpan(text: '📍 ', style: FC.t(12, c: FC.red)),
-                  TextSpan(text: '${addr.isNotEmpty && addr != name ? '$addr · ' : ''}Pickup Point', style: FC.t(12, c: OF.muted)),
-                ]), maxLines: 1, overflow: TextOverflow.ellipsis),
-              ])),
-              const Text('🔒', style: TextStyle(fontSize: 14, color: Color(0xFF98A2B3))),
+    // the zarrasha.store layout: the normal red top (Back, Peshawar, menu), then the red "← Place Your Order" bar, the form,
+    // the Send button above the bottom bar
+    return FoodPage(
+      nav: nav,
+      child: Container(
+        color: Colors.white,
+        margin: const EdgeInsets.only(top: 8),
+        child: Column(children: [
+          Container(
+            color: FC.red,
+            child: SizedBox(height: 48, child: Row(children: [
+              IconButton(onPressed: () => Navigator.of(context).maybePop(), tooltip: 'Back to Restaurants', icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20)),
+              Text(title, style: FC.t(18, w: FontWeight.w800, c: Colors.white)),
+            ])),
+          ),
+          Expanded(
+            child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 20), children: [
+              Row(children: [
+                Container(
+                  width: 40, height: 40, clipBehavior: Clip.antiAlias, alignment: Alignment.center,
+                  decoration: BoxDecoration(color: const Color(0xFFFFF1F1), borderRadius: BorderRadius.circular(10)),
+                  child: logo.isNotEmpty ? FoodPic(logo, w: 40, h: 40) : Text(name.isEmpty ? 'R' : name[0], style: FC.t(16, w: FontWeight.w800, c: FC.red)),
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(16.5, w: FontWeight.w800, c: OF.text, h: 1.25)),
+                  Row(children: [
+                    const Icon(Icons.location_on, size: 13, color: FC.red),
+                    const SizedBox(width: 2),
+                    Expanded(child: Text('${addr.isNotEmpty && addr != name ? '$addr · ' : ''}Pickup Point', maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(12, c: OF.muted))),
+                  ]),
+                ])),
+                const Icon(Icons.lock_rounded, size: 16, color: Color(0xFFF5A623)),
+              ]),
+              child,
             ]),
-            child,
-          ]),
-        ),
-        if (bottom != null) bottom!,
-      ]),
+          ),
+          if (bottom != null) bottom!,
+        ]),
+      ),
     );
   }
 }
@@ -100,16 +107,58 @@ InputDecoration ofBox(String hint, {bool red = false}) => InputDecoration(
 
 Widget ofLabel(String t) => Padding(padding: const EdgeInsets.only(top: 14, bottom: 6), child: Text(t, style: FC.t(13.5, w: FontWeight.w700, c: const Color(0xFF475467))));
 
-/// Saved-address chips (Home, Office…) and Add Address; shared by the order form and the menu checkout.
-class AddressPicker extends StatelessWidget {
-  final List<Map<String, dynamic>> saved;
-  final Object? pick;
-  final ValueChanged<Object> onPick;
-  final VoidCallback onAdd;
-  final bool missing;
-  const AddressPicker({super.key, required this.saved, required this.pick, required this.onPick, required this.onAdd, this.missing = false});
+/// Where the order goes: one of the customer's saved addresses, or Current Location (with house / flat typed by the customer).
+/// Shared by the order form and the menu checkout.
+class DeliverTo extends ChangeNotifier {
+  List<Map<String, dynamic>> saved = [];
+  Object? pick; // saved address id, or 'here'
+  (double, double)? here;
+  String hereText = '';
+  bool busy = false;
+  String? problem;
+  final extra = TextEditingController();
+  DeliverTo() { extra.addListener(notifyListeners); }
 
-  Widget _chip(String icon, String label, bool on, VoidCallback f) => Padding(
+  Map<String, dynamic>? get dest {
+    if (pick == 'here' && here != null) {
+      final t = [extra.text.trim(), hereText].where((x) => x.isNotEmpty).join(', ');
+      return {'id': 'here', 'address': t, 'latitude': here!.$1, 'longitude': here!.$2};
+    }
+    final a = saved.where((x) => x['id'] == pick);
+    return a.isEmpty ? null : a.first;
+  }
+
+  void choose(Object id) { pick = id; problem = null; notifyListeners(); }
+
+  Future<void> useCurrent() async {
+    problem = null;
+    final f = FoodApi.locate;
+    if (f == null) { problem = 'This phone cannot share its location here. Use Add Address instead.'; notifyListeners(); return; }
+    busy = true; notifyListeners();
+    final p = await f();
+    if (p == null) {
+      busy = false;
+      problem = 'Location is off or not allowed. Turn on location for the app, or use Add Address.';
+      notifyListeners();
+      return;
+    }
+    final t = await FoodApi.placeName(p.$1, p.$2);
+    here = p; hereText = t.isEmpty ? 'My current location' : t; pick = 'here'; busy = false;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() { extra.dispose(); super.dispose(); }
+}
+
+/// Saved-address chips (Home, Office…), Current Location and Add Address.
+class AddressPicker extends StatelessWidget {
+  final DeliverTo to;
+  final VoidCallback onAdd;
+  final bool missing, signedIn;
+  const AddressPicker({super.key, required this.to, required this.onAdd, this.missing = false, this.signedIn = true});
+
+  Widget _chip(Widget icon, String label, bool on, VoidCallback? f) => Padding(
         padding: const EdgeInsets.only(right: 6),
         child: InkWell(
           onTap: f,
@@ -120,7 +169,7 @@ class AddressPicker extends StatelessWidget {
             decoration: BoxDecoration(color: on ? const Color(0xFFFFF7F7) : Colors.white, borderRadius: BorderRadius.circular(99),
                 border: Border.all(color: on ? FC.red : OF.box, width: on ? 1.5 : 1)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(icon, style: const TextStyle(fontSize: 13)),
+              icon,
               const SizedBox(width: 5),
               Text(label, style: FC.t(14, w: on ? FontWeight.w700 : FontWeight.w500, c: on ? FC.red : const Color(0xFF344054))),
             ]),
@@ -128,34 +177,45 @@ class AddressPicker extends StatelessWidget {
         ),
       );
 
+  Widget _box(String t) => Container(
+        width: double.infinity, margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: OF.box)),
+        child: Text(t, style: FC.t(15, c: OF.text)),
+      );
+
   @override
   Widget build(BuildContext context) {
-    final a = saved.where((x) => x['id'] == pick).toList();
+    final d = to.dest;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Expanded(child: ofLabel('Deliver To')),
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: TextButton.icon(onPressed: onAdd, icon: const Icon(Icons.add_rounded, size: 18, color: FC.red),
-              label: Text('Add Address', style: FC.t(13.5, w: FontWeight.w700, c: FC.red))),
-        ),
+        if (signedIn)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: TextButton.icon(onPressed: onAdd, icon: const Icon(Icons.add_rounded, size: 18, color: FC.red),
+                label: Text('Add Address', style: FC.t(13.5, w: FontWeight.w700, c: FC.red))),
+          ),
       ]),
-      if (saved.isNotEmpty)
-        SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
-          for (final s in saved) _chip(addressIcon(s), _title('${s['address_type'] ?? ''}'), s['id'] == pick, () => onPick(s['id'])),
-        ])),
-      if (a.isNotEmpty)
-        Container(
-          width: double.infinity, margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: OF.box)),
-          child: Text(addressText(a.first), style: FC.t(15, c: OF.text)),
-        )
+      SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
+        for (final s in to.saved)
+          _chip(Icon(addressIconData(s), size: 16, color: s['id'] == to.pick ? FC.red : const Color(0xFF344054)), _title('${s['address_type'] ?? ''}'), s['id'] == to.pick, () => to.choose(s['id'])),
+        _chip(to.busy ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: FC.red))
+                : Icon(Icons.my_location_rounded, size: 16, color: to.pick == 'here' ? FC.red : const Color(0xFF344054)),
+            'Current Location', to.pick == 'here', to.busy ? null : to.useCurrent),
+      ])),
+      if (to.pick == 'here' && to.here != null) ...[
+        const SizedBox(height: 8),
+        TextField(controller: to.extra, maxLength: 120, style: FC.t(15, c: OF.text), decoration: ofBox('House, flat or street (e.g. House 12, Street 4)').copyWith(counterText: '')),
+        Padding(padding: const EdgeInsets.only(top: 4), child: Text(to.hereText, maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(12, c: OF.muted))),
+      ] else if (d != null)
+        _box(addressText(d))
       else
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Text('${missing ? '⚠ Choose where to deliver: ' : ''}${saved.isEmpty ? 'Tap Add Address to pick it on the map.' : 'Choose one of your addresses.'}',
+          child: Text('${missing ? '⚠ Choose where to deliver: ' : ''}${signedIn ? 'Tap Current Location, or Add Address to pick it on the map.' : 'Tap Current Location. Your saved addresses show after you sign in.'}',
               style: FC.t(missing ? 13 : 12.5, w: missing ? FontWeight.w700 : FontWeight.w400, c: missing ? OF.warn : OF.muted)),
         ),
+      if (to.problem != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(to.problem!, style: FC.t(12.5, w: FontWeight.w600, c: OF.warn))),
     ]);
   }
 }
@@ -184,13 +244,13 @@ class ChargeCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(children: [
             Container(width: 32, height: 32, alignment: Alignment.center, decoration: BoxDecoration(color: FC.red, borderRadius: BorderRadius.circular(9)),
-                child: const Text('🛵', style: TextStyle(fontSize: 16))),
+                child: const Icon(Icons.delivery_dining_rounded, color: Colors.white, size: 20)),
             const SizedBox(width: 8),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Delivery Charge', style: FC.t(16, w: FontWeight.w800, c: const Color(0xFF8F1B00), h: 1.2)),
               Text.rich(TextSpan(children: [
                 TextSpan(text: sub, style: FC.t(11.5, c: OF.muted)),
-                if (ready) TextSpan(text: '✔ ', style: FC.t(11.5, c: OF.ok)),
+                if (ready) const WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: EdgeInsets.only(right: 3), child: Icon(Icons.check_rounded, size: 13, color: OF.ok))),
                 if (ready) TextSpan(text: 'Service Agent will confirm', style: FC.t(11.5, c: OF.muted)),
               ]), maxLines: 1, overflow: TextOverflow.ellipsis),
             ])),
@@ -213,7 +273,9 @@ class ChargeCard extends StatelessWidget {
           color: const Color(0xFFF9FAFB),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(children: [
-            Text('🕒 Total Time', style: FC.t(15, c: const Color(0xFF344054))),
+            const Icon(Icons.schedule_rounded, size: 17, color: Color(0xFF344054)),
+            const SizedBox(width: 5),
+            Text('Total Time', style: FC.t(15, c: const Color(0xFF344054))),
             const Spacer(),
             Text('45 to 60 Minutes', style: FC.t(15, w: FontWeight.w800, c: OF.text)),
           ]),
@@ -235,8 +297,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
   String type = 'agent_orders';
   final details = TextEditingController(), ref = TextEditingController(), name = TextEditingController(), phone = TextEditingController(), note = TextEditingController();
   final detailsFocus = FocusNode();
-  List<Map<String, dynamic>> saved = [];
-  Object? pick;
+  final to = DeliverTo();
   Map<String, dynamic>? quote;
   bool quoting = false, busy = false;
   List<String> miss = [];
@@ -250,12 +311,14 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
   void initState() {
     super.initState();
     for (final c in [details, ref, phone]) { c.addListener(_changed); }
+    to.addListener(_changed);
     _loadAccount();
   }
 
   @override
   void dispose() {
     for (final c in [details, ref, name, phone, note]) { c.dispose(); }
+    to.dispose();
     detailsFocus.dispose();
     super.dispose();
   }
@@ -269,10 +332,10 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
       acctName = [u['f_name'], u['l_name']].where((x) => x != null && '$x'.trim().isNotEmpty).join(' ').trim();
       acctPhone = '${u['phone'] ?? ''}'.trim();
       setState(() {
-        saved = l;
+        to.saved = l;
         if (name.text.isEmpty) name.text = acctName;
         if (phone.text.isEmpty) phone.text = acctPhone;
-        pick ??= l.isNotEmpty ? l.first['id'] : null;
+        to.pick ??= l.isNotEmpty ? l.first['id'] : null;
       });
       _quote();
     } catch (_) {}
@@ -280,23 +343,21 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
 
   bool get pickup => type == 'pickup_only';
   bool get hasOrder => pickup ? (ref.text.trim().isNotEmpty || details.text.trim().length >= 2) : details.text.trim().length >= 2;
-  Map<String, dynamic>? get dest {
-    final a = saved.where((x) => x['id'] == pick);
-    return a.isEmpty ? null : a.first;
-  }
+  Map<String, dynamic>? get dest => to.dest;
+  String get _where => '${to.pick}|${to.here}';
   bool get ready => hasOrder && dest != null;
 
-  Object? _quotedFor;
+  String? _quotedFor;
   void _changed() {
     if (miss.isNotEmpty) setState(() => miss = _missing().map((m) => m[0]).toList());
-    if (ready && _quotedFor != pick) _quote();
+    if (ready && _quotedFor != _where) _quote();
     setState(() {});
   }
 
   Future<void> _quote() async {
     final d = dest;
     if (!ready || d == null) return;
-    _quotedFor = pick;
+    _quotedFor = _where;
     setState(() => quoting = true);
     final q = await FoodApi.quote(rid, num0(d['latitude']), num0(d['longitude']));
     if (mounted) setState(() { quote = q; quoting = false; });
@@ -305,7 +366,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
   List<List<String>> _missing() => [
         if (!pickup && details.text.trim().length < 2) ['details', 'Order details: type what you want'],
         if (pickup && ref.text.trim().isEmpty) ['details', 'Restaurant order number'],
-        if (dest == null) ['address', 'Delivery address: tap Add Address or choose one'],
+        if (dest == null) ['address', 'Delivery address: tap Current Location or Add Address'],
         if (FoodApi.signedIn && phone.text.replaceAll(RegExp(r'[^0-9]'), '').length < 10) ['phone', 'Mobile number the rider can call, e.g. 0300 1234567'],
       ];
 
@@ -351,7 +412,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(color: const Color(0xFFF2F4F7), borderRadius: BorderRadius.circular(11)),
         child: Row(children: [
-          for (final t in const [['agent_orders', 'New Order', '🛍️'], ['pickup_only', 'Order Already Placed', '🧾']])
+          for (final t in const [['agent_orders', 'New Order'], ['pickup_only', 'Order Already Placed']])
             Expanded(
               child: GestureDetector(
                 onTap: () => setState(() => type = t[0]),
@@ -360,8 +421,12 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
                   decoration: BoxDecoration(color: type == t[0] ? FC.red : Colors.transparent, borderRadius: BorderRadius.circular(9)),
                   alignment: Alignment.center,
-                  child: Text('${t[2]} ${t[1]}', maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: FC.t(14, w: type == t[0] ? FontWeight.w700 : FontWeight.w500, c: type == t[0] ? Colors.white : const Color(0xFF344054))),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(t[0] == 'agent_orders' ? Icons.shopping_bag_outlined : Icons.receipt_long_outlined, size: 17, color: type == t[0] ? Colors.white : const Color(0xFF344054)),
+                    const SizedBox(width: 5),
+                    Flexible(child: Text(t[1], maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: FC.t(14, w: type == t[0] ? FontWeight.w700 : FontWeight.w500, c: type == t[0] ? Colors.white : const Color(0xFF344054)))),
+                  ]),
                 ),
               ),
             ),
@@ -377,7 +442,9 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
       child: !pickup
           ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Expanded(child: Text('✏️ Type Order Details', style: FC.t(16, w: FontWeight.w800, c: FC.red))),
+                const Icon(Icons.edit_rounded, size: 18, color: FC.red),
+                const SizedBox(width: 6),
+                Expanded(child: Text('Type Order Details', style: FC.t(16, w: FontWeight.w800, c: FC.red))),
                 Text('${details.text.length} / 1000', style: FC.t(11, c: OF.muted)),
               ]),
               const SizedBox(height: 6),
@@ -388,7 +455,11 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
                   style: FC.t(13, w: red ? FontWeight.w700 : FontWeight.w400, c: red ? OF.warn : OF.muted)),
             ])
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('🧾 Your Order at the Restaurant', style: FC.t(15, w: FontWeight.w800, c: FC.red)),
+              Row(children: [
+                const Icon(Icons.receipt_long_rounded, size: 18, color: FC.red),
+                const SizedBox(width: 6),
+                Text('Your Order at the Restaurant', style: FC.t(15, w: FontWeight.w800, c: FC.red)),
+              ]),
               const SizedBox(height: 6),
               TextField(controller: ref, maxLength: 60, style: FC.t(16, c: OF.text), decoration: ofBox('Order No. e.g. HG-221').copyWith(counterText: '')),
               const SizedBox(height: 4),
@@ -402,7 +473,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
     final oid = '${d['order_id'] ?? ''}';
     return Column(children: [
       const SizedBox(height: 18),
-      const Text('✅', style: TextStyle(fontSize: 38)),
+      const Icon(Icons.check_circle_rounded, size: 52, color: OF.ok),
       Text(oid.isNotEmpty ? 'Order #$oid Placed' : 'Order Sent', style: FC.t(18, w: FontWeight.w800, c: OF.text)),
       const SizedBox(height: 4),
       Text('Our Service Agent will confirm the delivery charge. You will get a notification.', textAlign: TextAlign.center, style: FC.t(13.5, c: OF.muted)),
@@ -422,14 +493,14 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
   Widget build(BuildContext context) {
     final r = widget.restaurant;
     if (done != null) return OrderShell(r: r, title: 'Order Placed', nav: widget.nav, child: _done());
-    final signed = FoodApi.signedIn || saved.isNotEmpty;
+    final signed = FoodApi.signedIn || to.saved.isNotEmpty;
     return OrderShell(
       r: r,
       title: 'Place Your Order',
       nav: widget.nav,
       bottom: Container(
-        padding: EdgeInsets.fromLTRB(16, 8, 16, 10 + MediaQuery.of(context).padding.bottom),
-        decoration: const BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Color(0x14101828), blurRadius: 10, offset: Offset(0, -2))]),
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+        color: Colors.white,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           SizedBox(width: double.infinity, height: 54, child: FilledButton(
             style: FilledButton.styleFrom(backgroundColor: FC.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
@@ -455,11 +526,9 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
           Text(miss.contains('phone') ? '⚠ Add a mobile number the rider can call, e.g. 0300 1234567.' : 'Change these if the order is for someone else.',
               style: FC.t(12, w: miss.contains('phone') ? FontWeight.w700 : FontWeight.w400, c: miss.contains('phone') ? OF.warn : OF.muted)),
         ],
-        AddressPicker(saved: saved, pick: pick, missing: miss.contains('address'),
-            onPick: (v) { setState(() { pick = v; _quotedFor = null; }); _changed(); },
-            onAdd: () => widget.nav.page('/info?page=profile')),
+        AddressPicker(to: to, missing: miss.contains('address'), signedIn: signed, onAdd: () => widget.nav.page('/info?page=profile')),
         const SizedBox(height: 10),
-        TextField(controller: note, maxLength: 150, style: FC.t(15, c: OF.text), decoration: ofBox('Note for Rider (optional), e.g. call at the gate').copyWith(counterText: '')),
+        TextField(controller: note, maxLength: 150, style: FC.t(15, c: OF.text), decoration: ofBox('Note for Rider (Optional)').copyWith(counterText: '')),
         ChargeCard(ready: ready, busy: quoting, quote: quote,
             waitText: !hasOrder ? 'Shows after you type your order' : 'Shows after you choose the address',
             foodBill: pickup ? 'Already Paid' : 'As on the Restaurant Receipt'),
