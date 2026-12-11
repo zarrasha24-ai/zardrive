@@ -135,67 +135,79 @@ class _MenuScreenState extends State<MenuScreen> {
             child: Tooltip(message: tip, child: SizedBox(width: 38, height: 38, child: Icon(i, size: 20, color: FC.ink)))),
       );
 
-  Widget _header() {
+  Widget _cover(double h) {
+    final r = widget.r;
+    return Stack(children: [
+      Container(color: const Color(0xFFEEF0F2), child: FoodPic(R.cover(r), w: double.infinity, h: h, grey: !R.open(r))),
+      Positioned(left: 0, right: 0, top: 0, child: Container(height: 90, decoration: const BoxDecoration(gradient: LinearGradient(
+          begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x55000000), Color(0x00000000)])))),
+    ]);
+  }
+
+  /// Logo, name, rating and cuisines, delivery box, closed banner (under the cover)
+  Widget _info() {
     final r = widget.r, open = R.open(r), rt = R.rating(r);
     final reviews = int.tryParse('${r['rating_count'] ?? 0}') ?? 0;
-    final top = MediaQuery.of(context).padding.top;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Stack(clipBehavior: Clip.none, children: [
-        Container(color: const Color(0xFFEEF0F2), child: FoodPic(R.cover(r), w: double.infinity, h: 190 + top, grey: !open)),
-        Positioned(left: 0, right: 0, top: 0, child: Container(height: 80 + top, decoration: const BoxDecoration(gradient: LinearGradient(
-            begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x66000000), Color(0x00000000)])))),
-        Positioned(left: 12, top: top + 10, child: _round(Icons.arrow_back_rounded, 'Back', () => Navigator.of(context).maybePop())),
-        Positioned(right: 12, top: top + 10, child: _round(Icons.search_rounded, 'Search', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FoodSearch(nav: widget.nav))))),
-        Positioned(
-          left: 16, bottom: -28,
-          child: Container(
-            width: 64, height: 64, clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white, width: 3),
-                boxShadow: const [BoxShadow(color: Color(0x26101828), blurRadius: 10, offset: Offset(0, 2))]),
-            child: R.logo(r).isNotEmpty ? FoodPic(R.logo(r), w: 64, h: 64, radius: BorderRadius.circular(11))
-                : Center(child: Text(R.name(r).isEmpty ? 'R' : R.name(r)[0], style: FC.t(24, w: FontWeight.w800, c: FC.red))),
-          ),
-        ),
-      ]),
-      const SizedBox(height: 36),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(R.name(r), style: FC.t(22, w: FontWeight.w800, c: FC.title)),
-          const SizedBox(height: 6),
-          Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 4, children: [
-            if (rt > 0) ...[
-              const Icon(Icons.star_rounded, size: 17, color: Color(0xFFF5A623)),
-              Text(rt.toStringAsFixed(1), style: FC.t(13.5, w: FontWeight.w700, c: FC.ink)),
-              if (reviews > 0) Text('($reviews+ Ratings)', style: FC.t(13.5, c: FC.grey)),
-              Text('·', style: FC.t(13.5, c: FC.grey)),
-            ],
-            if (R.cuisines(r).isNotEmpty) Text(R.cuisines(r), style: FC.t(13.5, c: FC.grey)),
-          ]),
-          const SizedBox(height: 12),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
           Container(
+            width: 52, height: 52, clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFEAECF0))),
+            child: R.logo(r).isNotEmpty ? FoodPic(R.logo(r), w: 52, h: 52, radius: BorderRadius.circular(11))
+                : Center(child: Text(R.name(r).isEmpty ? 'R' : R.name(r)[0], style: FC.t(22, w: FontWeight.w800, c: FC.red))),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(R.name(r), maxLines: 2, overflow: TextOverflow.ellipsis, style: FC.t(21, w: FontWeight.w800, c: FC.title, h: 1.2)),
+            const SizedBox(height: 4),
+            Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 5, runSpacing: 2, children: [
+              if (rt > 0) ...[
+                const Icon(Icons.star_rounded, size: 16, color: Color(0xFFF5A623)),
+                Text(rt.toStringAsFixed(1), style: FC.t(13, w: FontWeight.w700, c: FC.ink)),
+                if (reviews > 0) Text('($reviews+ Ratings)', style: FC.t(13, c: FC.grey)),
+                Text('·', style: FC.t(13, c: FC.grey)),
+              ],
+              if (R.cuisines(r).isNotEmpty) Text(R.cuisines(r), style: FC.t(13, c: FC.grey)),
+            ]),
+          ])),
+        ]),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: FC.line)),
+          child: Row(children: [
+            const Icon(Icons.delivery_dining_rounded, size: 20, color: FC.ink),
+            const SizedBox(width: 8),
+            Expanded(child: Text('Delivery ${_mins('${r['delivery_time'] ?? ''}')}', style: FC.t(14, w: FontWeight.w600, c: FC.ink))),
+            Text('Cash on Delivery', style: FC.t(12.5, c: FC.grey)),
+          ]),
+        ),
+        if (!open)
+          Container(
+            margin: const EdgeInsets.only(top: 10),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: FC.line)),
+            decoration: BoxDecoration(color: const Color(0xFFF9FAFB), borderRadius: BorderRadius.circular(12), border: Border.all(color: FC.line)),
             child: Row(children: [
-              const Icon(Icons.delivery_dining_rounded, size: 20, color: FC.red),
+              const Icon(Icons.schedule_rounded, size: 18, color: FC.red),
               const SizedBox(width: 8),
-              Expanded(child: Text('Delivery ${_mins('${r['delivery_time'] ?? ''}')}', style: FC.t(14, w: FontWeight.w600, c: FC.ink))),
-              Text('Cash on Delivery', style: FC.t(12.5, c: FC.grey)),
+              Expanded(child: Text('Closed Until ${R.opensAt(r).replaceFirst('Open at ', '')} · You Can Look at the Menu', style: FC.t(13.5, w: FontWeight.w600, c: FC.ink))),
             ]),
           ),
-          if (!open)
-            Container(
-              margin: const EdgeInsets.only(top: 10),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(color: const Color(0xFFFFF4F4), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFF4C7CC))),
-              child: Row(children: [
-                const Icon(Icons.schedule_rounded, size: 18, color: FC.red),
-                const SizedBox(width: 8),
-                Expanded(child: Text('Closed Until ${R.opensAt(r).replaceFirst('Open at ', '')} · You Can Look at the Menu', style: FC.t(13.5, w: FontWeight.w600, c: const Color(0xFF8F1B00)))),
-              ]),
-            ),
-        ]),
-      ),
+      ]),
+    );
+  }
+
+  /// Loading and error states: the cover with Back, then the info
+  Widget _header() {
+    final top = MediaQuery.of(context).padding.top;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Stack(children: [
+        _cover(190 + top),
+        Positioned(left: 12, top: top + 10, child: _round(Icons.arrow_back_rounded, 'Back', () => Navigator.of(context).maybePop())),
+      ]),
+      _info(),
     ]);
   }
 
@@ -341,11 +353,12 @@ class _MenuScreenState extends State<MenuScreen> {
       if (box.localToGlobal(Offset.zero).dy < MediaQuery.of(context).padding.top + 56 + 50 + 30) best = e.key > best ? e.key : best;
     }
     if (best != on) setState(() => on = best);
-    final show = scroll.hasClients && scroll.offset > 150;
+    final show = scroll.hasClients && scroll.offset > 120;
     if (show != collapsed) setState(() => collapsed = show);
   }
 
   bool collapsed = false, _jumping = false;
+  void _search() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FoodSearch(nav: widget.nav)));
 
   @override
   Widget build(BuildContext context) {
@@ -359,36 +372,42 @@ class _MenuScreenState extends State<MenuScreen> {
           ? ListView(padding: EdgeInsets.zero, children: [_header(), FoodMessage(err!, retry: _load)])
           : g == null
               ? ListView(padding: EdgeInsets.zero, children: [_header(), const FoodLoading()])
-              : Stack(children: [
-                  CustomScrollView(controller: scroll, slivers: [
-                    SliverToBoxAdapter(child: _header()),
-                    SliverToBoxAdapter(child: g.isEmpty ? const SizedBox(height: 12) : _popular(g.expand((e) => e.value).toList())),
-                    if (g.isEmpty) const SliverToBoxAdapter(child: FoodMessage('This restaurant has no dishes online yet.'))
-                    else ...[
-                      SliverPersistentHeader(pinned: true, delegate: _Pinned(_tabs(g.map((e) => e.key).toList()), top: collapsed ? top + 56 : 0)),
-                      for (var i = 0; i < g.length; i++) ...[
-                        SliverToBoxAdapter(child: Padding(
-                          key: heads.putIfAbsent(i, () => GlobalKey()),
-                          padding: const EdgeInsets.fromLTRB(16, 22, 16, 2),
-                          child: Text(g[i].key, style: FC.t(19, w: FontWeight.w800, c: FC.title)),
-                        )),
-                        SliverList.list(children: g[i].value.map(_dish).toList()),
-                      ],
+              : CustomScrollView(controller: scroll, slivers: [
+                  SliverAppBar(
+                    pinned: true,
+                    expandedHeight: 190,
+                    toolbarHeight: 56,
+                    backgroundColor: Colors.white,
+                    surfaceTintColor: Colors.white,
+                    elevation: 0,
+                    automaticallyImplyLeading: false,
+                    leading: collapsed
+                        ? IconButton(onPressed: () => Navigator.of(context).maybePop(), tooltip: 'Back', icon: const Icon(Icons.arrow_back_rounded, color: FC.ink))
+                        : Padding(padding: const EdgeInsets.all(9), child: _round(Icons.arrow_back_rounded, 'Back', () => Navigator.of(context).maybePop())),
+                    title: collapsed ? Text(R.name(r), maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(17, w: FontWeight.w800, c: FC.title)) : null,
+                    titleSpacing: 0,
+                    actions: [
+                      Padding(padding: const EdgeInsets.only(right: 10), child: collapsed
+                          ? IconButton(onPressed: _search, tooltip: 'Search', icon: const Icon(Icons.search_rounded, color: FC.ink))
+                          : _round(Icons.search_rounded, 'Search', _search)),
                     ],
-                    const SliverToBoxAdapter(child: SizedBox(height: 90)),
-                  ]),
-                  // white bar with the restaurant name once the cover has scrolled away
-                  if (collapsed)
-                    Positioned(left: 0, right: 0, top: 0, child: Container(
-                      color: Colors.white,
-                      padding: EdgeInsets.only(top: top),
-                      child: SizedBox(height: 56, child: Row(children: [
-                        IconButton(onPressed: () => Navigator.of(context).maybePop(), tooltip: 'Back', icon: const Icon(Icons.arrow_back_rounded, color: FC.ink)),
-                        Expanded(child: Text(R.name(r), maxLines: 1, overflow: TextOverflow.ellipsis, style: FC.t(17, w: FontWeight.w800, c: FC.title))),
-                        IconButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FoodSearch(nav: widget.nav))), tooltip: 'Search',
-                            icon: const Icon(Icons.search_rounded, color: FC.ink)),
-                      ])),
-                    )),
+                    flexibleSpace: FlexibleSpaceBar(collapseMode: CollapseMode.pin, background: _cover(190 + top)),
+                  ),
+                  SliverToBoxAdapter(child: _info()),
+                  SliverToBoxAdapter(child: g.isEmpty ? const SizedBox(height: 12) : _popular(g.expand((e) => e.value).toList())),
+                  if (g.isEmpty) const SliverToBoxAdapter(child: FoodMessage('This restaurant has no dishes online yet.'))
+                  else ...[
+                    SliverPersistentHeader(pinned: true, delegate: _Pinned(_tabs(g.map((e) => e.key).toList()))),
+                    for (var i = 0; i < g.length; i++) ...[
+                      SliverToBoxAdapter(child: Padding(
+                        key: heads.putIfAbsent(i, () => GlobalKey()),
+                        padding: const EdgeInsets.fromLTRB(16, 22, 16, 2),
+                        child: Text(g[i].key, style: FC.t(19, w: FontWeight.w800, c: FC.title)),
+                      )),
+                      SliverList.list(children: g[i].value.map(_dish).toList()),
+                    ],
+                  ],
+                  const SliverToBoxAdapter(child: SizedBox(height: 90)),
                 ]),
       bottomNavigationBar: cart.isEmpty || '${cart.restaurant?['id']}' != '${widget.r['id']}'
           ? SafeArea(top: false, child: FoodBottomBar(nav: widget.nav, homeOn: false))
