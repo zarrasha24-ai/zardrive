@@ -22,6 +22,25 @@ double dishPrice(Map p) {
   return (base - off).clamp(0, base).toDouble();
 }
 
+/// What the menu shows as the price: a dish priced Rs 1 with a required size from Rs 219 shows "From Rs 220".
+(double, bool) menuPrice(Map p) {
+  final base = dishPrice(p);
+  var add = 0.0;
+  var from = false;
+  for (final g in (p['variations'] is List ? p['variations'] as List : const []).whereType<Map>()) {
+    final req = '${g['required']}' == 'on' || '${g['required']}' == '1' || g['required'] == true;
+    final vals = (g['values'] is List ? g['values'] as List : const []).whereType<Map>().map((v) => num0(v['optionPrice'])).toList();
+    if (!req || vals.isEmpty) continue;
+    vals.sort();
+    add += vals.first;
+    if (vals.last > vals.first) from = true;
+  }
+  return (base + add, from);
+}
+
+/// Menu lines that are not food (a "Delivery Charges" item some restaurants keep in the menu) are not shown.
+bool isFood(Map p) => !RegExp(r'^\s*delivery\s*charges?\s*$', caseSensitive: false).hasMatch('${p['name'] ?? ''}');
+
 class CartChoice {
   final String group, label;
   final double price;

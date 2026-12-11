@@ -207,7 +207,7 @@ void main() {
   testWidgets('food details and cart', (t) async {
     FoodCart.i.clear();
     final r = await FoodApi.restaurant(picks()['menu']);
-    final dishes = await FoodApi.menu(int.parse('${r['id']}'));
+    final dishes = (await FoodApi.menu(int.parse('${r['id']}'))).where(isFood).toList();
     // a dish with sizes or add-ons if there is one
     final withExtras = dishes.where((d) => (d['add_ons'] is List && (d['add_ons'] as List).isNotEmpty) || (d['variations'] is List && (d['variations'] as List).isNotEmpty)).toList();
     final d = withExtras.isNotEmpty ? withExtras.first : dishes.first;

@@ -99,7 +99,7 @@ class _MenuScreenState extends State<MenuScreen> {
       final names = {for (final c in cats) '${c['id']}': '${c['name']}'};
       final pos = {for (final c in cats) '${c['id']}': int.tryParse('${c['priority'] ?? c['position'] ?? 0}') ?? 0};
       final g = <String, List<Map<String, dynamic>>>{};
-      for (final d in dishes) {
+      for (final d in dishes.where(isFood)) {
         // the dish's own (deepest) category, as the website groups the menu
         final ids = d['category_ids'] is List ? (d['category_ids'] as List).whereType<Map>().map((x) => '${x['id']}').toList() : <String>[];
         final cid = ids.isNotEmpty ? ids.last : '${d['category_id'] ?? ''}';
@@ -150,7 +150,7 @@ class _MenuScreenState extends State<MenuScreen> {
           const SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 8, children: [
             if (rt > 0) _pill(Icons.star_rounded, '${rt.toStringAsFixed(1)}${reviews > 0 ? ' ($reviews)' : ''}', const Color(0xFF4A0010), const Color(0x4DF8C63D)),
-            if (R.minutes(r).isNotEmpty) _pill(Icons.schedule_rounded, '${r['delivery_time'] ?? ''}'.replaceAll('-', ' to ').replaceAll('min', ' Min'), FC.ink, const Color(0xFFF2F4F7)),
+            if (R.minutes(r).isNotEmpty) _pill(Icons.schedule_rounded, _mins('${r['delivery_time'] ?? ''}'), FC.ink, const Color(0xFFF2F4F7)),
             _pill(open ? Icons.check_circle_rounded : Icons.do_not_disturb_on_rounded, open ? 'Open Now' : 'Closed Now', open ? const Color(0xFF067647) : FC.red,
                 open ? const Color(0xFFECFDF3) : FC.soft),
           ]),
@@ -166,6 +166,12 @@ class _MenuScreenState extends State<MenuScreen> {
         ]),
       ),
     ]);
+  }
+
+  /// "40-50-min" → "40 to 50 Min"
+  String _mins(String t) {
+    final n = RegExp(r'\d+').allMatches(t).map((m) => m.group(0)).toList();
+    return n.isEmpty ? t : n.length == 1 ? '${n[0]} Min' : '${n[0]} to ${n[1]} Min';
   }
 
   Widget _pill(IconData i, String t, Color c, Color bg) => Container(
@@ -200,7 +206,8 @@ class _MenuScreenState extends State<MenuScreen> {
       );
 
   Widget _dish(Map<String, dynamic> d) {
-    final price = dishPrice(d), base = num0(d['price']);
+    final (price, from) = menuPrice(d);
+    final base = price + num0(d['price']) - dishPrice(d);
     final inCart = cart.lines.where((l) => '${l.dish['id']}' == '${d['id']}').fold<int>(0, (s, l) => s + l.qty);
     final desc = '${d['description'] ?? ''}'.replaceAll(RegExp(r'<[^>]*>'), '').trim();
     final pic = '${d['image_full_url'] ?? ''}';
@@ -219,7 +226,7 @@ class _MenuScreenState extends State<MenuScreen> {
             if (desc.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(desc, maxLines: 2, overflow: TextOverflow.ellipsis, style: FC.t(12.5, c: FC.grey, h: 1.4))),
             const SizedBox(height: 8),
             Row(children: [
-              Text(price > 0 ? rs(price) : 'Price on Bill', style: FC.t(14.5, w: FontWeight.w700, c: FC.red)),
+              Text(price > 0 ? '${from ? 'From ' : ''}${rs(price)}' : 'Price on Bill', style: FC.t(14.5, w: FontWeight.w700, c: FC.red)),
               if (price < base) Padding(padding: const EdgeInsets.only(left: 6),
                   child: Text(rs(base), style: FC.t(12.5, c: FC.grey).copyWith(decoration: TextDecoration.lineThrough))),
             ]),
@@ -457,7 +464,8 @@ class _DishSheetState extends State<DishSheet> {
     final d = widget.d;
     final pic = '${d['image_full_url'] ?? ''}';
     final desc = '${d['description'] ?? ''}'.replaceAll(RegExp(r'<[^>]*>'), '').trim();
-    final price = dishPrice(d), base = num0(d['price']);
+    final (price, from) = menuPrice(d);
+    final base = price + num0(d['price']) - dishPrice(d);
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.9),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -480,7 +488,7 @@ class _DishSheetState extends State<DishSheet> {
                 Text('${d['name'] ?? ''}', style: FC.t(19, w: FontWeight.w800, c: FC.title)),
                 const SizedBox(height: 4),
                 Row(children: [
-                  Text(price > 0 ? rs(price) : 'Price on Bill', style: FC.t(16, w: FontWeight.w800, c: FC.red)),
+                  Text(price > 0 ? '${from ? 'From ' : ''}${rs(price)}' : 'Price on Bill', style: FC.t(16, w: FontWeight.w800, c: FC.red)),
                   if (price < base) Padding(padding: const EdgeInsets.only(left: 6), child: Text(rs(base), style: FC.t(13, c: FC.grey).copyWith(decoration: TextDecoration.lineThrough))),
                 ]),
                 if (desc.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(desc, style: FC.t(13.5, c: FC.grey, h: 1.45))),
