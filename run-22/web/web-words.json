@@ -1,0 +1,5513 @@
+{
+ "home": {
+  "out": [
+   {
+    "t": "Peshawar",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Home",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.08)",
+    "size": "11px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cart",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ride",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Orders",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Account",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Peshawar's Favourite Food, Delivered to Your Door",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "19px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "🛵",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(248, 198, 61)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Quick order",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "· order from any shop",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13.5px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "›",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "18px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Restaurants",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Popular",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Categories",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cuisines",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "WhatsApp order",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Help",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Rice",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Mandi",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Arabic Foods",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pakistani",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fried Rice",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shinwari",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chinese",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "BBQ",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pulao",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Haleem & Nihari",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Biryani",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cake",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Deserts",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pizza",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Burgers",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "What's on your mind?",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "19px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "Desserts",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "B",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Burgers & Wraps",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Z",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Zinger Burgers",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Boxes",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "F",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Family Deals",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "S",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sides",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Specials",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "P",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pizza Deals",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fast Food",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Special Pizza",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pasta & Chicken",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Platters & Combos",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cakes",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Brownies",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cupcakes",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sundae",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "C",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cookies",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Deals",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Biryani / Pulao / Noodle",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Haleem / Karahi",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sajji /Chicken Tikka",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Steak",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pasta",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken & Wraps",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cold Drinks",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Specialities",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Meals",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Salads & Raita",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "A",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Appetizer",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Starters",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "L",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Lunch Box",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sea Food",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sweet Dishes",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Soup",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fish",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Beef",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chowmein",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Naan",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shwarma",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chickens",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Salad",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chowmein Specials",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Muttons",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Paratha / Rolls / Wrap / Wings",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Breakfast",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "M",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Milk shakes",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "I",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ice - Cream",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fries",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sandwiches",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "H",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Hot Drink",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Bakery",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "HANDI",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fried",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Condiments",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pizzas",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ice Cream & Shakes",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shawarma and Rolls",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "K",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Kids Meals",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pallaters",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Popular restaurants",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "19px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "KFC Peshawar Tehkal",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 45 min · Burgers",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "KFC Hayatabad Peshawar",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "5.0",
+    "color": "rgb(74, 0, 16)",
+    "bg": "rgba(248, 198, 61, 0.3)",
+    "size": "12.5px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 45 min · Burgers, Rice",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Hong Kong Chinese Restaurant",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 50 min · Chinese",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Layers Shami Road Peshawar",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 45 min · Deserts, Cake",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheezious Tehkal Peshawar",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 45 min · Burgers, Pizza",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chief Burgers University Town",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Crumble",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 35 min · Deserts",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Silver Dragon",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 35 min · Chinese, Fried Rice",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Haleem Ghar GT Road Peshawar",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 45 min · Biryani, Haleem & Nihari",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "KFC Board Peshawar",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Bait Al Arab Mandi Peshawar",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 40 min · Pakistani, Arabic Foods",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Domino's Pizza Takhkal",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 30 min · Pizza",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Haleem Ghar Peshawar Saddar Branch",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Bread Chef Cafe & Bakers",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chief Grill",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 40 min · Burgers, Pizza",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Order faster with your Zarrasha account",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 240, 241)",
+    "size": "18px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "Save your addresses, reorder favourites and track every order live.",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 240, 241)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Explore restaurants nearby",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "19px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "Open now",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Nearest",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheese N Heat Pizza",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Kaldi's Cafe and Grill",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 45 min",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shinwari Restaurant",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 30 min · Pulao",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shiraz Restaurant Peshawar Menu – BBQ, Karahi, Pulao & Biryani Menus",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   }
+  ],
+  "inp": [
+   {
+    "placeholder": "Search restaurants or dishes",
+    "value": ""
+   },
+   {
+    "placeholder": "Your Email Address",
+    "value": ""
+   }
+  ]
+ },
+ "homeLinks": [
+  [
+   "Home",
+   "/home"
+  ],
+  [
+   "Cart",
+   "/home#"
+  ],
+  [
+   "Ride",
+   "https://admin.zarrasha.com/rides/"
+  ],
+  [
+   "Orders",
+   "/my-orders"
+  ],
+  [
+   "Account",
+   "/account"
+  ],
+  [
+   "Home",
+   "/home"
+  ],
+  [
+   "Start Ordering",
+   "#zr-all"
+  ],
+  [
+   "🛵 Quick order · order from any shop ›",
+   "/quick-order"
+  ],
+  [
+   "Restaurants",
+   "#zr-all"
+  ],
+  [
+   "Popular",
+   "#zr-popular"
+  ],
+  [
+   "Categories",
+   "/categories"
+  ],
+  [
+   "Cuisines",
+   "/cuisines"
+  ],
+  [
+   "WhatsApp order",
+   "https://wa.me/923340724724"
+  ],
+  [
+   "Help",
+   "/help-and-support"
+  ],
+  [
+   "See all",
+   "/cuisines"
+  ],
+  [
+   "Rice",
+   "/cuisines/16?name=Rice"
+  ],
+  [
+   "Mandi",
+   "/cuisines/15?name=Mandi"
+  ],
+  [
+   "Arabic Foods",
+   "/cuisines/14?name=Arabic%20Foods"
+  ],
+  [
+   "Pakistani",
+   "/cuisines/13?name=Pakistani"
+  ],
+  [
+   "Fried Rice",
+   "/cuisines/12?name=Fried%20Rice"
+  ],
+  [
+   "Shinwari",
+   "/cuisines/11?name=Shinwari"
+  ],
+  [
+   "Chinese",
+   "/cuisines/10?name=Chinese"
+  ],
+  [
+   "BBQ",
+   "/cuisines/9?name=BBQ"
+  ],
+  [
+   "Pulao",
+   "/cuisines/8?name=Pulao"
+  ],
+  [
+   "Haleem & Nihari",
+   "/cuisines/7?name=Haleem%20%26%20Nihari"
+  ],
+  [
+   "Biryani",
+   "/cuisines/6?name=Biryani"
+  ],
+  [
+   "Cake",
+   "/cuisines/5?name=Cake"
+  ],
+  [
+   "Deserts",
+   "/cuisines/4?name=Deserts"
+  ],
+  [
+   "Pizza",
+   "/cuisines/3?name=Pizza"
+  ],
+  [
+   "Burgers",
+   "/cuisines/2?name=Burgers"
+  ],
+  [
+   "See all",
+   "/categories"
+  ],
+  [
+   "Burgers",
+   "/category/3?name=Burgers"
+  ],
+  [
+   "Pizza",
+   "/category/4?name=Pizza"
+  ],
+  [
+   "Desserts",
+   "/category/5?name=Desserts"
+  ],
+  [
+   "B Burgers & Wraps",
+   "/category/7?name=Burgers%20%26%20Wraps"
+  ],
+  [
+   "Z Zinger Burgers",
+   "/category/8?name=Zinger%20Burgers"
+  ],
+  [
+   "B Boxes",
+   "/category/9?name=Boxes"
+  ],
+  [
+   "F Family Deals",
+   "/category/10?name=Family%20Deals"
+  ],
+  [
+   "S Sides",
+   "/category/11?name=Sides"
+  ],
+  [
+   "S Specials",
+   "/category/15?name=Specials"
+  ],
+  [
+   "P Pizza Deals",
+   "/category/16?name=Pizza%20Deals"
+  ],
+  [
+   "F Fast Food",
+   "/category/17?name=Fast%20Food"
+  ],
+  [
+   "S Special Pizza",
+   "/category/18?name=Special%20Pizza"
+  ],
+  [
+   "P Pasta & Chicken",
+   "/category/20?name=Pasta%20%26%20Chicken"
+  ],
+  [
+   "P Platters & Combos",
+   "/category/27?name=Platters%20%26%20Combos"
+  ],
+  [
+   "Cakes",
+   "/category/29?name=Cakes"
+  ],
+  [
+   "B Brownies",
+   "/category/30?name=Brownies"
+  ],
+  [
+   "Cupcakes",
+   "/category/31?name=Cupcakes"
+  ],
+  [
+   "S Sundae",
+   "/category/33?name=Sundae"
+  ],
+  [
+   "C Cookies",
+   "/category/34?name=Cookies"
+  ],
+  [
+   "Deals",
+   "/category/35?name=Deals"
+  ],
+  [
+   "Biryani / Pulao / Noodle",
+   "/category/36?name=Biryani%20%2F%20Pulao%20%2F%20Noodle"
+  ],
+  [
+   "Haleem / Karahi",
+   "/category/37?name=Haleem%20%2F%20Karahi"
+  ],
+  [
+   "Sajji /Chicken Tikka",
+   "/category/38?name=Sajji%20%2FChicken%20Tikka"
+  ],
+  [
+   "Steak",
+   "/category/39?name=Steak"
+  ],
+  [
+   "Pasta",
+   "/category/40?name=Pasta"
+  ],
+  [
+   "BBQ",
+   "/category/41?name=BBQ"
+  ],
+  [
+   "C Chicken & Wraps",
+   "/category/42?name=Chicken%20%26%20Wraps"
+  ],
+  [
+   "Cold Drinks",
+   "/category/43?name=Cold%20Drinks"
+  ],
+  [
+   "Specialities",
+   "/category/44?name=Specialities"
+  ],
+  [
+   "Pakistani",
+   "/category/45?name=Pakistani"
+  ],
+  [
+   "Meals",
+   "/category/46?name=Meals"
+  ],
+  [
+   "Chinese",
+   "/category/47?name=Chinese"
+  ],
+  [
+   "S Salads & Raita",
+   "/category/49?name=Salads%20%26%20Raita"
+  ],
+  [
+   "A Appetizer",
+   "/category/50?name=Appetizer"
+  ],
+  [
+   "S Starters",
+   "/category/51?name=Starters"
+  ],
+  [
+   "L Lunch Box",
+   "/category/52?name=Lunch%20Box"
+  ],
+  [
+   "S Sea Food",
+   "/category/53?name=Sea%20Food"
+  ],
+  [
+   "S Sweet Dishes",
+   "/category/54?name=Sweet%20Dishes"
+  ],
+  [
+   "S Soup",
+   "/category/55?name=Soup"
+  ],
+  [
+   "F Fish",
+   "/category/56?name=Fish"
+  ],
+  [
+   "B Beef",
+   "/category/57?name=Beef"
+  ],
+  [
+   "Fried Rice",
+   "/category/58?name=Fried%20Rice"
+  ],
+  [
+   "Chowmein",
+   "/category/59?name=Chowmein"
+  ],
+  [
+   "Arabic Foods",
+   "/category/60?name=Arabic%20Foods"
+  ],
+  [
+   "Naan",
+   "/category/61?name=Naan"
+  ],
+  [
+   "Shwarma",
+   "/category/62?name=Shwarma"
+  ],
+  [
+   "Chickens",
+   "/category/63?name=Chickens"
+  ],
+  [
+   "Rice",
+   "/category/64?name=Rice"
+  ],
+  [
+   "Salad",
+   "/category/65?name=Salad"
+  ],
+  [
+   "C Chowmein Specials",
+   "/category/66?name=Chowmein%20Specials"
+  ],
+  [
+   "Muttons",
+   "/category/67?name=Muttons"
+  ],
+  [
+   "Paratha / Rolls / Wrap / Wings",
+   "/category/68?name=Paratha%20%2F%20Rolls%20%2F%20Wrap%20%2F%20Wings"
+  ],
+  [
+   "B Breakfast",
+   "/category/69?name=Breakfast"
+  ],
+  [
+   "M Milk shakes",
+   "/category/75?name=Milk%20shakes"
+  ],
+  [
+   "I Ice - Cream",
+   "/category/76?name=Ice%20-%20Cream"
+  ],
+  [
+   "F Fries",
+   "/category/78?name=Fries"
+  ],
+  [
+   "S Sandwiches",
+   "/category/90?name=Sandwiches"
+  ],
+  [
+   "H Hot Drink",
+   "/category/91?name=Hot%20Drink"
+  ],
+  [
+   "B Bakery",
+   "/category/95?name=Bakery"
+  ],
+  [
+   "H HANDI",
+   "/category/96?name=HANDI"
+  ],
+  [
+   "F Fried",
+   "/category/98?name=Fried"
+  ],
+  [
+   "B Burgers & Wraps",
+   "/category/103?name=Burgers%20%26%20Wraps"
+  ],
+  [
+   "Z Zinger Burgers",
+   "/category/104?name=Zinger%20Burgers"
+  ],
+  [
+   "B Boxes",
+   "/category/105?name=Boxes"
+  ],
+  [
+   "S Sides",
+   "/category/106?name=Sides"
+  ],
+  [
+   "C Condiments",
+   "/category/107?name=Condiments"
+  ],
+  [
+   "P Pizzas",
+   "/category/108?name=Pizzas"
+  ],
+  [
+   "I Ice Cream & Shakes",
+   "/category/109?name=Ice%20Cream%20%26%20Shakes"
+  ],
+  [
+   "S Shawarma and Rolls",
+   "/category/111?name=Shawarma%20and%20Rolls"
+  ],
+  [
+   "K Kids Meals",
+   "/category/112?name=Kids%20Meals"
+  ],
+  [
+   "P Pallaters",
+   "/category/113?name=Pallaters"
+  ],
+  [
+   "Crumble From 35 min · Deserts",
+   "/restaurant/crumble?restaurant_zone_id=9"
+  ],
+  [
+   "Crumble From 35 min · Deserts",
+   "/restaurant/crumble?restaurant_zone_id=9"
+  ],
+  [
+   "Kaldi's Cafe and Grill From 45 min",
+   "/restaurant/kaldis-cafe-and-grill?restaurant_zone_id=9"
+  ],
+  [
+   "Shinwari Restaurant From 30 min · Pulao",
+   "/restaurant/shinwari-restaurant?restaurant_zone_id=9"
+  ],
+  [
+   "contact@zarrasha.com",
+   "mailto:contact@zarrasha.com"
+  ],
+  [
+   "+923340724724",
+   "tel:+923340724724"
+  ]
+ ],
+ "homeButtons": [
+  "account of current user",
+  "Home",
+  "Sign up or log in",
+  "Ratings 4.0+",
+  "Open now",
+  "Nearest",
+  "See all"
+ ],
+ "homeHeight": 4596,
+ "menu": [
+  "Terms & Conditions",
+  "Privacy Policy",
+  "Theme Mode",
+  "Language",
+  "En",
+  "Sign In",
+  "Don't have an account?",
+  "Sign Up"
+ ],
+ "menuAll": {
+  "out": [
+   {
+    "t": "Peshawar",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Home",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.08)",
+    "size": "11px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cart",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ride",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Orders",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Account",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Peshawar's Favourite Food, Delivered to Your Door",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "19px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "🛵",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(248, 198, 61)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Quick order",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "· order from any shop",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13.5px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "›",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "18px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Restaurants",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Popular",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Categories",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cuisines",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "WhatsApp order",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Help",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Rice",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Mandi",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Arabic Foods",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pakistani",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fried Rice",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shinwari",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chinese",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "BBQ",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pulao",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Haleem & Nihari",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Biryani",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cake",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Deserts",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pizza",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Burgers",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "What's on your mind?",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "19px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "Desserts",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "B",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Burgers & Wraps",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Z",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Zinger Burgers",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Boxes",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "F",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Family Deals",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "S",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sides",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Specials",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "P",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pizza Deals",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fast Food",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Special Pizza",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pasta & Chicken",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Platters & Combos",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cakes",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Brownies",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cupcakes",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sundae",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "C",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cookies",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Deals",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Biryani / Pulao / Noodle",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Haleem / Karahi",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sajji /Chicken Tikka",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Steak",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pasta",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken & Wraps",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cold Drinks",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Specialities",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Meals",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Salads & Raita",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "A",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Appetizer",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Starters",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "L",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Lunch Box",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sea Food",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sweet Dishes",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Soup",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fish",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Beef",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chowmein",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Naan",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shwarma",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chickens",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Salad",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chowmein Specials",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Muttons",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Paratha / Rolls / Wrap / Wings",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Breakfast",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "M",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Milk shakes",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "I",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ice - Cream",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fries",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sandwiches",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "H",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Hot Drink",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Bakery",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "HANDI",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fried",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Condiments",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pizzas",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ice Cream & Shakes",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shawarma and Rolls",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "K",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "26px",
+    "weight": "900",
+    "family": "Rubik"
+   },
+   {
+    "t": "Kids Meals",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pallaters",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12.5px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Popular restaurants",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "19px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "KFC Peshawar Tehkal",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 45 min · Burgers",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "KFC Hayatabad Peshawar",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "5.0",
+    "color": "rgb(74, 0, 16)",
+    "bg": "rgba(248, 198, 61, 0.3)",
+    "size": "12.5px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 45 min · Burgers, Rice",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Hong Kong Chinese Restaurant",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 50 min · Chinese",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Layers Shami Road Peshawar",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 45 min · Deserts, Cake",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheezious Tehkal Peshawar",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 45 min · Burgers, Pizza",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chief Burgers University Town",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Crumble",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 35 min · Deserts",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Silver Dragon",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 35 min · Chinese, Fried Rice",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Haleem Ghar GT Road Peshawar",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 45 min · Biryani, Haleem & Nihari",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "KFC Board Peshawar",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Bait Al Arab Mandi Peshawar",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 40 min · Pakistani, Arabic Foods",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Domino's Pizza Takhkal",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 30 min · Pizza",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Haleem Ghar Peshawar Saddar Branch",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Bread Chef Cafe & Bakers",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chief Grill",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 40 min · Burgers, Pizza",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Order faster with your Zarrasha account",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 240, 241)",
+    "size": "18px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "Save your addresses, reorder favourites and track every order live.",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 240, 241)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Explore restaurants nearby",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "19px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "Open now",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Nearest",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheese N Heat Pizza",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Kaldi's Cafe and Grill",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 45 min",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shinwari Restaurant",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "From 30 min · Pulao",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shiraz Restaurant Peshawar Menu – BBQ, Karahi, Pulao & Biryani Menus",
+    "color": "rgb(17, 24, 39)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Terms & Conditions",
+    "color": "rgb(18, 24, 40)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Privacy Policy",
+    "color": "rgb(18, 24, 40)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Theme Mode",
+    "color": "rgb(18, 24, 40)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Language",
+    "color": "rgb(18, 24, 40)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "en",
+    "color": "rgb(75, 88, 100)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Don't have an account?",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sign Up",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "600",
+    "family": "Rubik"
+   }
+  ],
+  "inp": [
+   {
+    "placeholder": "Search restaurants or dishes",
+    "value": ""
+   },
+   {
+    "placeholder": "Your Email Address",
+    "value": ""
+   },
+   {
+    "placeholder": "",
+    "value": "on"
+   }
+  ]
+ },
+ "menuLinks": [
+  [
+   "Home",
+   "/home"
+  ],
+  [
+   "Cart",
+   "/home#"
+  ],
+  [
+   "Ride",
+   "https://admin.zarrasha.com/rides/"
+  ],
+  [
+   "Orders",
+   "/my-orders"
+  ],
+  [
+   "Account",
+   "/account"
+  ],
+  [
+   "Home",
+   "/home"
+  ],
+  [
+   "Start Ordering",
+   "#zr-all"
+  ],
+  [
+   "🛵 Quick order · order from any shop ›",
+   "/quick-order"
+  ],
+  [
+   "Restaurants",
+   "#zr-all"
+  ],
+  [
+   "Popular",
+   "#zr-popular"
+  ],
+  [
+   "Categories",
+   "/categories"
+  ],
+  [
+   "Cuisines",
+   "/cuisines"
+  ],
+  [
+   "WhatsApp order",
+   "https://wa.me/923340724724"
+  ],
+  [
+   "Help",
+   "/help-and-support"
+  ],
+  [
+   "See all",
+   "/cuisines"
+  ],
+  [
+   "Rice",
+   "/cuisines/16?name=Rice"
+  ],
+  [
+   "Mandi",
+   "/cuisines/15?name=Mandi"
+  ],
+  [
+   "Arabic Foods",
+   "/cuisines/14?name=Arabic%20Foods"
+  ],
+  [
+   "Pakistani",
+   "/cuisines/13?name=Pakistani"
+  ],
+  [
+   "Fried Rice",
+   "/cuisines/12?name=Fried%20Rice"
+  ],
+  [
+   "Shinwari",
+   "/cuisines/11?name=Shinwari"
+  ],
+  [
+   "Chinese",
+   "/cuisines/10?name=Chinese"
+  ],
+  [
+   "BBQ",
+   "/cuisines/9?name=BBQ"
+  ],
+  [
+   "Pulao",
+   "/cuisines/8?name=Pulao"
+  ],
+  [
+   "Haleem & Nihari",
+   "/cuisines/7?name=Haleem%20%26%20Nihari"
+  ],
+  [
+   "Biryani",
+   "/cuisines/6?name=Biryani"
+  ],
+  [
+   "Cake",
+   "/cuisines/5?name=Cake"
+  ],
+  [
+   "Deserts",
+   "/cuisines/4?name=Deserts"
+  ],
+  [
+   "Pizza",
+   "/cuisines/3?name=Pizza"
+  ],
+  [
+   "Burgers",
+   "/cuisines/2?name=Burgers"
+  ],
+  [
+   "See all",
+   "/categories"
+  ],
+  [
+   "Burgers",
+   "/category/3?name=Burgers"
+  ],
+  [
+   "Pizza",
+   "/category/4?name=Pizza"
+  ],
+  [
+   "Desserts",
+   "/category/5?name=Desserts"
+  ],
+  [
+   "B Burgers & Wraps",
+   "/category/7?name=Burgers%20%26%20Wraps"
+  ],
+  [
+   "Z Zinger Burgers",
+   "/category/8?name=Zinger%20Burgers"
+  ],
+  [
+   "B Boxes",
+   "/category/9?name=Boxes"
+  ],
+  [
+   "F Family Deals",
+   "/category/10?name=Family%20Deals"
+  ],
+  [
+   "S Sides",
+   "/category/11?name=Sides"
+  ],
+  [
+   "S Specials",
+   "/category/15?name=Specials"
+  ],
+  [
+   "P Pizza Deals",
+   "/category/16?name=Pizza%20Deals"
+  ],
+  [
+   "F Fast Food",
+   "/category/17?name=Fast%20Food"
+  ],
+  [
+   "S Special Pizza",
+   "/category/18?name=Special%20Pizza"
+  ],
+  [
+   "P Pasta & Chicken",
+   "/category/20?name=Pasta%20%26%20Chicken"
+  ],
+  [
+   "P Platters & Combos",
+   "/category/27?name=Platters%20%26%20Combos"
+  ],
+  [
+   "Cakes",
+   "/category/29?name=Cakes"
+  ],
+  [
+   "B Brownies",
+   "/category/30?name=Brownies"
+  ],
+  [
+   "Cupcakes",
+   "/category/31?name=Cupcakes"
+  ],
+  [
+   "S Sundae",
+   "/category/33?name=Sundae"
+  ],
+  [
+   "C Cookies",
+   "/category/34?name=Cookies"
+  ],
+  [
+   "Deals",
+   "/category/35?name=Deals"
+  ],
+  [
+   "Biryani / Pulao / Noodle",
+   "/category/36?name=Biryani%20%2F%20Pulao%20%2F%20Noodle"
+  ],
+  [
+   "Haleem / Karahi",
+   "/category/37?name=Haleem%20%2F%20Karahi"
+  ],
+  [
+   "Sajji /Chicken Tikka",
+   "/category/38?name=Sajji%20%2FChicken%20Tikka"
+  ],
+  [
+   "Steak",
+   "/category/39?name=Steak"
+  ],
+  [
+   "Pasta",
+   "/category/40?name=Pasta"
+  ],
+  [
+   "BBQ",
+   "/category/41?name=BBQ"
+  ],
+  [
+   "C Chicken & Wraps",
+   "/category/42?name=Chicken%20%26%20Wraps"
+  ],
+  [
+   "Cold Drinks",
+   "/category/43?name=Cold%20Drinks"
+  ],
+  [
+   "Specialities",
+   "/category/44?name=Specialities"
+  ],
+  [
+   "Pakistani",
+   "/category/45?name=Pakistani"
+  ],
+  [
+   "Meals",
+   "/category/46?name=Meals"
+  ],
+  [
+   "Chinese",
+   "/category/47?name=Chinese"
+  ],
+  [
+   "S Salads & Raita",
+   "/category/49?name=Salads%20%26%20Raita"
+  ],
+  [
+   "A Appetizer",
+   "/category/50?name=Appetizer"
+  ],
+  [
+   "S Starters",
+   "/category/51?name=Starters"
+  ],
+  [
+   "L Lunch Box",
+   "/category/52?name=Lunch%20Box"
+  ],
+  [
+   "S Sea Food",
+   "/category/53?name=Sea%20Food"
+  ],
+  [
+   "S Sweet Dishes",
+   "/category/54?name=Sweet%20Dishes"
+  ],
+  [
+   "S Soup",
+   "/category/55?name=Soup"
+  ],
+  [
+   "F Fish",
+   "/category/56?name=Fish"
+  ],
+  [
+   "B Beef",
+   "/category/57?name=Beef"
+  ],
+  [
+   "Fried Rice",
+   "/category/58?name=Fried%20Rice"
+  ],
+  [
+   "Chowmein",
+   "/category/59?name=Chowmein"
+  ],
+  [
+   "Arabic Foods",
+   "/category/60?name=Arabic%20Foods"
+  ],
+  [
+   "Naan",
+   "/category/61?name=Naan"
+  ],
+  [
+   "Shwarma",
+   "/category/62?name=Shwarma"
+  ],
+  [
+   "Chickens",
+   "/category/63?name=Chickens"
+  ],
+  [
+   "Rice",
+   "/category/64?name=Rice"
+  ],
+  [
+   "Salad",
+   "/category/65?name=Salad"
+  ],
+  [
+   "C Chowmein Specials",
+   "/category/66?name=Chowmein%20Specials"
+  ],
+  [
+   "Muttons",
+   "/category/67?name=Muttons"
+  ],
+  [
+   "Paratha / Rolls / Wrap / Wings",
+   "/category/68?name=Paratha%20%2F%20Rolls%20%2F%20Wrap%20%2F%20Wings"
+  ],
+  [
+   "B Breakfast",
+   "/category/69?name=Breakfast"
+  ],
+  [
+   "M Milk shakes",
+   "/category/75?name=Milk%20shakes"
+  ],
+  [
+   "I Ice - Cream",
+   "/category/76?name=Ice%20-%20Cream"
+  ],
+  [
+   "F Fries",
+   "/category/78?name=Fries"
+  ],
+  [
+   "S Sandwiches",
+   "/category/90?name=Sandwiches"
+  ],
+  [
+   "H Hot Drink",
+   "/category/91?name=Hot%20Drink"
+  ],
+  [
+   "B Bakery",
+   "/category/95?name=Bakery"
+  ],
+  [
+   "H HANDI",
+   "/category/96?name=HANDI"
+  ],
+  [
+   "F Fried",
+   "/category/98?name=Fried"
+  ],
+  [
+   "B Burgers & Wraps",
+   "/category/103?name=Burgers%20%26%20Wraps"
+  ],
+  [
+   "Z Zinger Burgers",
+   "/category/104?name=Zinger%20Burgers"
+  ],
+  [
+   "B Boxes",
+   "/category/105?name=Boxes"
+  ],
+  [
+   "S Sides",
+   "/category/106?name=Sides"
+  ],
+  [
+   "C Condiments",
+   "/category/107?name=Condiments"
+  ],
+  [
+   "P Pizzas",
+   "/category/108?name=Pizzas"
+  ],
+  [
+   "I Ice Cream & Shakes",
+   "/category/109?name=Ice%20Cream%20%26%20Shakes"
+  ],
+  [
+   "S Shawarma and Rolls",
+   "/category/111?name=Shawarma%20and%20Rolls"
+  ],
+  [
+   "K Kids Meals",
+   "/category/112?name=Kids%20Meals"
+  ],
+  [
+   "P Pallaters",
+   "/category/113?name=Pallaters"
+  ],
+  [
+   "Crumble From 35 min · Deserts",
+   "/restaurant/crumble?restaurant_zone_id=9"
+  ],
+  [
+   "Crumble From 35 min · Deserts",
+   "/restaurant/crumble?restaurant_zone_id=9"
+  ],
+  [
+   "Kaldi's Cafe and Grill From 45 min",
+   "/restaurant/kaldis-cafe-and-grill?restaurant_zone_id=9"
+  ],
+  [
+   "Shinwari Restaurant From 30 min · Pulao",
+   "/restaurant/shinwari-restaurant?restaurant_zone_id=9"
+  ],
+  [
+   "contact@zarrasha.com",
+   "mailto:contact@zarrasha.com"
+  ],
+  [
+   "+923340724724",
+   "tel:+923340724724"
+  ]
+ ],
+ "menu_Categories": [
+  "View all"
+ ],
+ "menu_Restaurants": [
+  "View all"
+ ],
+ "menu_Cuisines": [
+  "View all"
+ ],
+ "cuisine": {
+  "out": [
+   {
+    "t": "Peshawar",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Home",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cart",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ride",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Orders",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Account",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cuisine Restaurant",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "20px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Haleem Ghar Peshawar Saddar Branch",
+    "color": "rgb(18, 24, 40)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "45-60-min",
+    "color": "rgb(75, 88, 100)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Haleem Ghar GT Road Peshawar",
+    "color": "rgb(18, 24, 40)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shiraz Restaurant Peshawar Menu – BBQ, Karahi, Pulao & Biryani Menus",
+    "color": "rgb(18, 24, 40)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "45-90-min",
+    "color": "rgb(75, 88, 100)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "400",
+    "family": "Rubik"
+   }
+  ],
+  "inp": [
+   {
+    "placeholder": "Your Email Address",
+    "value": ""
+   }
+  ]
+ },
+ "categories": {
+  "out": [
+   {
+    "t": "Peshawar",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Home",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cart",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ride",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Orders",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Account",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Choose Your Favourite Category",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "20px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "​",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(243, 244, 245)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Burgers",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Desserts",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Burgers & Wraps",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Zinger Burgers",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Boxes",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Family Deals",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sides",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Specials",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pizza Deals",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fast Food",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Special Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pasta & Chicken",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Platters & Combos",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cakes",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Brownies",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cupcakes",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sundae",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cookies",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Deals",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Biryani / Pulao / Noodle",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Haleem / Karahi",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sajji /Chicken Tikka",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Steak",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pasta",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "BBQ",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken & Wraps",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cold Drinks",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Specialities",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pakistani",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Meals",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chinese",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Salads & Raita",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Appetizer",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Starters",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Lunch Box",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sea Food",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sweet Dishes",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Soup",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fish",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Beef",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fried Rice",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chowmein",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Arabic Foods",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Naan",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shwarma",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chickens",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Rice",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Salad",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chowmein Specials",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Muttons",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Paratha / Rolls / Wrap / Wings",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Breakfast",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Milk shakes",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ice - Cream",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fries",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sandwiches",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Hot Drink",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Bakery",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "HANDI",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fried",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Condiments",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pizzas",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ice Cream & Shakes",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shawarma and Rolls",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Kids Meals",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pallaters",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   }
+  ],
+  "inp": [
+   {
+    "placeholder": "Search categories ...",
+    "value": ""
+   },
+   {
+    "placeholder": "Your Email Address",
+    "value": ""
+   }
+  ]
+ },
+ "category": {
+  "out": [
+   {
+    "t": "Peshawar",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Home",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cart",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ride",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Orders",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Account",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Search Result for \"Burgers\"",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "20px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "+",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "24px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "40-55 min",
+    "color": "rgb(249, 250, 252)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Mushroom Melt Smash",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "30-45 min",
+    "color": "rgb(249, 250, 252)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Roasted Beef Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Mexican Chicken Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Grilled Chicken Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Crispy Chicken Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fish Fillet Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Jalapeni Beef Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "45-60 min",
+    "color": "rgb(249, 250, 252)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Grilled Chicken Smoky Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken cheese Loaded Jalapeno Burger",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Peri peri Chicken Burger --- Spicy",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "…",
+    "color": "rgb(155, 155, 155)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "14px",
+    "weight": "700",
+    "family": "Rubik"
+   }
+  ],
+  "inp": [
+   {
+    "placeholder": "Your Email Address",
+    "value": ""
+   }
+  ]
+ },
+ "cuisinesPage": {
+  "out": [
+   {
+    "t": "Peshawar",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Home",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cart",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ride",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Orders",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Account",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cuisines",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "20px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Rice",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Mandi",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Arabic Foods",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pakistani",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fried Rice",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shinwari",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chinese",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "BBQ",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pulao",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Haleem & Nihari",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Biryani",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cake",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Deserts",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pizza",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Burgers",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   }
+  ],
+  "inp": [
+   {
+    "placeholder": "Your Email Address",
+    "value": ""
+   }
+  ]
+ },
+ "search": {
+  "out": [
+   {
+    "t": "Peshawar",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Home",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cart",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ride",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Orders",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Account",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "FIND YOUR HAPPINESS",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "28px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "For the love of delicious food.",
+    "color": "rgb(155, 155, 155)",
+    "bg": "rgba(204, 2, 27, 0.1)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "​",
+    "color": "rgb(107, 114, 128)",
+    "bg": "rgb(243, 244, 245)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Suggested Searches",
+    "color": "rgb(20, 19, 19)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Foods",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Calzone Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Regular Pizza ( 10 Inch )",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Peri Peri Pizza Roll + Dip",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Regular Pizza Deal",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Fajita",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Supreme",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Cheese stuffer pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Fajita Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "BBQ Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sauce Boss Pizza Roll + Dip",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pizza Stacker",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pepperoni Hot",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Hot & Spicy",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Combo Deal (Medium)",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Peri Peri Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Supreme Pizza Roll +",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Stuff Crust Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Super Loaded Seekh Kebab",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Grilled / Chicken Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheese Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Smoked Sausage",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Tikka",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Four season pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Meltz Chicken Supreme",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Pizza Party",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Mozzarella Stuffed Crust",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Smoked Chicken Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Meltz Pakistani Hot",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Gloria Jean's Special Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "All In ( Super Deal )",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheese Burst Large",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Power Pizza (Spicy)",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Peppero pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Meltz Only Veggie",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Vegetable Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Smooke Chicken Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Super Loaded Large",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Fish Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheese and tomato pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "MYBOX LOADED PIZZA ROLL + 1",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheese Lover Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Vegetable Lover Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Super Cheese",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Alfredo Pizza Roll + Dip",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Crown Crust Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chicken Tikka Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Restaurants",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheezious Tehkal Peshawar",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chief Burgers University Town",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Bread Chef Cafe & Bakers",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Chief Grill",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Downtown Bistro (Tehkal Branch)",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Domino's Pizza Takhkal",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheese N Heat Pizza",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Gloria Jean's Cafe",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "+",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "24px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "40-55 min",
+    "color": "rgb(249, 250, 252)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Mushroom Melt Smash",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Starter Platter",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "30-45 min",
+    "color": "rgb(249, 250, 252)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "WE-BOX",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Double Melt Deal Large",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Creamy Kebab Stuffed Crust",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Half n Half",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Not Available now",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgba(0, 0, 0, 0.54)",
+    "size": "14px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "40-50 min",
+    "color": "rgb(249, 250, 252)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Delivery Charges",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "1.5 Liter Cold Drink",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "1 Liter cold Drink",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "345 ml Drink (Regular)",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "Sting",
+    "color": "rgb(75, 86, 107)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "…",
+    "color": "rgb(155, 155, 155)",
+    "bg": "rgb(252, 252, 252)",
+    "size": "14px",
+    "weight": "700",
+    "family": "Rubik"
+   }
+  ],
+  "inp": [
+   {
+    "placeholder": "Search foods and restaurants....",
+    "value": "pizza"
+   },
+   {
+    "placeholder": "Your Email Address",
+    "value": ""
+   }
+  ]
+ },
+ "form": {
+  "out": [
+   {
+    "t": "Peshawar",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Home",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cart",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ride",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Orders",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Account",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "←",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "18px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Place Your Order",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "18px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "Hong Kong Chinese Restaurant",
+    "color": "rgb(16, 24, 40)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16.5px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "📍",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "🔒",
+    "color": "rgb(152, 162, 179)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "🛍️",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "14.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "🧾",
+    "color": "rgb(52, 64, 84)",
+    "bg": "rgb(242, 244, 247)",
+    "size": "14.5px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "✏️ Type Order Details",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgb(255, 247, 247)",
+    "size": "16px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "0 / 1000",
+    "color": "rgb(102, 112, 133)",
+    "bg": "rgb(255, 247, 247)",
+    "size": "11px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "One item per line. Our rider orders exactly this.",
+    "color": "rgb(102, 112, 133)",
+    "bg": "rgb(255, 247, 247)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Deliver To",
+    "color": "rgb(71, 84, 103)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Tap Current Location. Your saved addresses show after you log in.",
+    "color": "rgb(102, 112, 133)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "🛵",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Delivery Charge",
+    "color": "rgb(143, 27, 0)",
+    "bg": "rgb(255, 244, 244)",
+    "size": "16px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shows after you type your order",
+    "color": "rgb(102, 112, 133)",
+    "bg": "rgb(255, 244, 244)",
+    "size": "11.5px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "—",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgb(255, 244, 244)",
+    "size": "24px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "Food Bill",
+    "color": "rgb(16, 24, 40)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "15px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "As on the Restaurant Receipt",
+    "color": "rgb(102, 112, 133)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "15px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "🕒",
+    "color": "rgb(52, 64, 84)",
+    "bg": "rgb(249, 250, 251)",
+    "size": "15px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "45 to 60 Minutes",
+    "color": "rgb(16, 24, 40)",
+    "bg": "rgb(249, 250, 251)",
+    "size": "15px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "You log in or sign up when you tap Send.",
+    "color": "rgb(102, 112, 133)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11.5px",
+    "weight": "400",
+    "family": "Rubik"
+   }
+  ],
+  "inp": [
+   {
+    "placeholder": "e.g.\n2 plates special haleem\n4 naan, 1 raita",
+    "value": ""
+   },
+   {
+    "placeholder": "Note for Rider (Optional)",
+    "value": ""
+   },
+   {
+    "placeholder": "Your Email Address",
+    "value": ""
+   }
+  ]
+ },
+ "menuPage": {
+  "out": [
+   {
+    "t": "Peshawar",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Home",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cart",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Ride",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Orders",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "Account",
+    "color": "rgb(101, 116, 139)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11px",
+    "weight": "600",
+    "family": "Rubik"
+   },
+   {
+    "t": "←",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "18px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Place Your Order",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "18px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "Cheese N Heat Pizza",
+    "color": "rgb(16, 24, 40)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "16.5px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "📍",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "🔒",
+    "color": "rgb(152, 162, 179)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "14px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "🛍️",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "14.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "🧾",
+    "color": "rgb(52, 64, 84)",
+    "bg": "rgb(242, 244, 247)",
+    "size": "14.5px",
+    "weight": "500",
+    "family": "Rubik"
+   },
+   {
+    "t": "✏️ Type Order Details",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgb(255, 247, 247)",
+    "size": "16px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "0 / 1000",
+    "color": "rgb(102, 112, 133)",
+    "bg": "rgb(255, 247, 247)",
+    "size": "11px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "One item per line. Our rider orders exactly this.",
+    "color": "rgb(102, 112, 133)",
+    "bg": "rgb(255, 247, 247)",
+    "size": "13px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Deliver To",
+    "color": "rgb(71, 84, 103)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "13.5px",
+    "weight": "700",
+    "family": "Rubik"
+   },
+   {
+    "t": "Tap Current Location. Your saved addresses show after you log in.",
+    "color": "rgb(102, 112, 133)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "12px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "🛵",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(204, 2, 27)",
+    "size": "16px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "Delivery Charge",
+    "color": "rgb(143, 27, 0)",
+    "bg": "rgb(255, 244, 244)",
+    "size": "16px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "Shows after you type your order",
+    "color": "rgb(102, 112, 133)",
+    "bg": "rgb(255, 244, 244)",
+    "size": "11.5px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "—",
+    "color": "rgb(204, 2, 27)",
+    "bg": "rgb(255, 244, 244)",
+    "size": "24px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "Food Bill",
+    "color": "rgb(16, 24, 40)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "15px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "As on the Restaurant Receipt",
+    "color": "rgb(102, 112, 133)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "15px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "🕒",
+    "color": "rgb(52, 64, 84)",
+    "bg": "rgb(249, 250, 251)",
+    "size": "15px",
+    "weight": "400",
+    "family": "Rubik"
+   },
+   {
+    "t": "45 to 60 Minutes",
+    "color": "rgb(16, 24, 40)",
+    "bg": "rgb(249, 250, 251)",
+    "size": "15px",
+    "weight": "800",
+    "family": "Rubik"
+   },
+   {
+    "t": "You log in or sign up when you tap Send.",
+    "color": "rgb(102, 112, 133)",
+    "bg": "rgb(255, 255, 255)",
+    "size": "11.5px",
+    "weight": "400",
+    "family": "Rubik"
+   }
+  ],
+  "inp": [
+   {
+    "placeholder": "e.g.\n2 plates special haleem\n4 naan, 1 raita",
+    "value": ""
+   },
+   {
+    "placeholder": "Note for Rider (Optional)",
+    "value": ""
+   },
+   {
+    "placeholder": "Your Email Address",
+    "value": ""
+   }
+  ]
+ }
+}
