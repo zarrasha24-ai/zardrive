@@ -12,6 +12,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import 'bio.dart';
+import 'food/api.dart';
 import 'food/food.dart';
 import 'gmap.dart';
 import 'push.dart';
@@ -87,6 +88,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     } catch (_) { await _toPage("window.zrSpeech && zrSpeech(null, 'unavailable')"); }
   }
   final bio = BioLock(); // fingerprint / face unlock
+  Completer<String>? _locWait; // Current Location for the native order form
   late final WebViewController web;
   bool loading = true;
   GBridge? bridge; // Google's map (only in builds with a Google key)
@@ -103,6 +105,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (!mounted) return;
       var signed = false;
       try { signed = '${await web.runJavaScriptReturningResult("localStorage.getItem('token') ? 1 : 0")}'.contains('1'); } catch (_) {}
+      // stage 3: the native order form and checkout send with the same sign-in as the page
+      try {
+        var t = '${await web.runJavaScriptReturningResult("localStorage.getItem('token') || ''")}';
+        if (t.length > 1 && t.startsWith('"') && t.endsWith('"')) t = t.substring(1, t.length - 1);
+        FoodApi.token = t == 'null' ? '' : t;
+      } catch (_) {}
       if (!mounted) return;
       final nav = FoodNav(
         signedIn: signed,
@@ -177,6 +185,21 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     web.addJavaScriptChannel('ZRBio', onMessageReceived: (m) => _bioMsg(m.message));
     // update 507: Speak — one tap, the phone's own voice listening (Google), the words go back to the page
     web.addJavaScriptChannel('ZRSpeak', onMessageReceived: (m) => _speak(m.message));
+    // native food stage 3: Current Location on the order form asks the page (the same location permission the website uses)
+    web.addJavaScriptChannel('ZRFoodLoc', onMessageReceived: (m) { final c = _locWait; _locWait = null; if (c != null && !c.isCompleted) c.complete(m.message); });
+    FoodApi.locate = () async {
+      final c = _locWait = Completer<String>();
+      try {
+        await web.runJavaScript("navigator.geolocation.getCurrentPosition(function(p){ZRFoodLoc.postMessage(p.coords.latitude+','+p.coords.longitude)},function(){ZRFoodLoc.postMessage('no')},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})");
+        final v = await c.future.timeout(const Duration(seconds: 20), onTimeout: () => 'no');
+        final p = v.split(',');
+        if (p.length != 2) return null;
+        final lat = double.tryParse(p[0]), lng = double.tryParse(p[1]);
+        return lat == null || lng == null ? null : (lat, lng);
+      } catch (_) {
+        return null;
+      }
+    };
     WidgetsBinding.instance.addObserver(this);
     bio.load().then((_) { if (mounted) bio.unlock(appTitle); });
     _start();

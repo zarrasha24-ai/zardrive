@@ -33,6 +33,33 @@ jobs:
             curl -sf -H 'Accept: application/json' -H 'zoneId: [12,9]' -H 'latitude: 34.0072373' -H 'longitude: 71.5409946' -H 'X-localization: en' \
               "https://admin.zarrasha.com/api/v1$p" -o "test/fixtures/$(key "$p").json" || echo "could not save $p"
           done
+          # stage 3 (owner, 11 Dec 2026): a restaurant that shows its menu (39, Cheese N Heat, has add-ons) and one with the order form
+          python3 - <<'PY'
+          import json, re, urllib.request
+          H = {'Accept': 'application/json', 'zoneId': '[12,9]', 'latitude': '34.0072373', 'longitude': '71.5409946', 'X-localization': 'en'}
+          B = 'https://admin.zarrasha.com/api/v1'
+          key = lambda p: re.sub(r'[^A-Za-z0-9]', '_', p)
+          def get(p, save=True):
+              try:
+                  j = json.load(urllib.request.urlopen(urllib.request.Request(B + p, headers=H), timeout=30))
+                  if save: json.dump(j, open('test/fixtures/' + key(p) + '.json', 'w'))
+                  return j
+              except Exception as e:
+                  print('could not save', p, e); return None
+          rs = (json.load(open('test/fixtures/' + key('/restaurants/get-restaurants/all?offset=1&limit=50&filter_data=all') + '.json')) or {}).get('restaurants') or []
+          ids = [r['id'] for r in rs]
+          fl = get('/zr/request/flags?ids=' + ','.join(map(str, ids)), save=False) or {}
+          mode = (fl.get('mode') or {})
+          menu = 39 if 39 in ids else next((i for i in ids if mode.get(str(i)) == 'menu'), ids[0] if ids else 39)
+          form = next((r['id'] for r in rs if mode.get(str(r['id'])) == 'form' and str(r.get('open')) == '1' and r['id'] != menu), next((i for i in ids if i != menu), menu))
+          get('/restaurants/details/%s' % menu); get('/restaurants/details/%s' % form)
+          get('/products/latest?restaurant_id=%s&category_id=0&offset=1&limit=100&type=all' % menu)
+          q = get('/zr/request/quote?restaurant_id=%s&latitude=34.0050&longitude=71.4960' % form, save=False)
+          if q: json.dump(q, open('test/fixtures/quote.json', 'w'))
+          menus = sorted(int(k) for k, v in mode.items() if v == 'menu')
+          json.dump({'menu': menu, 'form': form, 'menu_restaurants': menus, 'form_count': sum(1 for v in mode.values() if v == 'form')}, open('test/fixtures/picks.json', 'w'))
+          print('picks', open('test/fixtures/picks.json').read())
+          PY
           ls -la test/fixtures
           python3 - <<'PY'
           import json, glob, re, urllib.request, os
@@ -48,11 +75,15 @@ jobs:
               try: walk(json.load(open(f)))
               except Exception as e: print('bad json', f, e)
           n = 0
+          bad = []
           for u in sorted(urls):
               k = re.sub(r'[^A-Za-z0-9]', '_', u)
               try:
-                  urllib.request.urlretrieve(u, 'test/fixtures/img/' + k); n += 1
-              except Exception as e: print('no picture', u[-60:], e)
+                  # the server refuses picture downloads without a browser name
+                  b = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile', 'Referer': 'https://zarrasha.store/', 'Accept': 'image/avif,image/webp,image/png,image/*'}), timeout=30).read(); open('test/fixtures/img/' + k, 'wb').write(b); n += 1
+              except Exception as e:
+                  bad.append(u)
+                  if len(bad) <= 2: print('no picture', u, e, getattr(e, 'headers', ''))
           print('pictures saved', n, 'of', len(urls))
           PY
       - name: Draw the screens
@@ -68,7 +99,7 @@ jobs:
       - name: The same screens on zarrasha.store at phone size (website side)
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i -s playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
-          cd $GITHUB_WORKSPACE && NODE_PATH=/tmp/pw/node_modules node apps/tools/web-shots.js /tmp/web || echo "website pictures failed"
+          cd $GITHUB_WORKSPACE && PICKS=apps/passenger/test/fixtures NODE_PATH=/tmp/pw/node_modules node apps/tools/web-shots.js /tmp/web || echo "website pictures failed"
           ls -la /tmp/web || true
       - name: Side-by-side pictures (website left, app right)
         run: |
@@ -89,7 +120,7 @@ jobs:
           PY
       - name: Keep the pictures on the food-shots branch (one folder per run)
         run: |
-          mkdir -p /tmp/shots && cp apps/passenger/test/goldens/*.png /tmp/shots/ && cp apps/passenger/test/goldens/app-words.json /tmp/shots/ || true
+          mkdir -p /tmp/shots && cp apps/passenger/test/goldens/*.png /tmp/shots/ && cp apps/passenger/test/goldens/app-words.json /tmp/shots/ || true; cp apps/passenger/test/fixtures/picks.json /tmp/shots/ 2>/dev/null || true
           mkdir -p /tmp/shots/pairs /tmp/shots/web && cp /tmp/pairs/*.png /tmp/shots/pairs/ 2>/dev/null; cp /tmp/web/* /tmp/shots/web/ 2>/dev/null || true
           git config user.name "zarrasha24-ai"; git config user.email "320218977+zarrasha24-ai@users.noreply.github.com"
           git fetch -q origin food-shots && git checkout -q food-shots || git checkout -q --orphan food-shots

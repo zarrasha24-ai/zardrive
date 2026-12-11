@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'api.dart';
 import 'lists.dart';
 import 'search.dart';
+import 'restaurant.dart';
 import 'ui.dart';
 
 class FoodHome extends StatefulWidget {
@@ -45,7 +46,7 @@ class _FoodHomeState extends State<FoodHome> {
   void _grid(String kind) => kind == 'cuisine' ? _cuisines() : _cats();
   void _cats() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CircleGridScreen(title: 'Choose Your Favourite Category', items: cats, nav: nav, kind: 'category')));
   void _cuisines() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CircleGridScreen(title: 'Cuisines', items: cuisines, nav: nav, kind: 'cuisine')));
-  void _open(Map r) => nav.page('/restaurant/${r['slug'] ?? r['id']}');
+  void _open(Map r) => openRestaurant(context, Map<String, dynamic>.from(r), nav);
   void _list(String title, Future<List<Map<String, dynamic>>> Function() load) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => RestaurantListScreen(title: title, load: load, nav: nav)));
 
