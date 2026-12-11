@@ -236,7 +236,7 @@ class SetupActivity : ComponentActivity() {
                 { Phone.precise(this) }) {
                 locAsk.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
             },
-            Step("🔒", LocNotice.TITLE, LocNotice.TEXT, "Continue",
+            Step("🔒", LocNotice.TITLE, LocNotice.text(this), "Continue",
                 { Phone.background(this) }) {
                 if (!Phone.location(this)) { locAsk.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)); return@Step }
                 // Android 10+: this request opens the app's Location page directly ("Allow all the time"); if Android refuses at once, open App info
@@ -313,6 +313,8 @@ class SetupActivity : ComponentActivity() {
 object LocNotice {
     const val TITLE = "Allow Location During Duty Time"   // owner wording, 8 Dec 2026
     const val TEXT = "Zarrasha Rider collects your location to send you orders and rides near you, show customers and Zarrasha Support where you are on a trip, and share your live place if you press SOS. This happens even when the app is closed or not in use, but only during your duty time, while you are Online."
+    /** The notice names the app as it is installed (Zarrasha Rider, or ZarRide Driver on Google Play). */
+    fun text(c: android.content.Context): String = TEXT.replace("Zarrasha Rider", c.applicationInfo.loadLabel(c.packageManager).toString())
     fun add(a: android.app.Activity, col: LinearLayout) {
         val d = { v: Int -> Ui.dp(a, v) }
         val card = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; background = Ui.round(Color.WHITE, d(14), d(1)); setPadding(d(14), d(12), d(14), d(12)) }
@@ -334,7 +336,7 @@ object LocNotice {
     /** For places that ask straight away (Phone check): the same notice in a box first, then Continue asks. */
     fun ask(a: android.app.Activity, go: () -> Unit) {
         android.app.AlertDialog.Builder(a).setTitle(TITLE)
-            .setMessage(TEXT + "\n\nOn the next screen choose \"Allow all the time\". You can change it any time in Settings.")
+            .setMessage(text(a) + "\n\nOn the next screen choose \"Allow all the time\". You can change it any time in Settings.")
             .setPositiveButton("Continue") { _, _ -> go() }.setNegativeButton("Not Now", null).show()
     }
 }
