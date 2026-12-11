@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'api.dart';
 import 'cart.dart';
 import 'order_form.dart';
+import 'search.dart';
 import 'ui.dart';
 
 /// Opens a restaurant natively (restaurant cards, food cards and search all come here).
@@ -119,54 +120,121 @@ class _MenuScreenState extends State<MenuScreen> {
     if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 300), alignment: 0.02);
   }
 
+  // foodpanda-style header: full-width cover with round white buttons, logo, name, rating, minutes, closed banner
+  Widget _round(IconData i, String tip, VoidCallback f) => Material(
+        color: Colors.white, shape: const CircleBorder(), elevation: 2,
+        child: InkWell(customBorder: const CircleBorder(), onTap: f,
+            child: Tooltip(message: tip, child: SizedBox(width: 38, height: 38, child: Icon(i, size: 20, color: FC.ink)))),
+      );
+
   Widget _header() {
     final r = widget.r, open = R.open(r), rt = R.rating(r);
     final reviews = int.tryParse('${r['rating_count'] ?? 0}') ?? 0;
+    final top = MediaQuery.of(context).padding.top;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Stack(clipBehavior: Clip.none, children: [
-        FoodPic(R.cover(r), w: double.infinity, h: 170, grey: !open),
+        Container(color: const Color(0xFFEEF0F2), child: FoodPic(R.cover(r), w: double.infinity, h: 190 + top, grey: !open)),
+        Positioned(left: 0, right: 0, top: 0, child: Container(height: 80 + top, decoration: const BoxDecoration(gradient: LinearGradient(
+            begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x66000000), Color(0x00000000)])))),
+        Positioned(left: 12, top: top + 10, child: _round(Icons.arrow_back_rounded, 'Back', () => Navigator.of(context).maybePop())),
+        Positioned(right: 12, top: top + 10, child: _round(Icons.search_rounded, 'Search', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => FoodSearch(nav: widget.nav))))),
         Positioned(
-          left: 16, bottom: -30,
+          left: 16, bottom: -28,
           child: Container(
-            width: 72, height: 72, clipBehavior: Clip.antiAlias,
+            width: 64, height: 64, clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white, width: 3),
                 boxShadow: const [BoxShadow(color: Color(0x26101828), blurRadius: 10, offset: Offset(0, 2))]),
-            child: FoodPic(R.logo(r), w: 72, h: 72, radius: BorderRadius.circular(11)),
+            child: R.logo(r).isNotEmpty ? FoodPic(R.logo(r), w: 64, h: 64, radius: BorderRadius.circular(11))
+                : Center(child: Text(R.name(r).isEmpty ? 'R' : R.name(r)[0], style: FC.t(24, w: FontWeight.w800, c: FC.red))),
           ),
         ),
-        if (!open)
-          Positioned(right: 12, top: 12, child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
-            child: Text(R.opensAt(r), style: FC.t(13, w: FontWeight.w800)),
-          )),
       ]),
-      const SizedBox(height: 38),
+      const SizedBox(height: 36),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(R.name(r), style: FC.t(21, w: FontWeight.w800, c: FC.title)),
-          if (R.cuisines(r).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(R.cuisines(r), style: FC.t(13.5, c: FC.grey))),
-          const SizedBox(height: 10),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            if (rt > 0) _pill(Icons.star_rounded, '${rt.toStringAsFixed(1)}${reviews > 0 ? ' ($reviews)' : ''}', const Color(0xFF4A0010), const Color(0x4DF8C63D)),
-            if (R.minutes(r).isNotEmpty) _pill(Icons.schedule_rounded, _mins('${r['delivery_time'] ?? ''}'), FC.ink, const Color(0xFFF2F4F7)),
-            _pill(open ? Icons.check_circle_rounded : Icons.do_not_disturb_on_rounded, open ? 'Open Now' : 'Closed Now', open ? const Color(0xFF067647) : FC.red,
-                open ? const Color(0xFFECFDF3) : FC.soft),
+          Text(R.name(r), style: FC.t(22, w: FontWeight.w800, c: FC.title)),
+          const SizedBox(height: 6),
+          Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 4, children: [
+            if (rt > 0) ...[
+              const Icon(Icons.star_rounded, size: 17, color: Color(0xFFF5A623)),
+              Text('${rt.toStringAsFixed(1)}${reviews > 0 ? ' ($reviews+)' : ''}', style: FC.t(13.5, w: FontWeight.w700, c: FC.ink)),
+              Text('·', style: FC.t(13.5, c: FC.grey)),
+            ],
+            if (R.cuisines(r).isNotEmpty) Text(R.cuisines(r), style: FC.t(13.5, c: FC.grey)),
           ]),
-          if ('${r['address'] ?? ''}'.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Icons.location_on_outlined, size: 16, color: FC.grey),
-                const SizedBox(width: 4),
-                Expanded(child: Text('${r['address']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: FC.t(13, c: FC.grey))),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: FC.line)),
+            child: Row(children: [
+              const Icon(Icons.delivery_dining_rounded, size: 20, color: FC.red),
+              const SizedBox(width: 8),
+              Expanded(child: Text('Delivery ${_mins('${r['delivery_time'] ?? ''}')}', style: FC.t(14, w: FontWeight.w600, c: FC.ink))),
+              Text('Cash on Delivery', style: FC.t(12.5, c: FC.grey)),
+            ]),
+          ),
+          if (!open)
+            Container(
+              margin: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(color: const Color(0xFFFFF4F4), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFF4C7CC))),
+              child: Row(children: [
+                const Icon(Icons.schedule_rounded, size: 18, color: FC.red),
+                const SizedBox(width: 8),
+                Expanded(child: Text('Closed Now · ${R.opensAt(r)}. You can look at the menu.', style: FC.t(13.5, w: FontWeight.w600, c: const Color(0xFF8F1B00)))),
               ]),
             ),
         ]),
       ),
     ]);
   }
+
+  /// "Popular" row of dishes with pictures, as on foodpanda.
+  Widget _popular(List<Map<String, dynamic>> all) {
+    final l = all.where((d) => '${d['image_full_url'] ?? ''}'.isNotEmpty).take(8).toList();
+    if (l.length < 3) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(padding: const EdgeInsets.fromLTRB(16, 18, 16, 10), child: Row(children: [
+        const Icon(Icons.local_fire_department_rounded, color: FC.red, size: 20),
+        const SizedBox(width: 6),
+        Text('Popular', style: FC.t(18, w: FontWeight.w800, c: FC.title)),
+      ])),
+      SizedBox(
+        height: 196,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          itemCount: l.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 12),
+          itemBuilder: (_, i) {
+            final d = l[i];
+            final (price, from) = menuPrice(d);
+            return GestureDetector(
+              onTap: () => _openDish(d),
+              child: SizedBox(width: 140, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Stack(children: [
+                  FoodPic('${d['image_full_url']}', w: 140, h: 120, radius: BorderRadius.circular(12)),
+                  Positioned(right: 6, bottom: 6, child: _plus()),
+                ]),
+                const SizedBox(height: 6),
+                Text('${d['name'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: FC.t(13.5, w: FontWeight.w600, c: FC.ink, h: 1.3)),
+                const SizedBox(height: 2),
+                Text(price > 0 ? '${from ? 'From ' : ''}${rs(price)}' : 'Price on Bill', style: FC.t(13, w: FontWeight.w700, c: FC.ink)),
+              ])),
+            );
+          },
+        ),
+      ),
+      const Divider(height: 28, thickness: 8, color: Color(0xFFF2F4F7)),
+    ]);
+  }
+
+  Widget _plus() => Container(
+        width: 32, height: 32, alignment: Alignment.center,
+        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x33101828), blurRadius: 6, offset: Offset(0, 1))]),
+        child: const Icon(Icons.add_rounded, color: FC.red, size: 22),
+      );
 
   /// "40-50-min" → "40 to 50 Min"
   String _mins(String t) {
@@ -185,21 +253,19 @@ class _MenuScreenState extends State<MenuScreen> {
       );
 
   Widget _tabs(List<String> names) => Container(
-        color: Colors.white,
+        decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: Color(0xFFEAECF0)))),
         height: 50,
-        child: ListView.separated(
+        child: ListView.builder(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
           itemCount: names.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 8),
-          itemBuilder: (_, i) => GestureDetector(
+          itemBuilder: (_, i) => InkWell(
             onTap: () => _jump(i),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: i == on ? FC.red : Colors.white, borderRadius: BorderRadius.circular(99),
-                  border: Border.all(color: i == on ? FC.red : FC.line)),
-              child: Text(names[i], style: FC.t(13.5, w: i == on ? FontWeight.w700 : FontWeight.w500, c: i == on ? Colors.white : const Color(0xFF344054))),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: i == on ? FC.red : Colors.transparent, width: 3))),
+              child: Text(names[i], style: FC.t(14.5, w: i == on ? FontWeight.w800 : FontWeight.w500, c: i == on ? FC.red : const Color(0xFF475467))),
             ),
           ),
         ),
@@ -233,17 +299,13 @@ class _MenuScreenState extends State<MenuScreen> {
           ])),
           const SizedBox(width: 12),
           SizedBox(
-            width: 96, height: 96,
+            width: 104, height: 104,
             child: Stack(clipBehavior: Clip.none, children: [
               pic.isNotEmpty
-                  ? FoodPic(pic, w: 96, h: 96, radius: BorderRadius.circular(12))
+                  ? FoodPic(pic, w: 104, h: 104, radius: BorderRadius.circular(12))
                   : Container(decoration: BoxDecoration(color: FC.soft, borderRadius: BorderRadius.circular(12)), alignment: Alignment.center,
                       child: const Icon(Icons.restaurant_rounded, color: FC.red, size: 30)),
-              Positioned(right: -4, bottom: -4, child: Container(
-                width: 32, height: 32, alignment: Alignment.center,
-                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x33101828), blurRadius: 6, offset: Offset(0, 1))]),
-                child: Text('+', style: FC.t(24, w: FontWeight.w700, c: FC.red, h: 1)),
-              )),
+              Positioned(right: 6, bottom: 6, child: _plus()),
             ]),
           ),
         ]),
@@ -266,23 +328,22 @@ class _MenuScreenState extends State<MenuScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(children: [
-        Container(color: FC.red, padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top), child: FoodTopBar(back: true, nav: widget.nav)),
         Expanded(
           child: err != null
-              ? FoodMessage(err!, retry: _load)
+              ? ListView(padding: EdgeInsets.zero, children: [_header(), FoodMessage(err!, retry: _load)])
               : g == null
-                  ? ListView(children: [_header(), const FoodLoading()])
+                  ? ListView(padding: EdgeInsets.zero, children: [_header(), const FoodLoading()])
                   : CustomScrollView(controller: scroll, slivers: [
                       SliverToBoxAdapter(child: _header()),
-                      const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                      SliverToBoxAdapter(child: g.isEmpty ? const SizedBox(height: 12) : _popular(g.expand((e) => e.value).toList())),
                       if (g.isEmpty) const SliverToBoxAdapter(child: FoodMessage('This restaurant has no dishes online yet.'))
                       else ...[
                         SliverPersistentHeader(pinned: true, delegate: _Pinned(_tabs(g.map((e) => e.key).toList()))),
                         for (var i = 0; i < g.length; i++) ...[
                           SliverToBoxAdapter(child: Padding(
                             key: heads[i] = GlobalKey(),
-                            padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
-                            child: Text('${g[i].key} (${g[i].value.length})', style: FC.t(17, w: FontWeight.w800, c: FC.title)),
+                            padding: const EdgeInsets.fromLTRB(16, 22, 16, 2),
+                            child: Text(g[i].key, style: FC.t(19, w: FontWeight.w800, c: FC.title)),
                           )),
                           SliverList.list(children: g[i].value.map(_dish).toList()),
                         ],

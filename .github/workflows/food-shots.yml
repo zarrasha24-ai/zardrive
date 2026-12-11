@@ -75,12 +75,15 @@ jobs:
               try: walk(json.load(open(f)))
               except Exception as e: print('bad json', f, e)
           n = 0
+          bad = []
           for u in sorted(urls):
               k = re.sub(r'[^A-Za-z0-9]', '_', u)
               try:
                   # the server refuses picture downloads without a browser name
-                  b = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile'}), timeout=30).read(); open('test/fixtures/img/' + k, 'wb').write(b); n += 1
-              except Exception as e: print('no picture', u[-60:], e)
+                  b = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile', 'Referer': 'https://zarrasha.store/', 'Accept': 'image/avif,image/webp,image/png,image/*'}), timeout=30).read(); open('test/fixtures/img/' + k, 'wb').write(b); n += 1
+              except Exception as e:
+                  bad.append(u)
+                  if len(bad) <= 2: print('no picture', u, e, getattr(e, 'headers', ''))
           print('pictures saved', n, 'of', len(urls))
           PY
       - name: Draw the screens
