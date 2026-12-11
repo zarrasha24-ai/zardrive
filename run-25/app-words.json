@@ -9737,20 +9737,20 @@
   {
    "t": "Cheese N Heat Pizza",
    "color": "rgb(20, 19, 19)",
-   "size": "22.0",
+   "size": "21.0",
    "weight": "800",
    "family": "Rubik"
   },
   {
    "t": "Burgers, Pizza",
    "color": "rgb(107, 114, 128)",
-   "size": "13.5",
+   "size": "13.0",
    "weight": "400",
    "family": "Rubik"
   },
   {
    "t": "",
-   "color": "rgb(204, 2, 27)",
+   "color": "rgb(17, 24, 39)",
    "size": "20.0",
    "weight": "",
    "family": "MaterialIcons"
@@ -9778,7 +9778,7 @@
   },
   {
    "t": "Closed Until 4:00 PM · You Can Look at the Menu",
-   "color": "rgb(143, 27, 0)",
+   "color": "rgb(17, 24, 39)",
    "size": "13.5",
    "weight": "600",
    "family": "Rubik"
@@ -9896,6 +9896,27 @@
    "family": "Rubik"
   },
   {
+   "t": "1.5 Liter Cold Drink",
+   "color": "rgb(17, 24, 39)",
+   "size": "15.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 220",
+   "color": "rgb(17, 24, 39)",
+   "size": "14.5",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
    "t": "",
    "color": "rgb(101, 116, 139)",
    "size": "22.0",
@@ -9967,6 +9988,27 @@
   }
  ],
  "10-menu-b": [
+  {
+   "t": "",
+   "color": "rgb(17, 24, 39)",
+   "size": "24.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
+  {
+   "t": "Cheese N Heat Pizza",
+   "color": "rgb(20, 19, 19)",
+   "size": "17.0",
+   "weight": "800",
+   "family": "Rubik"
+  },
+  {
+   "t": "󰄽",
+   "color": "rgb(17, 24, 39)",
+   "size": "24.0",
+   "weight": "",
+   "family": "MaterialIcons"
+  },
   {
    "t": "",
    "color": "rgb(204, 2, 27)",
@@ -10160,27 +10202,6 @@
    "t": "",
    "color": "rgb(204, 2, 27)",
    "size": "22.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "",
-   "color": "rgb(17, 24, 39)",
-   "size": "24.0",
-   "weight": "",
-   "family": "MaterialIcons"
-  },
-  {
-   "t": "Cheese N Heat Pizza",
-   "color": "rgb(20, 19, 19)",
-   "size": "17.0",
-   "weight": "800",
-   "family": "Rubik"
-  },
-  {
-   "t": "󰄽",
-   "color": "rgb(17, 24, 39)",
-   "size": "24.0",
    "weight": "",
    "family": "MaterialIcons"
   },
@@ -11310,20 +11331,20 @@
   {
    "t": "Cheese N Heat Pizza",
    "color": "rgb(20, 19, 19)",
-   "size": "22.0",
+   "size": "21.0",
    "weight": "800",
    "family": "Rubik"
   },
   {
    "t": "Burgers, Pizza",
    "color": "rgb(107, 114, 128)",
-   "size": "13.5",
+   "size": "13.0",
    "weight": "400",
    "family": "Rubik"
   },
   {
    "t": "",
-   "color": "rgb(204, 2, 27)",
+   "color": "rgb(17, 24, 39)",
    "size": "20.0",
    "weight": "",
    "family": "MaterialIcons"
@@ -11351,7 +11372,7 @@
   },
   {
    "t": "Closed Until 4:00 PM · You Can Look at the Menu",
-   "color": "rgb(143, 27, 0)",
+   "color": "rgb(17, 24, 39)",
    "size": "13.5",
    "weight": "600",
    "family": "Rubik"
@@ -11467,6 +11488,34 @@
    "size": "19.0",
    "weight": "800",
    "family": "Rubik"
+  },
+  {
+   "t": "2×",
+   "color": "rgb(255, 255, 255)",
+   "size": "11.5",
+   "weight": "800",
+   "family": "Rubik"
+  },
+  {
+   "t": "1.5 Liter Cold Drink",
+   "color": "rgb(17, 24, 39)",
+   "size": "15.0",
+   "weight": "700",
+   "family": "Rubik"
+  },
+  {
+   "t": "Rs 220",
+   "color": "rgb(17, 24, 39)",
+   "size": "14.5",
+   "weight": "600",
+   "family": "Rubik"
+  },
+  {
+   "t": "",
+   "color": "rgb(204, 2, 27)",
+   "size": "22.0",
+   "weight": "",
+   "family": "MaterialIcons"
   },
   {
    "t": "3",
