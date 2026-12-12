@@ -226,7 +226,17 @@ class LocationService : Service() {
     private val fused by lazy { LocationServices.getFusedLocationProviderClient(this) }
     private var mode: String? = null
     private var lastFix: Location? = null
-    private val cb = object : LocationCallback() { override fun onLocationResult(r: LocationResult) { val l = r.lastLocation ?: return; lastFix = l; send(l) } }
+    // update 765 (owner, 12 Dec 2026: battery): standing still for 3 readings while waiting (not carrying) → GPS rests ("still": normal accuracy,
+    // every 2 minutes, wakes after 50 m of movement); any movement or a carried order brings the normal settings back at once.
+    private var anchor: Location? = null
+    private var stillCount = 0
+    private val cb = object : LocationCallback() { override fun onLocationResult(r: LocationResult) {
+        val l = r.lastLocation ?: return; lastFix = l; send(l)
+        val a = anchor
+        if (a != null && a.distanceTo(l) < 30f) stillCount++ else { anchor = l; stillCount = 0 }
+        val want = !Store.carrying(this@LocationService) && stillCount >= 3
+        if (want != (mode == "still")) request()
+    } }
     private val gpsWatch = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { checkGps() } }
     private val powerWatch = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { request() } }
 
@@ -251,14 +261,15 @@ class LocationService : Service() {
     private fun request() {
         val carrying = Store.carrying(this)
         val saver = !carrying && Phone.saver(this)
-        val m = if (carrying) "carry" else if (saver) "saver" else "online"
+        val m = if (carrying) "carry" else if (saver) "saver" else if (stillCount >= 3) "still" else "online"
         if (mode == m) return
         mode = m
         try { fused.removeLocationUpdates(cb) } catch (e: Exception) {}
-        val every = when (m) { "carry" -> 20_000L; "saver" -> 120_000L; else -> 60_000L }
-        val req = LocationRequest.Builder(if (m == "saver") Priority.PRIORITY_BALANCED_POWER_ACCURACY else Priority.PRIORITY_HIGH_ACCURACY, every)
-            .setMinUpdateIntervalMillis(when (m) { "carry" -> 10_000L; "saver" -> 60_000L; else -> 30_000L })
-            .setMinUpdateDistanceMeters(when (m) { "carry" -> 0f; "saver" -> 100f; else -> 50f })
+        if (carrying) stillCount = 0
+        val every = when (m) { "carry" -> 20_000L; "saver", "still" -> 120_000L; else -> 60_000L }
+        val req = LocationRequest.Builder(if (m == "saver" || m == "still") Priority.PRIORITY_BALANCED_POWER_ACCURACY else Priority.PRIORITY_HIGH_ACCURACY, every)
+            .setMinUpdateIntervalMillis(when (m) { "carry" -> 10_000L; "saver", "still" -> 60_000L; else -> 30_000L })
+            .setMinUpdateDistanceMeters(when (m) { "carry", "online" -> 0f; "saver" -> 100f; else -> 50f })   // online: readings arrive so standing still can be noticed
             .setMaxUpdateDelayMillis(every).build()
         try { fused.requestLocationUpdates(req, cb, Looper.getMainLooper()) } catch (e: SecurityException) { stopSelf() }
         handler.removeCallbacks(beat); handler.postDelayed(beat, 60_000L)
@@ -268,7 +279,7 @@ class LocationService : Service() {
     private val beat = object : Runnable {
         override fun run() {
             val l = lastFix
-            val gap = if (mode == "saver") 115_000L else 55_000L
+            val gap = if (mode == "saver" || mode == "still") 115_000L else 55_000L
             if (l != null && System.currentTimeMillis() - Store.lastSent(this@LocationService) > gap) send(l)
             handler.postDelayed(this, 60_000L)
         }
