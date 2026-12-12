@@ -137,7 +137,7 @@ class PhoneCheckActivity : ComponentActivity() {
     }
 
     private fun fixLocation() {
-        if (!Phone.location(this)) { fgAsk.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)); return }
+        if (!Phone.location(this)) { LocNotice.ask(this) { fgAsk.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }; return }
         if (Build.VERSION.SDK_INT < 29) { openLocationByHand(); return }
         LocNotice.ask(this) { askedAt = System.currentTimeMillis(); bgAsk.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) }   // update 759: notice first
     }
@@ -232,7 +232,7 @@ class SetupActivity : ComponentActivity() {
                 if (Build.VERSION.SDK_INT >= 33) notifAsk.launch(Manifest.permission.POST_NOTIFICATIONS)
                 else settingsBack.launch(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
             },
-            Step("📍", "Your location", "Dispatch sends you orders near you and customers see you coming. Keep \"Precise\" selected.", "Allow location",
+            Step("📍", "Your Location", LocNotice.text(this) + "\n\nKeep \"Precise\" selected.", "Allow Location",
                 { Phone.precise(this) }) {
                 locAsk.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
             },
@@ -243,7 +243,7 @@ class SetupActivity : ComponentActivity() {
                 bgAt = System.currentTimeMillis()
                 if (Build.VERSION.SDK_INT >= 29) bgAsk.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) else settingsBack.launch(appSettings())
             },
-            Step("🔋", "Keep running", "Stop Android from closing Zarrasha Rider to save battery, so orders and tracking never stop.", "Allow",
+            Step("🔋", "Keep running", "Stop Android from closing " + applicationInfo.loadLabel(packageManager) + " to save battery, so orders and tracking never stop.", "Allow",
                 { Phone.battery(this) }) { askBattery() }
         )
         next()
@@ -284,7 +284,7 @@ class SetupActivity : ComponentActivity() {
         if (i == 0) {
             col.addView(ImageView(this).apply { setImageResource(R.mipmap.ic_launcher) },
                 LinearLayout.LayoutParams(Ui.dp(this, 76), Ui.dp(this, 76)).apply { topMargin = Ui.dp(this@SetupActivity, 8) })
-            col.addView(Ui.text(this, "Welcome to Zarrasha Rider", 20f, Ui.INK, true, true), Ui.lp(top = Ui.dp(this, 12)))
+            col.addView(Ui.text(this, "Welcome to " + applicationInfo.loadLabel(packageManager), 20f, Ui.INK, true, true), Ui.lp(top = Ui.dp(this, 12)))
             col.addView(Ui.text(this, "A few quick permissions so you get orders and dispatch can see you. Takes 1 minute.", 14f, Ui.MUT, center = true), Ui.lp(top = Ui.dp(this, 6)))
         }
         val circle = Ui.text(this, s.icon, 34f, center = true).apply { background = Ui.round(0xFFFEECEF.toInt(), Ui.dp(this@SetupActivity, 99)) }
@@ -292,7 +292,8 @@ class SetupActivity : ComponentActivity() {
         col.addView(Ui.text(this, s.title, 20f, Ui.INK, true, true), Ui.lp(top = Ui.dp(this, 14)))
         col.addView(Ui.text(this, s.text, 14.5f, Ui.MUT, center = true), Ui.lp(top = Ui.dp(this, 8)))
         if (s.title == LocNotice.TITLE) LocNotice.add(this, col)   // update 759
-        col.addView(Ui.button(this, s.button) { s.ask() }, Ui.lp(top = Ui.dp(this, if (s.title == LocNotice.TITLE) 16 else 26)))
+        else if (s.title == "Your Location") LocNotice.add(this, col, how = false)   // Play: notice before the first location question too
+        col.addView(Ui.button(this, s.button) { s.ask() }, Ui.lp(top = Ui.dp(this, if (s.title == LocNotice.TITLE || s.title == "Your Location") 16 else 26)))
         col.addView(Ui.button(this, "Not now", primary = false) { next() }, Ui.lp(top = Ui.dp(this, 4)))
         val dots = LinearLayout(this).apply { gravity = Gravity.CENTER }
         steps.indices.forEach { k ->
@@ -312,17 +313,18 @@ class SetupActivity : ComponentActivity() {
  */
 object LocNotice {
     const val TITLE = "Allow Location During Duty Time"   // owner wording, 8 Dec 2026
-    const val TEXT = "Zarrasha Rider collects your location to send you orders and rides near you, show customers and Zarrasha Support where you are on a trip, and share your live place if you press SOS. This happens even when the app is closed or not in use, but only during your duty time, while you are Online."
+    const val TEXT = "Zarrasha Rider collects your location to send you orders and rides near you, show customers and Zarrasha Support where you are on a trip, and share your live place if you press SOS. This happens even when the app is closed or not in use, but only during your duty time, while you are Online. Your location is never sold, never shared or used for adverts, and never collected after you go Offline."
     /** The notice names the app as it is installed (Zarrasha Rider, or ZarRide Driver on Google Play). */
     fun text(c: android.content.Context): String = TEXT.replace("Zarrasha Rider", c.applicationInfo.loadLabel(c.packageManager).toString())
-    fun add(a: android.app.Activity, col: LinearLayout) {
+    fun add(a: android.app.Activity, col: LinearLayout, how: Boolean = true) {
         val d = { v: Int -> Ui.dp(a, v) }
         val card = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; background = Ui.round(Color.WHITE, d(14), d(1)); setPadding(d(14), d(12), d(14), d(12)) }
-        listOf("✅  Orders and rides near you" to Ui.INK, "✅  Customers and Support see you coming" to Ui.INK, "✅  SOS sends your live place in an emergency" to Ui.INK,
-            "⛔  Never off duty, after you go Offline" to Ui.BAD, "⛔  Never sold or shared for adverts" to Ui.BAD).forEach { (t, c) ->
+        listOf("✅  Orders And Rides Near You" to Ui.INK, "✅  Customers And Support See You Coming" to Ui.INK, "✅  SOS Sends Your Live Place In An Emergency" to Ui.INK,
+            "⛔  Never Collected After You Go Offline" to Ui.BAD, "⛔  Never Sold, Shared Or Used For Adverts" to Ui.BAD).forEach { (t, c) ->
             card.addView(Ui.text(a, t, 14f, c, c == Ui.BAD), Ui.lp(top = d(4)))
         }
         col.addView(card, Ui.lp(top = d(16)))
+        if (!how) return
         // how the Android page looks: the option to choose is highlighted
         val how = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; background = Ui.round(0xFFF2F4F7.toInt(), d(14)); setPadding(d(14), d(12), d(14), d(12)) }
         how.addView(Ui.text(a, "Android Calls It \"Allow All the Time\". On the Next Screen, Choose:", 13.5f, Ui.MUT, true))
@@ -336,7 +338,7 @@ object LocNotice {
     /** For places that ask straight away (Phone check): the same notice in a box first, then Continue asks. */
     fun ask(a: android.app.Activity, go: () -> Unit) {
         android.app.AlertDialog.Builder(a).setTitle(TITLE)
-            .setMessage(text(a) + "\n\nOn the next screen choose \"Allow all the time\". You can change it any time in Settings.")
-            .setPositiveButton("Continue") { _, _ -> go() }.setNegativeButton("Not Now", null).show()
+            .setMessage(text(a) + "\n\n✅ Orders And Rides Near You\n✅ Customers And Support See You Coming\n✅ SOS Sends Your Live Place In An Emergency\n⛔ Never Collected After You Go Offline\n⛔ Never Sold, Shared Or Used For Adverts\n\nOn the next screen choose \"Allow all the time\". You can change it any time in Settings.")
+            .setCancelable(false).setPositiveButton("Continue") { _, _ -> go() }.setNegativeButton("Not Now", null).show()
     }
 }

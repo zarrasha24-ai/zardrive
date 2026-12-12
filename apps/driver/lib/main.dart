@@ -169,6 +169,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       });
       p.setGeolocationPermissionsPromptCallbacks(
         onShowPrompt: (request) async {
+          // Google Play: the location notice comes before Android's location question (food rider app)
+          if (foodApp && !(await Permission.locationWhenInUse.isGranted)) {
+            if (!mounted) return GeolocationPermissionsResponse(allow: false, retain: false);
+            final go = await _locNotice();
+            if (!go) return GeolocationPermissionsResponse(allow: false, retain: false);
+          }
           final s = await Permission.locationWhenInUse.request();
           return GeolocationPermissionsResponse(allow: s.isGranted, retain: s.isGranted);
         },
@@ -216,6 +222,27 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       // permission box at once, so location is asked first and the notification question right after it
       Permission.locationWhenInUse.request().whenComplete(() => Push.start((_) => _pushToPage()));   // update 446: Firebase push
     }
+  }
+
+  /// The same location notice as the native Setup screen (Allow Location During Duty Time).
+  Future<bool> _locNotice() async {
+    const lines = ['✅  Orders And Rides Near You', '✅  Customers And Support See You Coming', '✅  SOS Sends Your Live Place In An Emergency',
+      '⛔  Never Collected After You Go Offline', '⛔  Never Sold, Shared Or Used For Adverts'];
+    final r = await showDialog<bool>(context: context, barrierDismissible: false, builder: (c) => AlertDialog(
+      title: const Text('Allow Location During Duty Time'),
+      content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('$appTitle collects your location to send you orders and rides near you, show customers and Zarrasha Support where you are on a trip, '
+          'and share your live place if you press SOS. This happens even when the app is closed or not in use, but only during your duty time, while you are Online. '
+          'Your location is never sold, never shared or used for adverts, and never collected after you go Offline.'),
+        const SizedBox(height: 12),
+        for (final l in lines) Padding(padding: const EdgeInsets.only(top: 4), child: Text(l, style: TextStyle(fontWeight: l.startsWith('⛔') ? FontWeight.bold : FontWeight.normal, color: l.startsWith('⛔') ? const Color(0xFFB42318) : null))),
+      ])),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Not Now')),
+        FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Continue')),
+      ],
+    ));
+    return r == true;
   }
 
   // open the app at once; the location question is asked at the same time, not before.
