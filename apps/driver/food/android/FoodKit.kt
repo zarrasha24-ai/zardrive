@@ -121,6 +121,63 @@ object Store {
     fun clear(c: Context) = p(c).edit().remove("token").putBoolean("active", false).putBoolean("carrying", false).apply()
     fun setSetupDone(c: Context) = p(c).edit().putBoolean("setupDone", true).apply()
     fun setLastSent(c: Context, t: Long) = p(c).edit().putLong("lastSent", t).apply()
+    // update 817 (owner, 12 Dec 2026: "put on sleep if no delivery, just wake up when order comes"): Sleep Mode is switched on from admin;
+    // the page also says when the web screens must not be frozen (SOS on). fg = the app is on the screen.
+    fun sleepOn(c: Context) = p(c).getBoolean("sleepOn", false)
+    fun freezeOk(c: Context) = p(c).getBoolean("freezeOk", true)
+    fun fg(c: Context) = p(c).getBoolean("fg", true)
+    fun setSleep(c: Context, on: Boolean, freeze: Boolean) = p(c).edit().putBoolean("sleepOn", on).putBoolean("freezeOk", freeze).apply()
+    fun setFg(c: Context, on: Boolean) = p(c).edit().putBoolean("fg", on).apply()
+    // update 817 (owner: "put on sleep when open, then wake up means click on it"): the app is on the screen but untouched (Screen Saver on)
+    fun idle(c: Context) = p(c).getBoolean("idle", false)
+    fun setIdle(c: Context, on: Boolean) = p(c).edit().putBoolean("idle", on).apply()
+    /** The rider is looking at the app: on the screen and not idle. */
+    fun awake(c: Context) = fg(c) && !idle(c)
+}
+
+/**
+ * update 817 (owner, 12 Dec 2026: "tell me the exact decrease in battery consumption"): Battery Meter. While the rider is Online, every
+ * minute the phone notes how much charge it used (Android's charge counter, in µAh, and the battery percent) and in which state it was:
+ * screen off / app closed, app on the screen, or carrying an order. Charging time is left out. Once an hour the totals go to Zarrasha
+ * (zr-rider/battery), with Sleep Mode on or off, so admin can compare the same phones before and after.
+ */
+object Meter {
+    private fun p(c: Context) = c.getSharedPreferences("zr_meter", Context.MODE_PRIVATE)
+    private val ST = listOf("off", "on", "carry")
+    @Synchronized fun tick(c: Context, st: String) {
+        val pr = p(c); val now = System.currentTimeMillis()
+        val bm = c.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        val uah = try { bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER) } catch (e: Exception) { 0 }
+        val (pct, charging) = Phone.charge(c)
+        val e = pr.edit()
+        val pt = pr.getLong("t", 0L); val ps = pr.getString("st", "") ?: ""
+        if (pt > 0 && !pr.getBoolean("ch", true) && !charging && now - pt in 1..900_000L && ps in ST) {
+            e.putLong("ms_$ps", pr.getLong("ms_$ps", 0L) + (now - pt))
+            val pu = pr.getInt("uah", 0)
+            if (pu > 0 && uah in 1 until pu) e.putLong("ua_$ps", pr.getLong("ua_$ps", 0L) + (pu - uah))
+            val pp = pr.getInt("pct", -1)
+            if (pp in 0..100 && pct < pp) e.putInt("pc_$ps", pr.getInt("pc_$ps", 0) + (pp - pct))
+        }
+        if (pr.getLong("since", 0L) == 0L) e.putLong("since", now)
+        e.putLong("t", now).putString("st", st).putInt("uah", uah).putInt("pct", pct).putBoolean("ch", charging).apply()
+        if (now - pr.getLong("since", now) >= 3_600_000L) send(c, false)
+    }
+    /** Sends the totals (hourly, or when the rider goes offline). Kept for the next try if the phone has no internet, up to 6 hours. */
+    fun send(c: Context, last: Boolean) {
+        val pr = p(c); val tok = Store.token(c); if (tok.isEmpty()) return
+        val ms = ST.sumOf { pr.getLong("ms_$it", 0L) }
+        if (ms < (if (last) 300_000L else 600_000L)) { if (System.currentTimeMillis() - pr.getLong("since", 0L) > 21_600_000L) reset(c); return }
+        val f = mutableMapOf("token" to tok, "sleep" to (if (Store.sleepOn(c)) "1" else "0"), "model" to (Build.MANUFACTURER + " " + Build.MODEL).take(60),
+            "app" to Phone.version(c), "since" to (pr.getLong("since", 0L) / 1000).toString(), "level" to Phone.charge(c).first.toString())
+        for (s in ST) { f["sec_$s"] = (pr.getLong("ms_$s", 0L) / 1000).toString(); f["uah_$s"] = pr.getLong("ua_$s", 0L).toString(); f["pct_$s"] = pr.getInt("pc_$s", 0).toString() }
+        val snap = ST.associateWith { pr.getLong("ms_$it", 0L) }
+        thread {
+            val code = Net.post(c, "/zr-rider/battery", f)
+            if (code in 200..299 || code == 422) synchronized(this) { if (ST.all { pr.getLong("ms_$it", 0L) == snap[it] }) reset(c) }
+            else if (System.currentTimeMillis() - pr.getLong("since", 0L) > 21_600_000L) synchronized(this) { reset(c) }
+        }
+    }
+    private fun reset(c: Context) { val e = p(c).edit(); for (s in ST) { e.remove("ms_$s"); e.remove("ua_$s"); e.remove("pc_$s") }; e.putLong("since", System.currentTimeMillis()).apply() }
 }
 
 /** What the phone allows right now (used by setup, phone check and the web app). */
@@ -216,6 +273,9 @@ class LocationService : Service() {
     companion object {
         const val DUTY_ID = 7001
         const val GPS_OFF_ID = 7002
+        @Volatile var me: LocationService? = null
+        /** update 817: the app went to the background / came back, or Sleep Mode changed – pick the right location settings now. */
+        fun refresh(c: Context) { val s = me; if (s != null) s.handler.post { s.request() } else sync(c) }
         fun sync(c: Context) {
             val want = Store.token(c).isNotEmpty() && (Store.active(c) || Store.carrying(c)) && Phone.location(c)
             val i = Intent(c, LocationService::class.java)
@@ -245,6 +305,7 @@ class LocationService : Service() {
     override fun onCreate() {
         super.onCreate()
         Channels.create(this)
+        me = this
         ContextCompat.registerReceiver(this, gpsWatch, IntentFilter(LocationManager.PROVIDERS_CHANGED_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
         ContextCompat.registerReceiver(this, powerWatch, IntentFilter().apply { addAction(Intent.ACTION_BATTERY_LOW); addAction(Intent.ACTION_BATTERY_OKAY); addAction(Intent.ACTION_POWER_CONNECTED); addAction(Intent.ACTION_POWER_DISCONNECTED) }, ContextCompat.RECEIVER_EXPORTED)
     }
@@ -261,15 +322,17 @@ class LocationService : Service() {
     private fun request() {
         val carrying = Store.carrying(this)
         val saver = !carrying && Phone.saver(this)
-        val m = if (carrying) "carry" else if (saver) "saver" else if (stillCount >= 3) "still" else "online"
+        // update 817 Sleep Mode: Online, carrying nothing, app off the screen → GPS sleeps (Wi-Fi / mobile tower location every 3 minutes, wakes after 150 m)
+        val sleeping = !carrying && Store.sleepOn(this) && !Store.awake(this)
+        val m = if (carrying) "carry" else if (sleeping) "sleep" else if (saver) "saver" else if (stillCount >= 3) "still" else "online"
         if (mode == m) return
         mode = m
         try { fused.removeLocationUpdates(cb) } catch (e: Exception) {}
         if (carrying) stillCount = 0
-        val every = when (m) { "carry" -> 20_000L; "saver", "still" -> 120_000L; else -> 60_000L }
-        val req = LocationRequest.Builder(if (m == "saver" || m == "still") Priority.PRIORITY_BALANCED_POWER_ACCURACY else Priority.PRIORITY_HIGH_ACCURACY, every)
-            .setMinUpdateIntervalMillis(when (m) { "carry" -> 10_000L; "saver", "still" -> 60_000L; else -> 30_000L })
-            .setMinUpdateDistanceMeters(when (m) { "carry", "online" -> 0f; "saver" -> 100f; else -> 50f })   // online: readings arrive so standing still can be noticed
+        val every = when (m) { "carry" -> 20_000L; "sleep" -> 180_000L; "saver", "still" -> 120_000L; else -> 60_000L }
+        val req = LocationRequest.Builder(if (m == "saver" || m == "still" || m == "sleep") Priority.PRIORITY_BALANCED_POWER_ACCURACY else Priority.PRIORITY_HIGH_ACCURACY, every)
+            .setMinUpdateIntervalMillis(when (m) { "carry" -> 10_000L; "sleep" -> 120_000L; "saver", "still" -> 60_000L; else -> 30_000L })
+            .setMinUpdateDistanceMeters(when (m) { "carry", "online" -> 0f; "saver" -> 100f; "sleep" -> 150f; else -> 50f })   // online: readings arrive so standing still can be noticed
             .setMaxUpdateDelayMillis(every).build()
         try { fused.requestLocationUpdates(req, cb, Looper.getMainLooper()) } catch (e: SecurityException) { stopSelf() }
         handler.removeCallbacks(beat); handler.postDelayed(beat, 60_000L)
@@ -279,16 +342,27 @@ class LocationService : Service() {
     private val beat = object : Runnable {
         override fun run() {
             val l = lastFix
-            val gap = if (mode == "saver" || mode == "still") 115_000L else 55_000L
-            if (l != null && System.currentTimeMillis() - Store.lastSent(this@LocationService) > gap) send(l)
+            val gap = if (mode == "sleep") 590_000L else if (mode == "saver" || mode == "still") 115_000L else 55_000L
+            if (l != null && System.currentTimeMillis() - Store.lastSent(this@LocationService) > gap) send(l, true)
+            try { Meter.tick(this@LocationService, if (Store.carrying(this@LocationService)) "carry" else if (Store.awake(this@LocationService)) "on" else "off") } catch (e: Exception) {}
             handler.postDelayed(this, 60_000L)
         }
     }
 
-    private fun send(l: Location) {
+    private var sentAt: Location? = null
+    private fun send(l: Location, beat: Boolean = false) {
         val tok = Store.token(this)
         if (tok.isEmpty()) { stopSelf(); return }
-        Store.setLastSent(this, System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        if (!beat && Store.sleepOn(this)) {
+            // update 817: asleep – send only after a move of 150 m (the 10-minute "still here" send comes from the beat)
+            val a = sentAt
+            if (mode == "sleep" && a != null && a.distanceTo(l) < 150f) return
+            // update 817: carrying – a reading every 20 s is kept and the readings go together once a minute (one radio wake instead of three)
+            if (mode == "carry" && now - Store.lastSent(this) < 55_000L) { Trail.add(this, l.latitude, l.longitude, if (l.time > 0) l.time else now); return }
+        }
+        sentAt = l
+        Store.setLastSent(this, now)
         thread {
             val code = Net.post(this, "/delivery-man/record-location-data", mapOf("token" to tok, "latitude" to "%.6f".format(Locale.US, l.latitude),
                 "longitude" to "%.6f".format(Locale.US, l.longitude), "location" to ""))
@@ -328,13 +402,15 @@ class LocationService : Service() {
         val open = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
         val last = Store.lastSent(this)
         val txt = (if (last > 0) "Sharing location · last sent " + SimpleDateFormat("h:mm a", Locale.US).format(Date(last)) else "Sharing your location with dispatch") +
-            (if (mode == "saver") " · battery saver" else "")
+            (if (mode == "saver") " · battery saver" else if (mode == "sleep") " · Sleep Mode, wakes for new orders" else "")
         return NotificationCompat.Builder(this, Channels.DUTY).setSmallIcon(R.drawable.ic_stat).setColor(0xFFCE0E2D.toInt())
             .setContentTitle(if (Store.carrying(this)) "Zarrasha Rider · On delivery" else "Zarrasha Rider · Online").setContentText(txt)
             .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(open).setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE).build()
     }
 
     override fun onDestroy() {
+        if (me === this) me = null
+        try { Meter.send(this, true) } catch (e: Exception) {}   // update 817: rider went offline – send this part of the hour
         try { fused.removeLocationUpdates(cb) } catch (e: Exception) {}
         handler.removeCallbacks(beat)
         try { unregisterReceiver(gpsWatch) } catch (e: Exception) {}

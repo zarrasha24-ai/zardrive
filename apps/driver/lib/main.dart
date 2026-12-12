@@ -196,7 +196,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       food.setMethodCallHandler((c) async { if (c.method == 'resumed') { await _natToPage(); await _toPage('window.ZRNativeChanged && window.ZRNativeChanged()'); _sbCheck(); } return null; });
       food.invokeMethod('init', {'base': foodBase, 'push': Push.on}).catchError((_) {});
       _natT = Timer.periodic(const Duration(seconds: 30), (_) => _natToPage());   // update 677 (765: every 30 s to save battery; the page still hears at once on resume)
-      _sbT = Timer.periodic(const Duration(minutes: 10), (_) => _sbCheck());
+      _sbT = Timer.periodic(const Duration(hours: 6), (_) => _sbCheck());   // update 817 (battery): every 6 h; also on every app open
       Future.delayed(const Duration(seconds: 8), _sbCheck);
     }
     // fingerprint / face unlock: the page's Settings switch talks to the app here
@@ -344,6 +344,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         case 'f_hello': await _natToPage(); break;
         case 'f_restart': await food.invokeMethod('restart'); break;   // Update Ready · Restart Now
         case 'f_update': await _sbCheck(); break;
+        case 'f_sleep': await food.invokeMethod('sleep', {'on': n(m['on']), 'freeze': n(m['freeze'])}); break;   // update 817 Sleep Mode
+        case 'f_idle': await food.invokeMethod('idle', {'on': n(m['on'])}); break;   // update 817 Screen Saver = asleep while open
         case 'f_stopring': await food.invokeMethod('stopRing'); break;   // owner (4 Dec 2026): Skip / Accept / any tap in the app stops the phone ringing (published to live)
       }
     } catch (_) { /* the phone could not do it; the page carries on */ }

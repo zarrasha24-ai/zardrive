@@ -127,6 +127,15 @@ class MainActivity : FlutterFragmentActivity() {
                     res.success(null)
                 }
                 // owner (4 Dec 2026: "when I press Skip it is still ringing"): the rider answered in the app, so the ringing order and ride alerts stop
+                // update 817: Sleep Mode on/off from admin (through the rider page); freeze = 0 while SOS is on
+                "sleep" -> { Store.setSleep(a, (call.argument<Int>("on") ?: 0) == 1, (call.argument<Int>("freeze") ?: 1) == 1); LocationService.refresh(a); res.success(null) }
+                // update 817: Screen Saver on (idle) → lowest brightness and Sleep Mode; a tap wakes (idle 0) → normal brightness
+                "idle" -> {
+                    val on = (call.argument<Int>("on") ?: 0) == 1 && Store.sleepOn(a)
+                    Store.setIdle(a, on); LocationService.refresh(a)
+                    try { val lp = window.attributes; lp.screenBrightness = if (on) 0.01f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE; window.attributes = lp } catch (e: Throwable) {}
+                    res.success(null)
+                }
                 "stopRing" -> { stopRings("stopped by answer"); res.success(null) }   // update 600 / 608
                 "background" -> { moveTaskToBack(true); res.success(null) }   // back on the main screen: keep running (duty continues)
                 // owner (3 Dec 2026): "Update Ready · Restart Now" — a fresh start applies the downloaded Shorebird patch; duty and location come back on open
@@ -145,16 +154,30 @@ class MainActivity : FlutterFragmentActivity() {
 
     // update 614 (owner, 5 Dec 2026: "the screen does not lock while the app is open"): when the rider leaves the app or the screen goes off,
     // the app no longer shows over the lock screen, so the power button always locks the phone.
+    // update 817 (owner, 12 Dec 2026: "put on sleep if no delivery, just wake up when order comes"): with Sleep Mode on, the web screens are
+    // frozen while the app is off the screen (no timers, no page work at all); the phone's own order alert and ring do not need them.
+    // Opening the app (or the ringing alert opening it) wakes them at once. pauseTimers() acts on every web view of the app.
+    private var wv: android.webkit.WebView? = null
+    private fun web(): android.webkit.WebView? = try { wv ?: android.webkit.WebView(this).also { wv = it } } catch (e: Throwable) { null }
+    private var frozen = false
+
     override fun onPause() {
         super.onPause()
+        Store.setFg(this, false); LocationService.refresh(this)
+        if (Store.sleepOn(this) && Store.freezeOk(this) && Store.token(this).isNotEmpty()) { try { web()?.pauseTimers(); frozen = true } catch (e: Throwable) {} }
         try {
             if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(false); setTurnScreenOn(false) }
             else { @Suppress("DEPRECATION") window.clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON) }
         } catch (e: Throwable) {}
     }
 
+    override fun onDestroy() { try { wv?.resumeTimers(); wv?.destroy() } catch (e: Throwable) {}; wv = null; super.onDestroy() }
+
     override fun onResume() {
         super.onResume()
+        Store.setFg(this, true); Store.setIdle(this, false)
+        try { val lp = window.attributes; if (lp.screenBrightness >= 0f) { lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE; window.attributes = lp } } catch (e: Throwable) {}
+        if (frozen) { try { web()?.resumeTimers() } catch (e: Throwable) {}; frozen = false }
         LocationService.sync(this)
         try { ch?.invokeMethod("resumed", null) } catch (e: Exception) {}
         if (alertOpen) alertOpen = false else if (RingPlayer.ringing()) stopRings("stopped by app open")   // update 608
