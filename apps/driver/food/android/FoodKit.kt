@@ -458,11 +458,15 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
         val ride = type == "request" || type == "call" || resv   // ride requests, ZarRide calls and new Advance Bookings; other trip news uses the order sound
         val ring = ride || type in setOf("new", "offer", "test", "assigned", "open") ||
             Regex("new order|open order|new ride", RegexOption.IGNORE_CASE).containsMatchIn(title)
-        val channel = when { ride -> Channels.RIDES2; ring -> Channels.FOOD2; else -> Channels.ORDERS }   // update 603: Zarrasha ring channels
+        // update 823 (owner, 12 Dec 2026: "SOS on sleep, wake on click; server sends"): SOS alerts from other riders use the loud Important Alerts channel
+        val sos = type == "sos"
+        val channel = when { ride -> Channels.RIDES2; ring -> Channels.FOOD2; sos -> Channels.ALERTS; else -> Channels.ORDERS }   // update 603: Zarrasha ring channels
         val key = d["trip"] ?: d["order_id"] ?: d["res"]?.let { "res$it" } ?: title
         val id = 7000 + (key.hashCode() and 0xFFFF)
-        val open = PendingIntent.getActivity(this, id, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val sosId = d["sos_id"] ?: ""
+        // update 823: tapping an SOS alert opens the SOS screen (it wakes there)
+        val open = PendingIntent.getActivity(this, id, Intent(this, MainActivity::class.java).apply { if (sos && Regex("^[0-9]{1,12}$").matches(sosId)) putExtra("zr_act", "sos").putExtra("zr_trip", sosId) }
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val b = NotificationCompat.Builder(this, channel).setSmallIcon(R.drawable.ic_stat).setColor(0xFFCE0E2D.toInt())
             .setContentTitle(title).setContentText(body).setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_MAX).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -608,7 +612,7 @@ class RingAction : BroadcastReceiver() {
 /** Update 610: Accept or Open Order pressed on the alert. Kept for 90 seconds; the rider page reads it from the app status and acts once. */
 object AlertAct {
     fun set(c: Context, kind: String, trip: String) {
-        if (!Regex("^(accept|open|res)$").matches(kind) || !Regex("^[0-9]{1,12}$").matches(trip)) return
+        if (!Regex("^(accept|open|res|sos)$").matches(kind) || !Regex("^[0-9]{1,12}$").matches(trip)) return
         c.getSharedPreferences("zr", Context.MODE_PRIVATE).edit().putString("alertAct", kind + ":" + trip + ":" + System.currentTimeMillis()).apply()
     }
     fun get(c: Context): String {
