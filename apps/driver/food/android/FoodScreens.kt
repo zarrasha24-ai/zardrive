@@ -193,7 +193,7 @@ class PhoneCheckActivity : ComponentActivity() {
                 col.addView(Ui.button(this, r.fix) { r.open() }, Ui.lp(top = Ui.dp(this, 6)))
             }
         }
-        col.addView(Ui.button(this, if (after) "Open Zarrasha Rider" else "Done", primary = bad.isEmpty()) {
+        col.addView(Ui.button(this, if (after) "Open ZarRide Driver App" else "Done", primary = bad.isEmpty()) {
             if (after) startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
             finish()
         }, Ui.lp(top = Ui.dp(this, 18)))
@@ -313,9 +313,9 @@ class SetupActivity : ComponentActivity() {
  */
 object LocNotice {
     const val TITLE = "Allow Location During Duty Time"   // owner wording, 8 Dec 2026
-    const val TEXT = "Zarrasha Rider collects your location to send you orders and rides near you, show customers and Zarrasha Support where you are on a trip, and share your live place if you press SOS. This happens even when the app is closed or not in use, but only during your duty time, while you are Online. Your location is never sold, never shared or used for adverts, and never collected after you go Offline."
-    /** The notice names the app as it is installed (Zarrasha Rider, or ZarRide Driver on Google Play). */
-    fun text(c: android.content.Context): String = TEXT.replace("Zarrasha Rider", c.applicationInfo.loadLabel(c.packageManager).toString())
+    const val TEXT = "ZarRide Driver App collects your location to send you orders and rides near you, show customers and Zarrasha Support where you are on a trip, and share your live place if you press SOS. This happens even when the app is closed or not in use, but only during your duty time, while you are Online. Your location is never sold, never shared or used for adverts, and never collected after you go Offline."
+    /** The notice names the app as it is installed (ZarRide Driver App, or ZarRide Driver on Google Play). */
+    fun text(c: android.content.Context): String = TEXT.replace("ZarRide Driver App", c.applicationInfo.loadLabel(c.packageManager).toString())
     fun add(a: android.app.Activity, col: LinearLayout, how: Boolean = true) {
         val d = { v: Int -> Ui.dp(a, v) }
         val card = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; background = Ui.round(Color.WHITE, d(14), d(1)); setPadding(d(14), d(12), d(14), d(12)) }
