@@ -404,7 +404,7 @@ class LocationService : Service() {
         val txt = (if (last > 0) "Sharing location · last sent " + SimpleDateFormat("h:mm a", Locale.US).format(Date(last)) else "Sharing your location with dispatch") +
             (if (mode == "saver") " · battery saver" else if (mode == "sleep") " · Sleep Mode, wakes for new orders" else "")
         return NotificationCompat.Builder(this, Channels.DUTY).setSmallIcon(R.drawable.ic_stat).setColor(0xFFCE0E2D.toInt())
-            .setContentTitle(if (Store.carrying(this)) "Zarrasha Rider · On delivery" else "Zarrasha Rider · Online").setContentText(txt)
+            .setContentTitle(if (Store.carrying(this)) "ZarRide Driver App · On delivery" else "ZarRide Driver App · Online").setContentText(txt)
             .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(open).setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE).build()
     }
 
