@@ -27,6 +27,7 @@ jobs:
               defines: '--build-name=2.1.0 --dart-define=FOOD=1 --dart-define=FOOD_BASE=https://admin.zarrasha.com/beta --dart-define=START_URL=https://admin.zarrasha.com/beta/rider/?app=native --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Driver App" --dart-define=BRAND_COLOR=4291367698 --dart-define=FB_SENDER=1019886909408 --dart-define=FB_PROJECT=zarrasha-a6e5c' }
           # update 607 (owner, 5 Dec 2026): the BETA app is registered in Firebase project zarrasha (com.zarrasha.rider.beta), so beta riders get pushes and rings too
           # update 864 (owner, 13 Dec 2026: "name should be ZarRide Driver App"): rider beta and live apps are named ZarRide Driver App
+          # update 865 (owner said Publish, 13 Dec 2026): live ZarRide Driver App APK built from this name change
           # LIVE (owner, 2 Dec 2026: "create for live as well"): same app id and test key as the Kotlin Zarrasha Rider app on riders' phones,
           # opens admin.zarrasha.com/rider/. The APK waits on its own release page; riders get the link only after the owner's "publish".
           # Order alerts: Firebase project of the Kotlin app; on only when the owner adds the repo secret FIREBASE_FOOD_API_KEY.
