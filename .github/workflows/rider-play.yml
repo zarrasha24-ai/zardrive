@@ -40,7 +40,7 @@ jobs:
         env:
           GOOGLE_MAPS_KEY: ${{ secrets.GOOGLE_MAPS_KEY }}
           FOOD: '1'
-        run: python3 apps/tools/brand.py driver "ZarRide Driver" "com.zarrasha.rider.app"
+        run: python3 apps/tools/brand.py driver "ZarRide Driver App" "com.zarrasha.rider.app"   # update 836g: same name as the riders' app
       - name: Sign the Play bundle with the upload key (not the public test key)
         run: |
           python3 - <<'PY'
@@ -57,9 +57,15 @@ jobs:
           PY
       - name: Shorebird app id file (an asset the app reads)
         run: cp apps/driver/shorebird-live.yaml apps/driver/shorebird.yaml
+      # update 836g (owner, 13 Dec 2026: "only single app for all one app"): the Play app is a Shorebird release of the same live app,
+      # so every silent update ([patch] [rider-live]) reaches Play phones too
+      - uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
       - name: Build the Play bundle (.aab)
         working-directory: apps/driver
         env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
           ZR_KEY_PASS: ${{ secrets.ZARRIDE_KEY_PASS }}
           FB_KEY: ${{ secrets.FIREBASE_FOOD_API_KEY }}
           HAS_GMAP: ${{ secrets.GOOGLE_MAPS_KEY != '' && '1' || '0' }}
@@ -67,15 +73,15 @@ jobs:
           flutter pub get
           BN=$((5000 + ${{ github.run_number }}))
           echo "versionCode $BN"
-          flutter build appbundle --release --build-number=$BN --build-name=2.1.0 --dart-define=FOOD=1 --dart-define=FOOD_BASE=https://admin.zarrasha.com \
-            --dart-define=START_URL=https://admin.zarrasha.com/rider/?app=native --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Driver" \
+          shorebird release android --artifact aab --build-number=$BN --build-name=2.1.0 --dart-define=FOOD=1 --dart-define=FOOD_BASE=https://admin.zarrasha.com \
+            --dart-define=START_URL=https://admin.zarrasha.com/rider/?app=native --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Driver App" \
             --dart-define=BRAND_COLOR=4291367698 --dart-define=FB_SENDER=1019886909408 --dart-define=FB_PROJECT=zarrasha-a6e5c \
             --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=1:1019886909408:android:d8c804fa57fd34d9015d85
-          cp build/app/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/ZarRide-Driver-Play-2.1.0-$BN.aab"
+          cp build/app/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/ZarRide-Driver-App-Play-2.1.0-$BN.aab"
           echo "BN=$BN" >> "$GITHUB_ENV"
       - name: Check the bundle (package, version, permissions, signer)
         run: |
-          A=$(ls ZarRide-Driver-Play-*.aab)
+          A=$(ls ZarRide-Driver-App-Play-*.aab)
           ls -la "$A"
           keytool -printcert -jarfile "$A" | grep -E "Owner|SHA1|SHA256" | head -4 || true
           unzip -p "$A" base/manifest/AndroidManifest.xml > /dev/null && echo "manifest present"
@@ -83,7 +89,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: rider-play
-          name: ZarRide Driver for Google Play (.aab)
+          name: ZarRide Driver App for Google Play (.aab)
           prerelease: true
-          files: ZarRide-Driver-Play-*.aab
+          files: ZarRide-Driver-App-Play-*.aab
           body: "ZarRide Driver (the Zarrasha Rider app) for Google Play, new listing com.zarrasha.rider.app (owner, 11 Dec 2026). Upload this .aab in Play Console (Internal testing first). Signed with the ZarRide upload key; Play signs the installed app with its own key, so riders who have the APK install the Play version after removing the APK. Same app and live settings as the riders' APK."
