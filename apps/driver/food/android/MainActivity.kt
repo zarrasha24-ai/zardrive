@@ -136,6 +136,7 @@ class MainActivity : FlutterFragmentActivity() {
                     try { val lp = window.attributes; lp.screenBrightness = if (on) 0.01f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE; window.attributes = lp } catch (e: Throwable) {}
                     res.success(null)
                 }
+                "fix" -> fix(res)   // update 836y: the phone's own GPS reading for the trip screens, with the fake-location flag
                 "stopRing" -> { stopRings("stopped by answer"); res.success(null) }   // update 600 / 608
                 "background" -> { moveTaskToBack(true); res.success(null) }   // back on the main screen: keep running (duty continues)
                 // owner (3 Dec 2026): "Update Ready · Restart Now" — a fresh start applies the downloaded Shorebird patch; duty and location come back on open
@@ -150,6 +151,28 @@ class MainActivity : FlutterFragmentActivity() {
                 else -> res.notImplemented()
             }
         }
+    }
+
+    // update 836y (owner, 14 Dec 2026: a rider's phone reported a place 40-60 km away): one fresh high-accuracy reading from Google's
+    // location service, with whether it comes from a fake-location (mock) app. The trip screens do not use or save a fake reading.
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun fix(res: MethodChannel.Result) {
+        var done = false
+        val reply = { s: String -> if (!done) { done = true; try { res.success(s) } catch (e: Exception) {} } }
+        if (!Phone.location(this)) { reply("{\"err\":\"perm\"}"); return }
+        try {
+            com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(this)
+                .getCurrentLocation(com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, com.google.android.gms.tasks.CancellationTokenSource().token)
+                .addOnSuccessListener { l ->
+                    if (l == null) reply("{\"err\":\"none\"}")
+                    else {
+                        @Suppress("DEPRECATION") val mock = if (android.os.Build.VERSION.SDK_INT >= 31) l.isMock else l.isFromMockProvider
+                        reply(org.json.JSONObject().put("lat", l.latitude).put("lng", l.longitude).put("acc", l.accuracy.toDouble())
+                            .put("mock", mock).put("age", (System.currentTimeMillis() - l.time) / 1000).toString())
+                    }
+                }
+                .addOnFailureListener { reply("{\"err\":\"fail\"}") }
+        } catch (e: Exception) { reply("{\"err\":\"fail\"}") }
     }
 
     // update 614 (owner, 5 Dec 2026: "the screen does not lock while the app is open"): when the rider leaves the app or the screen goes off,

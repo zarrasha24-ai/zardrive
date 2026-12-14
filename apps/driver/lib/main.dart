@@ -301,7 +301,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (!foodApp) return;
     final st = await _nat('status'), dev = await _nat('device');
     // battery saver flag for every screen (the ZarRide trip map follows less often below 20 % battery)
-    await _toPage('window.zrSaver = ${st['saver'] == true}; window.zrNatSet && window.zrNatSet(${jsonEncode({'st': st, 'dev': dev, 'ver': st['version'] ?? ''})})');
+    await _toPage('window.zrHasFix = true; window.zrSaver = ${st['saver'] == true}; window.zrNatSet && window.zrNatSet(${jsonEncode({'st': st, 'dev': dev, 'ver': st['version'] ?? ''})})');
     _pushInfo();
   }
   // ---- Shorebird (owner, 3 Dec 2026: "check why Shorebird is not pushing the update"): the rider app keeps running for duty, so a downloaded
@@ -346,6 +346,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         case 'f_update': await _sbCheck(); break;
         case 'f_sleep': await food.invokeMethod('sleep', {'on': n(m['on']), 'freeze': n(m['freeze'])}); break;   // update 817 Sleep Mode
         case 'f_idle': await food.invokeMethod('idle', {'on': n(m['on'])}); break;   // update 817 Screen Saver = asleep while open
+        case 'f_fix':   // update 836y: the phone's own GPS reading (with the fake-location flag) for the trip screens
+          final r = await food.invokeMethod<String>('fix');
+          if (r != null && r.startsWith('{')) await _toPage('window.zrNatFix && window.zrNatFix($r)');
+          break;
         case 'f_stopring': await food.invokeMethod('stopRing'); break;   // owner (4 Dec 2026): Skip / Accept / any tap in the app stops the phone ringing (published to live)
       }
     } catch (_) { /* the phone could not do it; the page carries on */ }
