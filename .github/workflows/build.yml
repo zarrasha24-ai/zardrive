@@ -160,6 +160,9 @@ jobs:
         run: |
           cp apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk ${{ matrix.apk }}.apk
           cp apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk ${{ matrix.apk }}-old-phones.apk
+          # update 836m (owner, 14 Dec 2026: "why showing Zarrasha Rider Flutter, why not driver"): the rider app download is also named ZarRide Driver App
+          if [ "${{ matrix.tag }}" = rider-live ]; then cp ${{ matrix.apk }}.apk ZarRide-Driver-App.apk; cp ${{ matrix.apk }}-old-phones.apk ZarRide-Driver-App-old-phones.apk; fi
+          if [ "${{ matrix.tag }}" = rider-beta ]; then cp ${{ matrix.apk }}.apk ZarRide-Driver-App-BETA.apk; cp ${{ matrix.apk }}-old-phones.apk ZarRide-Driver-App-BETA-old-phones.apk; fi
           ls -la *.apk
       - name: Put the APK on its release
         # the live pilot apps are published only on the owner's "publish" (a commit message with [pilot]); beta and test apps every push
@@ -173,6 +176,7 @@ jobs:
           files: |
             ${{ matrix.apk }}.apk
             ${{ matrix.apk }}-old-phones.apk
+            ZarRide-Driver-App*.apk
 
   gateway:
     # update 501: ZarRide Gateway (Missed-Call Ride): a small Android app for one spare phone with the Zarrasha SIM. Not for Play (it reads calls and texts).
