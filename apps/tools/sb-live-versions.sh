@@ -14,4 +14,7 @@ fi
 # Play bundles made as Shorebird releases are named ZarRide-Driver-App-Play-<name>-<code>.aab
 P=$(gh api repos/$R/releases/tags/rider-play -q '.assets[].name' 2>/dev/null | sed -n 's/^ZarRide-Driver-App-Play-\(.*\)-\([0-9]*\)\.aab$/\1+\2/p' | sort -t+ -k2 -n | tail -1)
 [ -n "$P" ] && echo "$P"
+# update 836o (owner, 14 Dec 2026: "higher version"): riders still on the 13 Dec app (2.1.0, build 149) keep getting silent updates
+# until they install 2.2.0
+echo "2.1.0+149"
 rm -rf "$T"; true
