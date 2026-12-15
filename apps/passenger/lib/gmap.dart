@@ -181,7 +181,7 @@ Future<BitmapDescriptor> _veh(String kind) async {
   }
   final img = await rec.endRecording().toImage(s.toInt(), s.toInt());
   final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
-  final d = BitmapDescriptor.bytes(bytes!.buffer.asUint8List(), width: size, height: size);
+  final d = BitmapDescriptor.bytes(bytes!.buffer.asUint8List(), width: 50, height: 50);   // update 839 (owner: car a little bigger and more visible): shown at 50 instead of 40
   _icons[key] = d;
   return d;
 }
