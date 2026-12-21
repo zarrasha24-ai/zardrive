@@ -157,6 +157,10 @@ object Meter {
             if (pu > 0 && uah in 1 until pu) e.putLong("ua_$ps", pr.getLong("ua_$ps", 0L) + (pu - uah))
             val pp = pr.getInt("pct", -1)
             if (pp in 0..100 && pct < pp) e.putInt("pc_$ps", pr.getInt("pc_$ps", 0) + (pp - pct))
+        } else if (pt > 0 && (charging || pr.getBoolean("ch", false)) && now - pt in 1..900_000L && ps in ST) {
+            // update mtr1 (owner, 21 Dec 2026 "go meter fix"): time on the charger is counted apart (not as use), so drivers who keep
+            // the phone on a charger still send a report and admin sees how long phones were charging
+            e.putLong("cg_$ps", pr.getLong("cg_$ps", 0L) + (now - pt))
         }
         if (pr.getLong("since", 0L) == 0L) e.putLong("since", now)
         e.putLong("t", now).putString("st", st).putInt("uah", uah).putInt("pct", pct).putBoolean("ch", charging).apply()
@@ -165,19 +169,19 @@ object Meter {
     /** Sends the totals (hourly, or when the rider goes offline). Kept for the next try if the phone has no internet, up to 6 hours. */
     fun send(c: Context, last: Boolean) {
         val pr = p(c); val tok = Store.token(c); if (tok.isEmpty()) return
-        val ms = ST.sumOf { pr.getLong("ms_$it", 0L) }
+        val ms = ST.sumOf { pr.getLong("ms_$it", 0L) + pr.getLong("cg_$it", 0L) }   // update mtr1: charging time counts toward sending
         if (ms < (if (last) 300_000L else 600_000L)) { if (System.currentTimeMillis() - pr.getLong("since", 0L) > 21_600_000L) reset(c); return }
         val f = mutableMapOf("token" to tok, "sleep" to (if (Store.sleepOn(c)) "1" else "0"), "model" to (Build.MANUFACTURER + " " + Build.MODEL).take(60),
             "app" to Phone.version(c), "since" to (pr.getLong("since", 0L) / 1000).toString(), "level" to Phone.charge(c).first.toString())
-        for (s in ST) { f["sec_$s"] = (pr.getLong("ms_$s", 0L) / 1000).toString(); f["uah_$s"] = pr.getLong("ua_$s", 0L).toString(); f["pct_$s"] = pr.getInt("pc_$s", 0).toString() }
-        val snap = ST.associateWith { pr.getLong("ms_$it", 0L) }
+        for (s in ST) { f["sec_$s"] = (pr.getLong("ms_$s", 0L) / 1000).toString(); f["uah_$s"] = pr.getLong("ua_$s", 0L).toString(); f["pct_$s"] = pr.getInt("pc_$s", 0).toString(); f["chg_$s"] = (pr.getLong("cg_$s", 0L) / 1000).toString() }
+        val snap = ST.associateWith { pr.getLong("ms_$it", 0L) + pr.getLong("cg_$it", 0L) }
         thread {
             val code = Net.post(c, "/zr-rider/battery", f)
-            if (code in 200..299 || code == 422) synchronized(this) { if (ST.all { pr.getLong("ms_$it", 0L) == snap[it] }) reset(c) }
+            if (code in 200..299 || code == 422) synchronized(this) { if (ST.all { pr.getLong("ms_$it", 0L) + pr.getLong("cg_$it", 0L) == snap[it] }) reset(c) }
             else if (System.currentTimeMillis() - pr.getLong("since", 0L) > 21_600_000L) synchronized(this) { reset(c) }
         }
     }
-    private fun reset(c: Context) { val e = p(c).edit(); for (s in ST) { e.remove("ms_$s"); e.remove("ua_$s"); e.remove("pc_$s") }; e.putLong("since", System.currentTimeMillis()).apply() }
+    private fun reset(c: Context) { val e = p(c).edit(); for (s in ST) { e.remove("ms_$s"); e.remove("ua_$s"); e.remove("pc_$s"); e.remove("cg_$s") }; e.putLong("since", System.currentTimeMillis()).apply() }
 }
 
 /** What the phone allows right now (used by setup, phone check and the web app). */
