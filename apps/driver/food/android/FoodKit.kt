@@ -346,7 +346,7 @@ class LocationService : Service() {
     private val beat = object : Runnable {
         override fun run() {
             val l = lastFix
-            val gap = if (mode == "sleep") 590_000L else if (mode == "saver" || mode == "still") 115_000L else 55_000L
+            val gap = if (mode == "sleep") 230_000L /* update stl1 (owner 23 Dec 2026: "still here"): every ~4 min (was ~10), so ZarRide never counts a still, waiting driver as lost */ else if (mode == "saver" || mode == "still") 115_000L else 55_000L
             if (l != null && System.currentTimeMillis() - Store.lastSent(this@LocationService) > gap) send(l, true)
             try { Meter.tick(this@LocationService, if (Store.carrying(this@LocationService)) "carry" else if (Store.awake(this@LocationService)) "on" else "off") } catch (e: Exception) {}
             handler.postDelayed(this, 60_000L)
@@ -359,7 +359,7 @@ class LocationService : Service() {
         if (tok.isEmpty()) { stopSelf(); return }
         val now = System.currentTimeMillis()
         if (!beat && Store.sleepOn(this)) {
-            // update 817: asleep – send only after a move of 150 m (the 10-minute "still here" send comes from the beat)
+            // update 817: asleep – send only after a move of 150 m (the "still here" send, every ~4 minutes, comes from the beat)
             val a = sentAt
             if (mode == "sleep" && a != null && a.distanceTo(l) < 150f) return
             // update 817: carrying – a reading every 20 s is kept and the readings go together once a minute (one radio wake instead of three)
