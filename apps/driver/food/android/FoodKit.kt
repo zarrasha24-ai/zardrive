@@ -39,6 +39,7 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.CancellationTokenSource
 import java.io.DataOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -133,6 +134,9 @@ object Store {
     fun setIdle(c: Context, on: Boolean) = p(c).edit().putBoolean("idle", on).apply()
     /** The rider is looking at the app: on the screen and not idle. */
     fun awake(c: Context) = fg(c) && !idle(c)
+    // update lmd1 (owner 23 Dec 2026): car drivers send the location every 7 s while online (bikes and food keep the battery saver)
+    fun locStd(c: Context) = p(c).getBoolean("locStd", false)
+    fun setLocStd(c: Context, on: Boolean) = p(c).edit().putBoolean("locStd", on).apply()
 }
 
 /**
@@ -326,17 +330,18 @@ class LocationService : Service() {
     private fun request() {
         val carrying = Store.carrying(this)
         val saver = !carrying && Phone.saver(this)
+        val std = !carrying && !saver && Store.locStd(this)   // update lmd1: car, online – every 7 s, no sleep
         // update 817 Sleep Mode: Online, carrying nothing, app off the screen → GPS sleeps (Wi-Fi / mobile tower location every 3 minutes, wakes after 150 m)
-        val sleeping = !carrying && Store.sleepOn(this) && !Store.awake(this)
-        val m = if (carrying) "carry" else if (sleeping) "sleep" else if (saver) "saver" else if (stillCount >= 3) "still" else "online"
+        val sleeping = !carrying && !std && Store.sleepOn(this) && !Store.awake(this)
+        val m = if (carrying) "carry" else if (sleeping) "sleep" else if (saver) "saver" else if (std) "std" else if (stillCount >= 3) "still" else "online"
         if (mode == m) return
         mode = m
         try { fused.removeLocationUpdates(cb) } catch (e: Exception) {}
         if (carrying) stillCount = 0
-        val every = when (m) { "carry" -> 20_000L; "sleep" -> 180_000L; "saver", "still" -> 120_000L; else -> 60_000L }
+        val every = when (m) { "std" -> 7_000L; "carry" -> 20_000L; "sleep" -> 180_000L; "saver", "still" -> 120_000L; else -> 60_000L }
         val req = LocationRequest.Builder(if (m == "saver" || m == "still" || m == "sleep") Priority.PRIORITY_BALANCED_POWER_ACCURACY else Priority.PRIORITY_HIGH_ACCURACY, every)
-            .setMinUpdateIntervalMillis(when (m) { "carry" -> 10_000L; "sleep" -> 120_000L; "saver", "still" -> 60_000L; else -> 30_000L })
-            .setMinUpdateDistanceMeters(when (m) { "carry", "online" -> 0f; "saver" -> 100f; "sleep" -> 150f; else -> 50f })   // online: readings arrive so standing still can be noticed
+            .setMinUpdateIntervalMillis(when (m) { "std" -> 5_000L; "carry" -> 10_000L; "sleep" -> 120_000L; "saver", "still" -> 60_000L; else -> 30_000L })
+            .setMinUpdateDistanceMeters(when (m) { "std", "carry", "online" -> 0f; "saver" -> 100f; "sleep" -> 150f; else -> 50f })   // online: readings arrive so standing still can be noticed
             .setMaxUpdateDelayMillis(every).build()
         try { fused.requestLocationUpdates(req, cb, Looper.getMainLooper()) } catch (e: SecurityException) { stopSelf() }
         handler.removeCallbacks(beat); handler.postDelayed(beat, 60_000L)
@@ -369,7 +374,7 @@ class LocationService : Service() {
         Store.setLastSent(this, now)
         thread {
             val code = Net.post(this, "/delivery-man/record-location-data", mapOf("token" to tok, "latitude" to "%.6f".format(Locale.US, l.latitude),
-                "longitude" to "%.6f".format(Locale.US, l.longitude), "location" to ""))
+                "longitude" to "%.6f".format(Locale.US, l.longitude), "location" to "", "m" to (mode ?: "")))   // update lmd1: the mode goes with the location
             if (code == 401) { Store.clear(this); stopSelf() }
             else if (code < 0 || code >= 500) Trail.add(this, l.latitude, l.longitude, if (l.time > 0) l.time else System.currentTimeMillis())   // update 679: keep it for later
             else if (code in 200..299 && Trail.size(this) > 0) Trail.flush(this, tok)   // update 679: connection is back – send the kept points
@@ -464,6 +469,7 @@ class ZrPushService : io.flutter.plugins.firebase.messaging.FlutterFirebaseMessa
             Regex("new order|open order|new ride", RegexOption.IGNORE_CASE).containsMatchIn(title)
         // update 823 (owner, 12 Dec 2026: "SOS on sleep, wake on click; server sends"): SOS alerts from other riders use the loud Important Alerts channel
         val sos = type == "sos"
+        if (ring) FreshFix.now(this)   // update lmd1 (owner 23 Dec 2026): a new request or order → one fresh GPS reading sent at once
         val channel = when { ride -> Channels.RIDES2; ring -> Channels.FOOD2; sos -> Channels.ALERTS; else -> Channels.ORDERS }   // update 603: Zarrasha ring channels
         val key = d["trip"] ?: d["order_id"] ?: d["res"]?.let { "res$it" } ?: title
         val id = 7000 + (key.hashCode() and 0xFFFF)
@@ -623,5 +629,25 @@ object AlertAct {
         val v = c.getSharedPreferences("zr", Context.MODE_PRIVATE).getString("alertAct", "") ?: ""
         val at = v.substringAfterLast(":", "0").toLongOrNull() ?: 0L
         return if (v.isNotEmpty() && System.currentTimeMillis() - at < 90_000L) v else ""
+    }
+}
+
+
+/** update lmd1 (owner 23 Dec 2026: "when trip sent then location should be fresh and sync"): when a ride request or order rings, the phone takes one
+ *  fresh high-accuracy GPS reading and sends it at once, also from the battery saver, so the distance to the pick-up is right. At most every 15 s. */
+object FreshFix {
+    @Volatile private var at = 0L
+    @SuppressLint("MissingPermission")
+    fun now(c: Context) {
+        val n = System.currentTimeMillis(); if (n - at < 15_000L) return; at = n
+        val tok = Store.token(c); if (tok.isEmpty() || !Phone.location(c)) return
+        try {
+            LocationServices.getFusedLocationProviderClient(c).getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, CancellationTokenSource().token)
+                .addOnSuccessListener { l -> if (l != null) thread {
+                    Net.post(c, "/delivery-man/record-location-data", mapOf("token" to tok, "latitude" to "%.6f".format(Locale.US, l.latitude),
+                        "longitude" to "%.6f".format(Locale.US, l.longitude), "location" to "", "m" to "ring"))
+                    Store.setLastSent(c, System.currentTimeMillis())
+                } }
+        } catch (e: Exception) { }
     }
 }

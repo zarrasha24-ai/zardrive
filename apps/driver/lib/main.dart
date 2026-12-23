@@ -350,6 +350,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           final r = await food.invokeMethod<String>('fix');
           if (r != null && r.startsWith('{')) await _toPage('window.zrNatFix && window.zrNatFix($r)');
           break;
+        case 'f_locmode': await food.invokeMethod('locMode', {'std': n(m['std'])}); break;   // update lmd1: car drivers send the location every 7 s
         case 'f_stopring': await food.invokeMethod('stopRing'); break;   // owner (4 Dec 2026): Skip / Accept / any tap in the app stops the phone ringing (published to live)
       }
     } catch (_) { /* the phone could not do it; the page carries on */ }

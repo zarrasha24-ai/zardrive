@@ -136,6 +136,7 @@ class MainActivity : FlutterFragmentActivity() {
                     try { val lp = window.attributes; lp.screenBrightness = if (on) 0.01f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE; window.attributes = lp } catch (e: Throwable) {}
                     res.success(null)
                 }
+                "locMode" -> { Store.setLocStd(a, (call.argument<Int>("std") ?: 0) == 1); LocationService.refresh(a); res.success(null) }   // update lmd1: car = location every 7 s
                 "fix" -> fix(res)   // update 836y: the phone's own GPS reading for the trip screens, with the fake-location flag
                 "stopRing" -> { stopRings("stopped by answer"); res.success(null) }   // update 600 / 608
                 "background" -> { moveTaskToBack(true); res.success(null) }   // back on the main screen: keep running (duty continues)
