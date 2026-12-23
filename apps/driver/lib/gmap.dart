@@ -316,6 +316,7 @@ class _BaseMapState extends State<BaseMap> {
 
   @override
   void dispose() {
+    _glide?.cancel();   // update jrk1
     widget.bridge.scene.removeListener(_scene);
     widget.bridge.night.removeListener(_night);
     sub?.cancel();
@@ -325,6 +326,15 @@ class _BaseMapState extends State<BaseMap> {
   void _night() { if (mounted) setState(() {}); }
 
   String _lineKey = '';
+  // update jrk1 (owner 23 Dec 2026: "screen moves slowly with jerks on a trip"): the car pin slides to its new place and the camera
+  // glides for as long as the time between updates, so the map no longer goes move-stop-move.
+  Timer? _glide;
+  int _sceneAt = 0, _camAt = 0;
+  static int _gap(int last, int now) => last == 0 ? 900 : (now - last).clamp(400, 1300);
+  static double _m(LatLng a, LatLng b) {
+    final dy = (a.latitude - b.latitude) * 111320.0, dx = (a.longitude - b.longitude) * 111320.0 * math.cos(a.latitude * math.pi / 180);
+    return math.sqrt(dx * dx + dy * dy);
+  }
 
   Future<void> _scene() async {
     final v = ++ver;
@@ -335,7 +345,25 @@ class _BaseMapState extends State<BaseMap> {
     final key = jsonEncode([m['lines'], m['grey'], m['dots']]);
     final same = key == _lineKey;
     _lineKey = key;
-    setState(() { markers = mk; if (!same) lines = ls; });
+    final now = DateTime.now().millisecondsSinceEpoch, dur = _gap(_sceneAt, now); _sceneAt = now;   // update jrk1
+    _glide?.cancel();
+    Marker? car, was;
+    for (final x in mk) { if (x.zIndex == 3.0) { car = x; break; } }
+    if (car != null) { for (final x in markers) { if (x.markerId == car.markerId && x.zIndex == 3.0) { was = x; break; } } }
+    if (car != null && was != null && was.position != car.position && _m(was.position, car.position) < 250) {
+      final from = was.position, to = car.position, end = car, rest = mk.where((x) => x.markerId != end.markerId).toSet();
+      final t0 = now; const step = 66;   // about 15 moves a second
+      setState(() { markers = {...rest, end.copyWith(positionParam: from)}; if (!same) lines = ls; });
+      _glide = Timer.periodic(const Duration(milliseconds: step), (t) {
+        if (!mounted) { t.cancel(); return; }
+        final f = ((DateTime.now().millisecondsSinceEpoch - t0) / dur).clamp(0.0, 1.0);
+        final p = LatLng(from.latitude + (to.latitude - from.latitude) * f, from.longitude + (to.longitude - from.longitude) * f);
+        setState(() { markers = {...rest, end.copyWith(positionParam: p)}; });
+        if (f >= 1.0) t.cancel();
+      });
+    } else {
+      setState(() { markers = mk; if (!same) lines = ls; });
+    }
   }
 
   Future<void> _cmd(Map<String, dynamic> m) async {
@@ -346,7 +374,8 @@ class _BaseMapState extends State<BaseMap> {
       final z = GBridge._num(m['zoom'], 0);
       // update 489: turn-by-turn turns the map with the bike (bearing) and tilts it a little
       if (m['bearing'] != null) {
-        await ctl.animateCamera(CameraUpdate.newCameraPosition(CameraPosition(target: t, zoom: z > 0 ? z : pos.zoom, bearing: GBridge._num(m['bearing'], 0), tilt: GBridge._num(m['tilt'], 0).clamp(0, 45).toDouble())));
+        final now = DateTime.now().millisecondsSinceEpoch, d = _gap(_camAt, now); _camAt = now;   // update jrk1: one even glide until the next update
+        await ctl.animateCamera(CameraUpdate.newCameraPosition(CameraPosition(target: t, zoom: z > 0 ? z : pos.zoom, bearing: GBridge._num(m['bearing'], 0), tilt: GBridge._num(m['tilt'], 0).clamp(0, 45).toDouble())), duration: Duration(milliseconds: d));
       } else {
         await ctl.animateCamera(z > 0 ? CameraUpdate.newLatLngZoom(t, z) : CameraUpdate.newLatLng(t));
       }
