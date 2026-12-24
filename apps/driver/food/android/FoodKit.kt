@@ -367,9 +367,10 @@ class LocationService : Service() {
             // update 817: asleep – send only after a move of 150 m (the "still here" send, every ~4 minutes, comes from the beat)
             val a = sentAt
             if (mode == "sleep" && a != null && a.distanceTo(l) < 150f) return
-            // update 817: carrying – a reading every 20 s is kept and the readings go together once a minute (one radio wake instead of three)
-            if (mode == "carry" && now - Store.lastSent(this) < 55_000L) { Trail.add(this, l.latitude, l.longitude, if (l.time > 0) l.time else now); return }
         }
+        // update 817 / bty2 (owner 24 Dec 2026, "go 3 and 4"): carrying – a reading every 20 s is kept and the readings go together once a
+        // minute (one radio wake instead of three), now always, not only with Sleep Mode
+        if (!beat && mode == "carry" && now - Store.lastSent(this) < 55_000L) { Trail.add(this, l.latitude, l.longitude, if (l.time > 0) l.time else now); return }
         sentAt = l
         Store.setLastSent(this, now)
         thread {
@@ -381,15 +382,18 @@ class LocationService : Service() {
         }
         @Suppress("DEPRECATION")
         val mock = if (Build.VERSION.SDK_INT >= 31) l.isMock else l.isFromMockProvider
-        if (mock || System.currentTimeMillis() - lastPhone > 60_000L) phone(mock)
+        // update bty2 (owner 24 Dec 2026, "go 3 and 4"): phone status only when GPS, internet or carrying changes, or every 10 minutes (was every minute)
+        if (mock || phoneSig() != lastSig || System.currentTimeMillis() - lastPhone > 600_000L) phone(mock)
         try { NotificationManagerCompat.from(this).notify(DUTY_ID, dutyNotice()) } catch (e: SecurityException) {}
         request()
     }
 
     private var lastPhone = 0L
+    private var lastSig = ""
+    private fun phoneSig() = "${Phone.gps(this)}|${Phone.internet(this)}|${Store.carrying(this)}"
     private fun phone(mock: Boolean = false) {
         val tok = Store.token(this); if (tok.isEmpty()) return
-        lastPhone = System.currentTimeMillis()
+        lastPhone = System.currentTimeMillis(); lastSig = phoneSig()
         val gps = Phone.gps(this); val net = Phone.internet(this)
         thread { Net.post(this, "/zr-rider/phone", mapOf("token" to tok, "gps" to (if (gps) "1" else "0"), "net" to (if (net) "1" else "0"),
             "mock" to (if (mock) "1" else "0"), "carrying" to (if (Store.carrying(this)) "1" else "0"))) }
