@@ -125,6 +125,17 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   bool _isOurs(Uri u) => u.host == ourHost || (alsoHosts.isNotEmpty && alsoHosts.split(',').contains(u.host)) || u.host.endsWith('openstreetmap.org') || u.host == 'unpkg.com' || u.host.endsWith('googleapis.com') || u.host.endsWith('gstatic.com') || u.host.endsWith('google.com');
 
   Future<void> _openOutside(Uri u) async {
+    // update dop1 (owner, 26 Dec 2026): "Open ZarRide Driver App" opens the driver app when installed, otherwise downloads it
+    if (u.scheme == 'zarridedriver' && u.host == 'open') {
+      bool ok = false;
+      try { ok = await launchUrl(Uri(scheme: 'zarridedriver', host: 'open', queryParameters: {'to': 'apply'}), mode: LaunchMode.externalApplication); } catch (_) {}
+      final dl = Uri.tryParse(u.queryParameters['dl'] ?? '');
+      if (!ok && dl != null && dl.scheme == 'https' && dl.host == 'github.com' && dl.path.startsWith('/zarrasha24-ai/zardrive/releases/download/') && dl.path.endsWith('.apk')) {
+        ok = await launchUrl(dl, mode: LaunchMode.externalApplication);
+      }
+      if (!ok && mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open the ZarRide Driver App')));
+      return;
+    }
     if (!await launchUrl(u, mode: LaunchMode.externalApplication)) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open this link')));
     }
@@ -215,7 +226,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   Future<void> _start() async {
     try {
       final ua = await web.getUserAgent();
-      await web.setUserAgent('${ua ?? ''}${gmapOn ? ' ZRGMap/2' : ''} ZarRideApp/1'.trim());
+      await web.setUserAgent('${ua ?? ''}${gmapOn ? ' ZRGMap/2' : ''} ZarRideApp/1 ZRDrvOpen/1'.trim());   // update dop1: the page may use zarridedriver://open
     } catch (_) {}
     Uri first = Uri.parse(startUrl);
     try {
