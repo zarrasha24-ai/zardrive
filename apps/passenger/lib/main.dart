@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -177,8 +178,19 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (p is AndroidWebViewController) {
       p.setMediaPlaybackRequiresUserGesture(false);
       p.setTextZoom(100); // the phone's font size setting must not break the layout
-      // update 662 (owner, 6 Dec 2026: "strictly no access to gallery"): the app never opens the gallery or files
-      p.setOnShowFileSelector((params) async => <String>[]);
+      // update 662 (owner, 6 Dec 2026: "strictly no access to gallery"): the app never opens the gallery or files —
+      // update apl4 (owner, 26 Dec 2026): except a car owner's papers on the Vehicle Marketplace page, through Android's own photo picker
+      // (one photo the owner chooses, or a photo he takes now). The app still has no gallery, files or camera permission.
+      p.setOnShowFileSelector((params) async {
+        final cur = await web.currentUrl() ?? '';
+        if (!cur.contains('/vehicles/')) return <String>[];
+        try {
+          final x = await ImagePicker().pickImage(source: params.isCaptureEnabled ? ImageSource.camera : ImageSource.gallery, imageQuality: 85, maxWidth: 2000, maxHeight: 2000);
+          return x == null ? <String>[] : <String>[Uri.file(x.path).toString()];
+        } catch (_) {
+          return <String>[];
+        }
+      });
       p.setGeolocationPermissionsPromptCallbacks(
         onShowPrompt: (request) async {
           final s = await Permission.locationWhenInUse.request();
