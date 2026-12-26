@@ -12,6 +12,7 @@ dependencies:
   permission_handler: ^12.0.0
   google_maps_flutter: ^2.12.0
   url_launcher: ^6.3.1
+  app_links: ^6.3.2   # update dop1 (owner, 26 Dec 2026): the customer app opens this app on its Apply screen (zarridedriver://open?to=apply)
   firebase_core: ^3.15.2
   firebase_messaging: ^15.2.10
   local_auth: ^2.3.0

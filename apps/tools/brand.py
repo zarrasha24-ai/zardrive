@@ -40,6 +40,10 @@ if gkey and 'com.google.android.geo.API_KEY' not in s:
 if app == 'passenger' and app_id and 'android:scheme="zarride"' not in s:
     s = re.sub(r'(<activity[^>]*MainActivity[^>]*>)', r'\1\n            <intent-filter>\n                <action android:name="android.intent.action.VIEW"/>\n                <category android:name="android.intent.category.DEFAULT"/>\n                <category android:name="android.intent.category.BROWSABLE"/>\n                <data android:scheme="zarride" android:host="open"/>\n            </intent-filter>', s, count=1, flags=re.S)
     print('zarride link:', 'android:scheme="zarride"' in s)
+# update dop1 (owner, 26 Dec 2026): the customer app's "Open ZarRide Driver App" button opens this app (zarridedriver://open?to=apply)
+if app == 'driver' and app_id and 'android:scheme="zarridedriver"' not in s:
+    s = re.sub(r'(<activity[^>]*MainActivity[^>]*>)', r'\1\n            <intent-filter>\n                <action android:name="android.intent.action.VIEW"/>\n                <category android:name="android.intent.category.DEFAULT"/>\n                <category android:name="android.intent.category.BROWSABLE"/>\n                <data android:scheme="zarridedriver" android:host="open"/>\n            </intent-filter>', s, count=1, flags=re.S)
+    print('zarridedriver link:', 'android:scheme="zarridedriver"' in s)
 man.write_text(s)
 res = proj / 'android/app/src/main/res'
 for d in ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']:

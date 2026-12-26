@@ -8,6 +8,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:app_links/app_links.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:shorebird_code_push/shorebird_code_push.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -257,7 +258,21 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         await web.setUserAgent('${ua ?? ''}$tag'.trim());
       } catch (_) {}
     }
-    await web.loadRequest(Uri.parse(startUrl));
+    // update dop1 (owner, 26 Dec 2026): opened from the customer app's "Open ZarRide Driver App" button -> the Apply screen
+    Uri first = Uri.parse(startUrl);
+    try { final l = await _links.getInitialLink(); final t = l == null ? null : _deepTarget(l); if (t != null) first = t; } catch (_) {}
+    _linkSub = _links.uriLinkStream.listen((l) { final t = _deepTarget(l); if (t != null) web.loadRequest(t); }, onError: (_) {});
+    await web.loadRequest(first);
+  }
+
+  final AppLinks _links = AppLinks();
+  StreamSubscription<Uri>? _linkSub;
+
+  // only zarridedriver://open?to=apply; anything else is ignored
+  Uri? _deepTarget(Uri l) {
+    if (l.scheme != 'zarridedriver' || l.host != 'open') return null;
+    if (l.queryParameters['to'] == 'apply') return Uri.parse('$foodBase/apply/');
+    return null;
   }
 
   // food rider app: the phone's push address is sent to Zarrasha by the app itself (once per login)
@@ -361,6 +376,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void dispose() {
     _natT?.cancel();
     _sbT?.cancel();
+    _linkSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
