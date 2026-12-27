@@ -13,7 +13,10 @@ class FoodNative {
 
   /// zarrasha.store home addresses open the native Home; every other food page stays on the web for now (stage 2).
   static bool isHome(Uri u) =>
-      (u.host == 'zarrasha.store' || u.host == 'www.zarrasha.store') && (u.path == '/home' || u.path == '/' || u.path.isEmpty) && !u.queryParameters.containsKey('cart');
+      (((u.host == 'zarrasha.store' || u.host == 'www.zarrasha.store') && (u.path == '/home' || u.path == '/' || u.path.isEmpty)) ||
+          // update aps1: the store copy on admin.zarrasha.com (/store, beta /beta/store) that the apps now use
+          (u.host == 'admin.zarrasha.com' && RegExp(r'^/(beta/)?store(/home)?/?$').hasMatch(u.path))) &&
+      !u.queryParameters.containsKey('cart');
 
   static Future<void> open(BuildContext context, FoodNav nav) async {
     if (_open) return;

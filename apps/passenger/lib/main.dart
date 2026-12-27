@@ -24,6 +24,9 @@ const String ourHost = String.fromEnvironment('OUR_HOST', defaultValue: 'zardriv
 const String appTitle = String.fromEnvironment('APP_TITLE', defaultValue: 'ZarDrive');
 // update 628 (one app "Zarrasha Rides"): more of our own addresses that open inside the app (comma list, e.g. zarrasha.store); empty in other builds
 const String alsoHosts = String.fromEnvironment('ALSO_HOSTS');
+// update aps1 (owner, 27 Dec 2026): every app works from admin.zarrasha.com first, like the ZarRide Driver App. Only if that address
+// does not answer (no connection or a server error on the main page) does the app try this backup address once (e.g. zarrasha.store/go).
+const String backupUrl = String.fromEnvironment('BACKUP_URL');
 // GMAP=1 when the build has a Google Maps key: the web screens may then open Google's native map (free inside the app)
 const bool gmapOn = String.fromEnvironment('GMAP') == '1' || String.fromEnvironment('GMAP') == 'true';
 // Pilot builds show a small "Pilot Test Run" label in the corner (empty in other builds)
@@ -94,6 +97,19 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   bool loading = true;
   GBridge? bridge; // Google's map (only in builds with a Google key)
   bool offline = false;
+  bool _onBackup = false;   // update aps1: the backup address is tried only once per app start
+  // update aps1: the main address (admin.zarrasha.com) failed – try the backup once, otherwise show the offline screen
+  void _mainFailed(String failedUrl) {
+    if (!mounted) return;
+    final f = Uri.tryParse(failedUrl);
+    if (backupUrl.isNotEmpty && !_onBackup && f != null && f.host == ourHost) {
+      _onBackup = true;
+      setState(() { loading = true; offline = false; });
+      web.loadRequest(Uri.parse(backupUrl));
+      return;
+    }
+    setState(() { offline = true; loading = false; });
+  }
   DateTime? lastBack;
 
   // Native food screens (beta build only, FOOD_NATIVE=1): zarrasha.store/home opens the Flutter food Home; other food pages stay on the web.
@@ -164,7 +180,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           _pushToPage();   // update 446: the page sends the push token to the server once signed in
         },
         onWebResourceError: (e) {
-          if ((e.isForMainFrame ?? false) && mounted) setState(() { offline = true; loading = false; });
+          if ((e.isForMainFrame ?? false) && mounted) _mainFailed(e.url ?? startUrl);
+        },
+        // update aps1: a server error on the main page (e.g. 502/503/520–526 from the server or Cloudflare) also switches to the backup
+        onHttpError: (e) {
+          final code = e.response?.statusCode ?? 0;
+          final u = e.request?.uri;
+          if (code >= 500 && u != null && u.host == ourHost && u.path == Uri.parse(startUrl).path) _mainFailed(u.toString());
         },
         onNavigationRequest: (r) {
           final u = Uri.tryParse(r.url);
@@ -374,7 +396,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                   const SizedBox(height: 20),
                   FilledButton(
                     style: FilledButton.styleFrom(backgroundColor: const Color(brandColor), minimumSize: const Size.fromHeight(52)),
-                    onPressed: () { setState(() { offline = false; loading = true; }); web.reload(); },
+                    onPressed: () { setState(() { offline = false; loading = true; }); _onBackup = false; web.loadRequest(Uri.parse(startUrl)); },   // update aps1: try admin.zarrasha.com again first
                     child: const Text('Try again'),
                   ),
                 ]),

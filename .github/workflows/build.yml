@@ -40,7 +40,8 @@ jobs:
           # update 636 (owner "publish"): opens zarrasha.store/go, so food and rides share ONE sign-in and ONE profile.
           # New app id, installs beside the other apps; push stays off until the owner registers this app id in Firebase.
           - { app: passenger, apk: Zarrasha-Rides-One-Beta, fbapp: '', tag: one-beta, label: Zarrasha Rides Beta, appid: com.zarrasha.one.beta,
-              defines: '--dart-define=FOOD_NATIVE=1 --dart-define=START_URL=https://admin.zarrasha.com/beta/go/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define=ALSO_HOSTS=zarrasha.store,www.zarrasha.store --dart-define="APP_TITLE=Zarrasha Rides Beta" --dart-define=BRAND_COLOR=4291559963' }
+              defines: '--dart-define=FOOD_NATIVE=1 --dart-define=START_URL=https://admin.zarrasha.com/beta/go/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define=ALSO_HOSTS=zarrasha.store,www.zarrasha.store --dart-define=BACKUP_URL=https://zarrasha.store/go --dart-define=FOOD_WEB=https://admin.zarrasha.com/beta/store --dart-define="APP_TITLE=Zarrasha Rides Beta" --dart-define=BRAND_COLOR=4291559963' }
+          # update aps1 (owner, 27 Dec 2026): admin.zarrasha.com first (food from admin.zarrasha.com/beta/store), zarrasha.store/go only as backup
           # update 659 (owner, 6 Dec 2026: "share beta zarrasha rides apk"): the BETA one app opens the BETA main screen (admin.zarrasha.com/beta/go/),
           # so beta changes are tested inside an app before "publish"; the live app keeps zarrasha.store/go.
           # update 651 (owner: "map still blank, screen hard, single click stuck, slow"): the one app runs WITHOUT the native Google map layer
