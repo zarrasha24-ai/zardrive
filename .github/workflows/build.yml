@@ -134,6 +134,8 @@ jobs:
             echo "Shorebird patch to the latest ${{ matrix.sb }} release"
             # update 836g (owner: one ZarRide Driver App, also on Google Play): a live patch goes to the APK release and to the Play release
             VS=""; [ "${{ matrix.tag }}" = rider-live ] && VS=$(bash "$GITHUB_WORKSPACE/apps/tools/sb-live-versions.sh" | sort -u)
+            # update aps3: the main ZarRide app patch goes to both live releases on phones (patch 1 went to 3181; 3185 is the newest APK)
+            [ "${{ matrix.tag }}" = one-live ] && VS="0.4.7+3185 0.4.7+3181"
             if [ -z "$VS" ]; then VS=latest; fi
             echo "Releases to patch: $(echo $VS)"
             for V in $VS; do

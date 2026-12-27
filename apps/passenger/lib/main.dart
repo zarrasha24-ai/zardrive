@@ -105,11 +105,15 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   GBridge? bridge; // Google's map (only in builds with a Google key)
   bool offline = false;
   bool _onBackup = false;   // update aps1: the backup address is tried only once per app start
+  bool _mainOk = false;     // update aps3: the main screen opened once – from then on the backup is never used this session
   // update aps1: the main address (admin.zarrasha.com) failed – try the backup once, otherwise show the offline screen
-  void _mainFailed(String failedUrl) {
+  // update aps3 (owner: "Order Food / Book a Ride open only on the second tap"): the backup is used only when the MAIN SCREEN itself
+  // cannot be reached when the app starts (no answer, no connection, server error) – never for a page opened later by a tap
+  void _mainFailed(String failedUrl, {bool hard = true}) {
     if (!mounted) return;
     final f = Uri.tryParse(failedUrl);
-    if (backupUrl.isNotEmpty && !_onBackup && f != null && f.host == ourHost) {
+    if (!hard) return;   // a small loading hiccup is not "admin is down"
+    if (backupUrl.isNotEmpty && !_onBackup && !_mainOk && f != null && f.host == ourHost && f.path == Uri.parse(startUrl).path) {
       _onBackup = true;
       setState(() { loading = true; offline = false; });
       web.loadRequest(Uri.parse(backupUrl));
@@ -182,12 +186,16 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         },
         onPageStarted: (_) { bridge?.pageStarted(); },
         onPageFinished: (url) {
+          final pu = Uri.tryParse(url);
+          if (pu != null && pu.host == ourHost) _mainOk = true;   // update aps3
           if (loading && mounted) setState(() { loading = false; });
           _foodNative(url);   // owner, 6 Dec 2026: beta app shows the food Home in Flutter (stage 2)
           _pushToPage();   // update 446: the page sends the push token to the server once signed in
         },
         onWebResourceError: (e) {
-          if ((e.isForMainFrame ?? false) && mounted) _mainFailed(e.url ?? startUrl);
+          // update aps3: only a real connection failure counts (no answer, no connection, time-out, secure connection failed)
+          final real = const [WebResourceErrorType.hostLookup, WebResourceErrorType.connect, WebResourceErrorType.timeout, WebResourceErrorType.failedSslHandshake, WebResourceErrorType.io].contains(e.errorType);
+          if ((e.isForMainFrame ?? false) && mounted) _mainFailed(e.url ?? startUrl, hard: real);
         },
         // update aps1: a server error on the main page (e.g. 502/503/520–526 from the server or Cloudflare) also switches to the backup
         onHttpError: (e) {
