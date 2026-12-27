@@ -49,11 +49,13 @@ jobs:
           # update 640 (owner, 5 Dec 2026: "Main Zarrasha Rides main native apk"): the MAIN one app "Zarrasha Rides" (live), same code as the beta.
           # Opens zarrasha.store/go (live food and live rides, one sign-in). Own app id, installs beside the other apps; push off until registered in Firebase.
           # update 653/656: build number 3000 + run number (Shorebird release) so it always installs as an UPDATE over older copies.
+          # update aps2 (owner said publish, 27 Dec 2026): like the ZarRide Driver App the main app opens admin.zarrasha.com/go/ (food from
+          # admin.zarrasha.com/store); zarrasha.store/go only as backup when admin.zarrasha.com does not answer. Sent to phones as a Shorebird patch.
           # update 652 (owner: "I need the app like the ZarRide driver and old ZarRide app"): the main app now uses the SAME app id as the live
           # ZarRide customer app (com.zarrasha.zarride.pilot): it installs over the old ZarRide app, Google's in-app map works with the existing key,
           # and order/ride notifications use ZarRide's Firebase registration.
           - { app: passenger, apk: Zarrasha-Rides-App, fbapp: '1:540277230178:android:e2cf04684a1af561411f3b', tag: one-live, label: Zarrasha Rides, appid: com.zarrasha.zarride.pilot,
-              defines: '--dart-define=START_URL=https://zarrasha.store/go --dart-define=OUR_HOST=zarrasha.store --dart-define=ALSO_HOSTS=www.zarrasha.store,admin.zarrasha.com --dart-define="APP_TITLE=Zarrasha Rides" --dart-define=BRAND_COLOR=4291559963' }
+              defines: '--dart-define=START_URL=https://admin.zarrasha.com/go/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define=ALSO_HOSTS=zarrasha.store,www.zarrasha.store --dart-define=BACKUP_URL=https://zarrasha.store/go --dart-define=FOOD_WEB=https://admin.zarrasha.com/store --dart-define="APP_TITLE=Zarrasha Rides" --dart-define=BRAND_COLOR=4291559963' }
           - { app: passenger, apk: ZarRide-Pilot, fbapp: '1:540277230178:android:e2cf04684a1af561411f3b', tag: zarride-pilot, label: ZarRide Pilot, appid: com.zarrasha.zarride.pilot,
               defines: '--dart-define=START_URL=https://admin.zarrasha.com/rides/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define=APP_TITLE=ZarRide --dart-define="PILOT_TAG=PILOT TEST RUN" --dart-define=BRAND_COLOR=4291559963' }
           # update 836g (owner, 13 Dec 2026: "only single app for all one app"): archived, no longer built – every rider uses ZarRide Driver App
