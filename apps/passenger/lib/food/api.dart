@@ -6,7 +6,8 @@ import 'package:flutter/widgets.dart';
 
 class FoodApi {
   static const String base = String.fromEnvironment('FOOD_API', defaultValue: 'https://admin.zarrasha.com/api/v1');
-  static const String web = String.fromEnvironment('FOOD_WEB', defaultValue: 'https://zarrasha.store');
+  // update aps2: the live app (zarrasha.store/go build) opens food pages from admin.zarrasha.com/store
+  static const String web = String.fromEnvironment('FOOD_WEB', defaultValue: String.fromEnvironment('START_URL') == 'https://zarrasha.store/go' ? 'https://admin.zarrasha.com/store' : 'https://zarrasha.store');
   // Peshawar zones and centre (the same values zarrasha.store keeps on the phone); changed when the customer picks another location
   static String zoneIds = '[12,9]';
   static double lat = 34.0072373, lng = 71.5409946;

@@ -19,14 +19,21 @@ import 'gmap.dart';
 import 'push.dart';
 
 // The same app shell builds ZarDrive and the Zarrasha rides beta apps: values come from --dart-define at build time.
-const String startUrl = String.fromEnvironment('START_URL', defaultValue: 'https://zardrive.zarrasha.com/app');
-const String ourHost = String.fromEnvironment('OUR_HOST', defaultValue: 'zardrive.zarrasha.com');
+const String _startDef = String.fromEnvironment('START_URL', defaultValue: 'https://zardrive.zarrasha.com/app');
+const String _hostDef = String.fromEnvironment('OUR_HOST', defaultValue: 'zardrive.zarrasha.com');
+// update aps2 (owner said publish, 27 Dec 2026): the live app was built to open zarrasha.store/go. Like the ZarRide Driver App it now
+// opens admin.zarrasha.com/go/ first and keeps zarrasha.store/go only as the backup (done in code, so the Shorebird patch keeps the release values).
+const bool _storeBuild = _startDef == 'https://zarrasha.store/go';
+const String startUrl = _storeBuild ? 'https://admin.zarrasha.com/go/' : _startDef;
+const String ourHost = _storeBuild ? 'admin.zarrasha.com' : _hostDef;
 const String appTitle = String.fromEnvironment('APP_TITLE', defaultValue: 'ZarDrive');
 // update 628 (one app "Zarrasha Rides"): more of our own addresses that open inside the app (comma list, e.g. zarrasha.store); empty in other builds
-const String alsoHosts = String.fromEnvironment('ALSO_HOSTS');
+const String _alsoDef = String.fromEnvironment('ALSO_HOSTS');
+const String alsoHosts = _storeBuild ? 'zarrasha.store,www.zarrasha.store,admin.zarrasha.com' : _alsoDef;
 // update aps1 (owner, 27 Dec 2026): every app works from admin.zarrasha.com first, like the ZarRide Driver App. Only if that address
 // does not answer (no connection or a server error on the main page) does the app try this backup address once (e.g. zarrasha.store/go).
-const String backupUrl = String.fromEnvironment('BACKUP_URL');
+const String _backupDef = String.fromEnvironment('BACKUP_URL');
+const String backupUrl = _storeBuild && _backupDef == '' ? 'https://zarrasha.store/go' : _backupDef;
 // GMAP=1 when the build has a Google Maps key: the web screens may then open Google's native map (free inside the app)
 const bool gmapOn = String.fromEnvironment('GMAP') == '1' || String.fromEnvironment('GMAP') == 'true';
 // Pilot builds show a small "Pilot Test Run" label in the corner (empty in other builds)
