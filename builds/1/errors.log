@@ -1,4 +1,0 @@
-Failed to build iOS app
-    ** BUILD FAILED **
-    Target debug_ios_bundle_flutter_assets failed: Exception: Failed to bundle asset files.
-    Failed to package /Users/runner/work/zardrive/zardrive/apps/driver.
