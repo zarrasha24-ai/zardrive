@@ -16,6 +16,8 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'bio.dart';
 import 'gmap.dart';
 import 'push.dart';
+import 'ntrip.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 
 // The same app shell builds ZarDrive and the Zarrasha rides beta apps: values come from --dart-define at build time.
 const String startUrl = String.fromEnvironment('START_URL', defaultValue: 'https://zardrive.zarrasha.com/driver');
@@ -103,6 +105,22 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       );
     } catch (_) { await _toPage("window.zrSpeech && zrSpeech(null, 'unavailable')"); }
   }
+  // update ntv1 (owner, 30 Dec 2026: "Go native trip … shift screens from server to native app"): the page hands an ordinary
+  // trip to the phone's own trip screens; it keeps sending the location and gets the result back on window.zrNTrip(act, data)
+  final ValueNotifier<LatLng?> _nPosV = ValueNotifier<LatLng?>(null);
+  bool _nOpen = false;
+  void _nPos(String raw) { try { final j = jsonDecode(raw) as Map; _nPosV.value = LatLng((j['lat'] as num).toDouble(), (j['lng'] as num).toDouble()); } catch (_) {} }
+  Future<void> _nTrip(String raw) async {
+    if (_nOpen || !mounted) return;
+    Map<String, dynamic> j; try { j = Map<String, dynamic>.from(jsonDecode(raw) as Map); } catch (_) { return; }
+    if (j['pos'] is Map) _nPos(jsonEncode(j['pos']));
+    _nOpen = true;
+    String? sent;
+    Future<void> back(String act, [Object? data]) async { sent = act; await _toPage('window.zrNTrip && zrNTrip(${jsonEncode(act)}, ${jsonEncode(data)})'); }
+    try {
+      await Navigator.of(context).push(PageRouteBuilder(transitionDuration: Duration.zero, reverseTransitionDuration: Duration.zero, pageBuilder: (_, __, ___) => NTripScreen(start: j, toPage: back, pos: _nPosV)));
+    } finally { _nOpen = false; if (sent == null) await _toPage("window.zrNTrip && zrNTrip('web', null)"); }
+  }
   final bio = BioLock(); // fingerprint / face unlock
   late final WebViewController web;
   bool loading = true;
@@ -188,8 +206,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     }
     // one channel for the page: food rider commands start with "f_" (session, phone check …); the rest are map commands
     if (gmapOn || foodApp) {
+      if (gmapOn) web.addJavaScriptChannel('ZRNTrip1', onMessageReceived: (_) {});   // update ntv1: tells the page this app draws trip screens itself
       web.addJavaScriptChannel('ZRNative', onMessageReceived: (m) {
         if (foodApp && m.message.startsWith('{"cmd":"f_')) { _foodMsg(m.message); return; }
+        if (m.message.startsWith('{"cmd":"npos"')) { _nPos(m.message); return; }   // update ntv1
+        if (m.message.startsWith('{"cmd":"ntrip"')) { _nTrip(m.message); return; }   // update ntv1: the trip screens drawn by the phone
         bridge?.onMessage(m.message);
       });
     }
