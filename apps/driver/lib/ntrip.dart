@@ -17,15 +17,21 @@ const _cancelWhy = ['Customer Asked Me To Cancel', 'Customer Not Answering The P
 
 /// Talks to the same rider API as the web page, with the page's own sign-in token.
 class NApi {
-  NApi(this.base, this.tok);
+  NApi(this.base, this.tok, [this.perf]);
   final String base, tok;
+  final void Function(String k, int ms, String x)? perf;   // speed meter: timings only
   final _http = HttpClient()..connectionTimeout = const Duration(seconds: 12)..idleTimeout = const Duration(seconds: 60);   // one kept-open connection: no new handshake per call
   Future<dynamic> call(String m, String path, [Map<String, dynamic>? body]) async {
+    final sw = Stopwatch()..start(); int code = 0;
+    try { return await _call(m, path, body, (c) => code = c); } finally { perf?.call('api', sw.elapsedMilliseconds, '$m ${path.replaceAll(RegExp(r'\d+'), '#')} ${code == 0 ? 'fail' : code}'); }
+  }
+  Future<dynamic> _call(String m, String path, Map<String, dynamic>? body, void Function(int) st) async {
     final rq = await _http.openUrl(m, Uri.parse(base + path));
     rq.headers.set('Accept', 'application/json');
     rq.headers.set('Authorization', 'Bearer $tok');
     if (body != null) { rq.headers.contentType = ContentType.json; rq.write(jsonEncode(body)); }
     final rs = await rq.close().timeout(const Duration(seconds: 20));
+    st(rs.statusCode);
     final txt = await rs.transform(utf8.decoder).join();
     Map j; try { j = jsonDecode(txt) as Map; } catch (_) { throw NErr('Something went wrong', rs.statusCode); }
     if (j['ok'] != true) throw NErr((j['error'] ?? 'Something went wrong').toString(), rs.statusCode);
@@ -52,7 +58,8 @@ List<LatLng> decodeLine(String s) {
 /// Opened by the page with {cmd:'ntrip', base, tok, trip, nav:{from,to}}; [toPage] runs window.zrNTrip(...) in the page.
 class NTripScreen extends StatefulWidget {
   static void testMode() => _NTripState.noMap = true;
-  const NTripScreen({super.key, required this.start, required this.toPage, required this.pos});
+  const NTripScreen({super.key, required this.start, required this.toPage, required this.pos, this.perf});
+  final void Function(String k, int ms, String x)? perf;
   final Map<String, dynamic> start;
   final Future<void> Function(String act, [Object? data]) toPage;
   final ValueNotifier<LatLng?> pos;   // the page passes on every location it sends to the server
@@ -62,7 +69,8 @@ class NTripScreen extends StatefulWidget {
 
 class _NTripState extends State<NTripScreen> {
   static bool noMap = false;   // screen pictures in tests: no Google map there
-  late final NApi api = NApi(widget.start['base'] as String, widget.start['tok'] as String);
+  late final NApi api = NApi(widget.start['base'] as String, widget.start['tok'] as String, widget.perf);
+  final _opened = Stopwatch()..start();
   late Map<String, dynamic> t = Map<String, dynamic>.from(widget.start['trip'] as Map);
   Map<String, dynamic> get nav => Map<String, dynamic>.from((widget.start['nav'] ?? const {}) as Map);
   String stage = 'trip';   // trip → collect → rate
@@ -86,6 +94,7 @@ class _NTripState extends State<NTripScreen> {
     widget.pos.addListener(_moved);
     _poll = Timer.periodic(const Duration(seconds: 5), (_) => _refresh());
     _routeSoon();
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.perf?.call('open', widget.start['t0'] is num ? DateTime.now().millisecondsSinceEpoch - (widget.start['t0'] as num).toInt() : _opened.elapsedMilliseconds, '${t['status']}'));   // first picture on screen
   }
 
   @override
@@ -164,8 +173,10 @@ class _NTripState extends State<NTripScreen> {
     // shows at once (as trs2 does on the web screen); goes back if the server refuses
     setState(() { stepSaving = true; t = {...t, 'status': to}; if (to == 'completed') stage = 'collect'; });
     HapticFeedback.mediumImpact();
+    final sw = Stopwatch()..start();
     try {
       final v = await api.call('POST', '/trips/${t['id']}/$to', body.isEmpty ? null : body);
+      widget.perf?.call('step', sw.elapsedMilliseconds, to);
       if (v is Map && mounted) setState(() => t = Map<String, dynamic>.from(v));
       if (to == 'completed') { try { final full = await api.call('GET', '/trips/${t['id']}'); if (mounted) setState(() => t = Map<String, dynamic>.from(full as Map)); } catch (_) {} }
     } catch (e) {
