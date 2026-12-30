@@ -1,0 +1,87 @@
+name: ZarRide Driver App for iPhone (simulator test)
+
+# Owner, 30 Dec 2026: "create driver app for apple". The same Flutter ZarRide Driver App, built for the iPhone simulator on a GitHub Mac,
+# with the iPhone phone parts (apps/driver/food/ios). Test builds use the BETA rider screens. Each screen's picture and the app log go to
+# the branch "driver-ios-builds" (folder builds/<run>/). No Apple account or signing is needed for this test build.
+on:
+  push:
+    branches: [driver-ios]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-${{ hashFiles('apps/driver/pubspec.yaml') }}
+      - name: Create the iPhone project around our Dart code
+        working-directory: apps/driver
+        run: flutter create --platforms ios --org com.zarrasha --project-name zardrive_driver .
+      - name: App name, id, icon, permission texts, iPhone phone parts
+        run: python3 apps/tools/ios_driver.py "ZarRide Driver" com.zarrasha.rider.app
+      - name: iPhone 15 or newer; switch on the permission parts we use
+        working-directory: apps/driver
+        run: |
+          set -e
+          rm -f test/widget_test.dart
+          flutter pub get
+          flutter build ios --simulator --debug --config-only --dart-define=FOOD=1 || true
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('ios/Podfile'); t = p.read_text()
+          t = t.replace("# platform :ios, '13.0'", "platform :ios, '15.0'").replace("# platform :ios, '12.0'", "platform :ios, '15.0'")
+          defs = ("\n    target.build_configurations.each do |config|\n      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= ['$(inherited)', "
+                  "'PERMISSION_LOCATION=1', 'PERMISSION_MICROPHONE=1', 'PERMISSION_NOTIFICATIONS=1', 'PERMISSION_SPEECH_RECOGNIZER=1', 'PERMISSION_CAMERA=1', 'PERMISSION_PHOTOS=1']\n"
+                  "      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'\n    end")
+          t = t.replace('flutter_additional_ios_build_settings(target)', 'flutter_additional_ios_build_settings(target)' + defs, 1)
+          p.write_text(t); print(t[-900:])
+          PY
+      - name: Build for the iPhone simulator (BETA rider screens)
+        working-directory: apps/driver
+        run: |
+          set -o pipefail
+          flutter build ios --simulator --debug --build-name=2.2.1 --build-number=1 --dart-define=FOOD=1 --dart-define=FOOD_BASE=https://admin.zarrasha.com/beta \
+            --dart-define=START_URL=https://admin.zarrasha.com/beta/rider/?app=native --dart-define=OUR_HOST=admin.zarrasha.com \
+            --dart-define="APP_TITLE=ZarRide Driver App" --dart-define=BRAND_COLOR=4291367698 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
+      - name: Open the app on an iPhone 16 simulator and take pictures
+        run: |
+          mkdir -p shots
+          DEV=$(xcrun simctl list devices available | grep -m1 "iPhone 16 (" | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl status_bar "$DEV" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 || true
+          xcrun simctl install "$DEV" apps/driver/build/ios/iphonesimulator/Runner.app
+          xcrun simctl privacy "$DEV" grant location-always com.zarrasha.rider.app || true
+          xcrun simctl location "$DEV" set 34.0151,71.5249 || true
+          xcrun simctl launch --console-pty "$DEV" com.zarrasha.rider.app > shots/console.txt 2>&1 &
+          sleep 25; xcrun simctl io "$DEV" screenshot shots/open.png
+          sleep 20; xcrun simctl io "$DEV" screenshot shots/later.png
+          xcrun simctl spawn "$DEV" log show --last 3m --predicate 'process == "Runner"' --style compact 2>/dev/null | grep -vE "boringssl|com.apple.network|CFNetwork|quic|RunningBoard|BackgroundTask|CoreAnalytics" | tail -150 > shots/app.log || true
+          cp ~/Library/Logs/DiagnosticReports/Runner*.ips shots/ 2>/dev/null || true
+      - name: Save pictures + log to branch driver-ios-builds
+        if: always()
+        run: |
+          set -e
+          D=builds/${{ github.run_number }}
+          mkdir -p out && cp shots/* out/ 2>/dev/null || true
+          grep -E "error:|Error:|FAILED|Failed|Exception" build.log | head -200 > out/errors.log || true
+          tail -n 200 build.log > out/build.log || true
+          echo "run=${{ github.run_number }} result=$([ -f shots/open.png ] && echo ok || echo failed) sha=${{ github.sha }}" > out/status.txt
+          git config user.name "zarrasha-build"; git config user.email "build@zarrasha.local"
+          git fetch origin driver-ios-builds || true
+          git checkout -B driver-ios-builds origin/driver-ios-builds 2>/dev/null || git checkout --orphan driver-ios-builds
+          git rm -rq --cached . 2>/dev/null || true
+          mkdir -p "$D" && cp out/* "$D/"
+          git add "$D"
+          git commit -m "ZarRide Driver iPhone build ${{ github.run_number }}" || true
+          for i in 1 2 3 4 5; do git push origin driver-ios-builds && break; sleep 5; git pull --rebase origin driver-ios-builds; done
