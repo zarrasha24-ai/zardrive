@@ -33,9 +33,17 @@ jobs:
           cp -n shorebird-beta.yaml shorebird.yaml
           flutter pub get
           flutter test test/trip_shots_test.dart --update-goldens
+      - name: Draw the customer ride screens
+        working-directory: apps/passenger
+        env:
+          FONTS: /tmp/fonts
+        run: |
+          cp -n shorebird-main.yaml shorebird.yaml; (cd $GITHUB_WORKSPACE && bash apps/tools/fonts.sh) || true
+          flutter pub get
+          flutter test test/ride_shots_test.dart --update-goldens
       - name: Keep the pictures
         run: |
-          mkdir -p /tmp/out && cp apps/driver/test/goldens/*.png /tmp/out/
+          mkdir -p /tmp/out && cp apps/driver/test/goldens/*.png /tmp/out/ && for f in apps/passenger/test/goldens/[0-9]-*.png; do cp "$f" "/tmp/out/customer-$(basename $f)"; done
           git config user.name "Claude"; git config user.email "noreply@anthropic.com"
           git fetch -q origin trip-shots && git checkout -q trip-shots || git checkout -q --orphan trip-shots
           git rm -rq . 2>/dev/null || true; rm -rf run-*; mkdir -p run-${{ github.run_number }} && cp /tmp/out/*.png run-${{ github.run_number }}/

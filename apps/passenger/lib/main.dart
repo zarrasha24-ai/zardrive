@@ -17,6 +17,7 @@ import 'food/api.dart';
 import 'food/food.dart';
 import 'gmap.dart';
 import 'push.dart';
+import 'ctrip.dart';
 
 // The same app shell builds ZarDrive and the Zarrasha rides beta apps: values come from --dart-define at build time.
 const String _startDef = String.fromEnvironment('START_URL', defaultValue: 'https://zardrive.zarrasha.com/app');
@@ -237,7 +238,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     }
     if (gmapOn) {
       final b = bridge = GBridge(web, () => context);
-      web.addJavaScriptChannel('ZRNative', onMessageReceived: (m) => b.onMessage(m.message));
+      web.addJavaScriptChannel('ZRNative', onMessageReceived: (m) { if (m.message.startsWith('{"cmd":"ctrip"')) { _cTrip(m.message); return; } b.onMessage(m.message); });   // update ctv1
+      web.addJavaScriptChannel('ZRCTrip1', onMessageReceived: (_) {});   // update ctv1: tells the page this app draws the ride screens itself
       // tells the page from the very start that the app draws Google's map underneath (version 2)
       web.addJavaScriptChannel('ZRGMap2', onMessageReceived: (_) {});
     }
@@ -317,6 +319,20 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.paused) bio.paused();
     if (s == AppLifecycleState.resumed) { bio.resumed(); if (bio.locked.value) bio.unlock(appTitle); }
+  }
+
+  // update ctv1 (owner, 30 Dec 2026: "similar customers app"): the page hands an ordinary ride to the phone's own ride screens and
+  // gets the result back on window.zrCTrip(act, data)
+  bool _cOpen = false;
+  Future<void> _cTrip(String raw) async {
+    if (_cOpen || !mounted) return;
+    Map<String, dynamic> j; try { j = Map<String, dynamic>.from(jsonDecode(raw) as Map); } catch (_) { return; }
+    _cOpen = true; String? sent;
+    Future<void> back(String act, [Object? data]) async { sent = act; try { await web.runJavaScript('window.zrCTrip && zrCTrip(${jsonEncode(act)}, ${jsonEncode(data)})'); } catch (_) {} }
+    void perf(String k, int ms, String x) { web.runJavaScript('window.zrCTripPerf && zrCTripPerf(${jsonEncode(k)}, $ms, ${jsonEncode(x)})').catchError((_) {}); }
+    try {
+      await Navigator.of(context).push(PageRouteBuilder(transitionDuration: Duration.zero, reverseTransitionDuration: Duration.zero, pageBuilder: (_, __, ___) => CTripScreen(start: j, toPage: back, perf: perf)));
+    } finally { _cOpen = false; if (sent == null) { try { await web.runJavaScript("window.zrCTrip && zrCTrip('web', null)"); } catch (_) {} } }
   }
 
   @override
