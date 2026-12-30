@@ -254,7 +254,10 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         final ua = await web.getUserAgent();
         var tag = gmapOn ? ' ZRGMap/2' : '';
         // the food rider screens know the phone app by this name (version shown on the admin's Device page)
-        if (foodApp) { final st = await _nat('status'); final v = (st['version'] ?? '').toString(); tag += ' ZarrashaRiderNative/${v.isEmpty ? '2' : v} ZarrashaRiderFlutter ZRAppName/${Uri.encodeComponent(appTitle)}'; }   // the page shows the installed app's name
+        if (foodApp) { final st = await _nat('status'); final v = (st['version'] ?? '').toString(); tag += ' ZarrashaRiderNative/${v.isEmpty ? '2' : v} ZarrashaRiderFlutter ZRAppName/${Uri.encodeComponent(appTitle)}';
+          // iPhone (owner, 30 Dec 2026): the rider page offers Safari's "Install the App" on iPhones unless it knows it is inside the app
+          if (defaultTargetPlatform == TargetPlatform.iOS) tag += ' ZarrashaRiderApp';
+        }   // the page shows the installed app's name
         await web.setUserAgent('${ua ?? ''}$tag'.trim());
       } catch (_) {}
     }
