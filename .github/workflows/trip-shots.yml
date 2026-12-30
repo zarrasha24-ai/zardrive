@@ -30,6 +30,7 @@ jobs:
         env:
           FONTS: /tmp/fonts
         run: |
+          cp -n shorebird-beta.yaml shorebird.yaml
           flutter pub get
           flutter test test/trip_shots_test.dart --update-goldens
       - name: Keep the pictures
