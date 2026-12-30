@@ -109,16 +109,17 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   // trip to the phone's own trip screens; it keeps sending the location and gets the result back on window.zrNTrip(act, data)
   final ValueNotifier<LatLng?> _nPosV = ValueNotifier<LatLng?>(null);
   bool _nOpen = false;
+  final ValueNotifier<Map<String, dynamic>> _nAttnV = ValueNotifier<Map<String, dynamic>>(const {});
   void _nPos(String raw) { try { final j = jsonDecode(raw) as Map; _nPosV.value = LatLng((j['lat'] as num).toDouble(), (j['lng'] as num).toDouble()); } catch (_) {} }
   Future<void> _nTrip(String raw) async {
     if (_nOpen || !mounted) return;
     Map<String, dynamic> j; try { j = Map<String, dynamic>.from(jsonDecode(raw) as Map); } catch (_) { return; }
     if (j['pos'] is Map) _nPos(jsonEncode(j['pos']));
-    _nOpen = true;
+    _nOpen = true; _nAttnV.value = const {};
     String? sent;
     Future<void> back(String act, [Object? data]) async { sent = act; await _toPage('window.zrNTrip && zrNTrip(${jsonEncode(act)}, ${jsonEncode(data)})'); }
     try {
-      await Navigator.of(context).push(PageRouteBuilder(transitionDuration: Duration.zero, reverseTransitionDuration: Duration.zero, pageBuilder: (_, __, ___) => NTripScreen(start: j, toPage: back, pos: _nPosV, perf: (k, ms, x) => _toPage('window.zrNTripPerf && zrNTripPerf(${jsonEncode(k)}, $ms, ${jsonEncode(x)})'))));
+      await Navigator.of(context).push(PageRouteBuilder(transitionDuration: Duration.zero, reverseTransitionDuration: Duration.zero, pageBuilder: (_, __, ___) => NTripScreen(start: j, toPage: back, pos: _nPosV, attn: _nAttnV, queue: (q) => _toPage('window.zrNTripQ && zrNTripQ(${jsonEncode(q)})'), perf: (k, ms, x) => _toPage('window.zrNTripPerf && zrNTripPerf(${jsonEncode(k)}, $ms, ${jsonEncode(x)})'))));
     } finally { _nOpen = false; if (sent == null) await _toPage("window.zrNTrip && zrNTrip('web', null)"); }
   }
   final bio = BioLock(); // fingerprint / face unlock
@@ -211,6 +212,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         if (foodApp && m.message.startsWith('{"cmd":"f_')) { _foodMsg(m.message); return; }
         if (m.message.startsWith('{"cmd":"npos"')) { _nPos(m.message); return; }   // update ntv1
         if (m.message.startsWith('{"cmd":"ntrip"')) { _nTrip(m.message); return; }   // update ntv1: the trip screens drawn by the phone
+        if (m.message.startsWith('{"cmd":"nattn"')) { try { _nAttnV.value = Map<String, dynamic>.from(jsonDecode(m.message) as Map); } catch (_) {} return; }   // alert / fake location / safety check
         bridge?.onMessage(m.message);
       });
     }

@@ -18,7 +18,9 @@ class CApi {
   final String base, tok;
   final void Function(String k, int ms, String x)? perf;   // speed meter: timings only
   final _http = HttpClient()..connectionTimeout = const Duration(seconds: 12)..idleTimeout = const Duration(seconds: 60);
+  static Future<dynamic> Function(String m, String path, Map<String, dynamic>? body)? fake;   // tests only: a stand-in server
   Future<dynamic> call(String m, String path, [Map<String, dynamic>? body]) async {
+    if (fake != null) return fake!(m, path, body);
     final sw = Stopwatch()..start(); int code = 0;
     try {
       final rq = await _http.openUrl(m, Uri.parse(base + path));
@@ -66,7 +68,7 @@ class _CTripState extends State<CTripScreen> {
   late final CApi api = CApi(widget.start['base'] as String, widget.start['tok'] as String, widget.perf);
   late Map<String, dynamic> t = Map<String, dynamic>.from(widget.start['trip'] as Map);
   String stage = 'trip';   // trip → done
-  Timer? _poll, _rot, _cash;
+  Timer? _poll, _rot, _cash, _sosT;
   GoogleMapController? _map;
   List<LatLng> _road = const [];
   String _roadKey = '', _fitKey = '';
@@ -91,7 +93,7 @@ class _CTripState extends State<CTripScreen> {
   }
 
   @override
-  void dispose() { _poll?.cancel(); _rot?.cancel(); _cash?.cancel(); api.close(); _note.dispose(); _otherTip.dispose(); super.dispose(); }
+  void dispose() { _poll?.cancel(); _rot?.cancel(); _cash?.cancel(); _sosT?.cancel(); api.close(); _note.dispose(); _otherTip.dispose(); super.dispose(); }
 
   Map<String, dynamic> get d => Map<String, dynamic>.from((t['driver'] ?? const {}) as Map);
   LatLng? _ll(dynamic a, dynamic b) { final la = num.tryParse('${a ?? ''}'), ln = num.tryParse('${b ?? ''}'); return la == null || ln == null || la == 0 ? null : LatLng(la.toDouble(), ln.toDouble()); }
@@ -156,7 +158,7 @@ class _CTripState extends State<CTripScreen> {
     else { _fit(true); _toast('Map View: Both'); }
   }
 
-  void _toast(String m) { if (!mounted) return; ScaffoldMessenger.of(context).hideCurrentSnackBar(); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2))); }
+  void _toast(String m) { if (!mounted) return; ScaffoldMessenger.of(context).removeCurrentSnackBar(); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2))); }
   Future<void> _leave(String act, [Object? data]) async { _poll?.cancel(); _rot?.cancel(); _cash?.cancel(); await widget.toPage(act, data); if (mounted) Navigator.of(context).pop(); }
   Future<void> _open(String u) async { try { await launchUrl(Uri.parse(u), mode: LaunchMode.externalApplication); } catch (_) {} }
 
@@ -213,8 +215,10 @@ class _CTripState extends State<CTripScreen> {
           myLocationEnabled: false, myLocationButtonEnabled: false, zoomControlsEnabled: false, mapToolbarEnabled: false, compassEnabled: false, padding: EdgeInsets.only(top: top),
         ),
         if (widget.start['sos'] != false) Positioned(top: top + 10, right: 12, child: GestureDetector(
-          onTap: () => _toast('Hold SOS for 2 Seconds to Alert the ZarRide Call Centre'),
-          onLongPress: () { HapticFeedback.heavyImpact(); _leave('web', 'sos'); },
+          // hold for 2 seconds, as on the web screen (a quick tap only explains)
+          onTapDown: (_) { _sosT?.cancel(); _sosT = Timer(const Duration(seconds: 2), () { HapticFeedback.heavyImpact(); _leave('web', 'sos'); }); },
+          onTapUp: (_) { if (_sosT?.isActive ?? false) { _sosT?.cancel(); _toast('Hold SOS for 2 Seconds to Alert the ZarRide Call Centre'); } },
+          onTapCancel: () => _sosT?.cancel(),
           child: Container(width: 58, height: 58, decoration: const BoxDecoration(color: _red, shape: BoxShape.circle, boxShadow: [BoxShadow(blurRadius: 6, color: Color(0x33000000))]), alignment: Alignment.center,
             child: const Column(mainAxisSize: MainAxisSize.min, children: [Text('SOS', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)), Text('HOLD', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700))])))),
         Positioned(right: 12, bottom: 12, child: Material(color: Colors.white, shape: const CircleBorder(), elevation: 3, child: IconButton(tooltip: 'Map View: Rider, Me or Both', icon: const Icon(Icons.fullscreen), onPressed: _zoom))),

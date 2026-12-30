@@ -21,7 +21,9 @@ class NApi {
   final String base, tok;
   final void Function(String k, int ms, String x)? perf;   // speed meter: timings only
   final _http = HttpClient()..connectionTimeout = const Duration(seconds: 12)..idleTimeout = const Duration(seconds: 60);   // one kept-open connection: no new handshake per call
+  static Future<dynamic> Function(String m, String path, Map<String, dynamic>? body)? fake;   // tests only: a stand-in server
   Future<dynamic> call(String m, String path, [Map<String, dynamic>? body]) async {
+    if (fake != null) return fake!(m, path, body);
     final sw = Stopwatch()..start(); int code = 0;
     try { return await _call(m, path, body, (c) => code = c); } finally { perf?.call('api', sw.elapsedMilliseconds, '$m ${path.replaceAll(RegExp(r'\d+'), '#')} ${code == 0 ? 'fail' : code}'); }
   }
@@ -58,7 +60,9 @@ List<LatLng> decodeLine(String s) {
 /// Opened by the page with {cmd:'ntrip', base, tok, trip, nav:{from,to}}; [toPage] runs window.zrNTrip(...) in the page.
 class NTripScreen extends StatefulWidget {
   static void testMode() => _NTripState.noMap = true;
-  const NTripScreen({super.key, required this.start, required this.toPage, required this.pos, this.perf});
+  const NTripScreen({super.key, required this.start, required this.toPage, required this.pos, this.perf, this.attn, this.queue});
+  final ValueNotifier<Map<String, dynamic>>? attn;   // from the page: alert (food order / offer ringing), fake (fake location), close (safety check)
+  final void Function(Map<String, dynamic> step)? queue;   // no internet: the page keeps the step and sends it when the connection is back
   final void Function(String k, int ms, String x)? perf;
   final Map<String, dynamic> start;
   final Future<void> Function(String act, [Object? data]) toPage;
@@ -76,6 +80,8 @@ class _NTripState extends State<NTripScreen> {
   String stage = 'trip';   // trip → collect → rate
   bool busy = false, stepSaving = false, blockCust = false;
   int tries = 0;
+  bool queued = false;   // a step is waiting on the phone for the internet
+  static const _ord = {'accepted': 0, 'arrived': 1, 'started': 2, 'completed': 3};
   Timer? _poll;
   GoogleMapController? _map;
   List<LatLng> _road = const [];
@@ -92,13 +98,16 @@ class _NTripState extends State<NTripScreen> {
     if (t['status'] == 'completed') stage = 'collect';
     if (widget.start['stage'] == 'rate') stage = 'rate';   // screen pictures only
     widget.pos.addListener(_moved);
+    widget.attn?.addListener(_attn);
     _poll = Timer.periodic(const Duration(seconds: 5), (_) => _refresh());
     _routeSoon();
     WidgetsBinding.instance.addPostFrameCallback((_) => widget.perf?.call('open', widget.start['t0'] is num ? DateTime.now().millisecondsSinceEpoch - (widget.start['t0'] as num).toInt() : _opened.elapsedMilliseconds, '${t['status']}'));   // first picture on screen
   }
 
   @override
-  void dispose() { _poll?.cancel(); widget.pos.removeListener(_moved); api.close(); for (final c in _code) { c.dispose(); } for (final f in _codeF) { f.dispose(); } super.dispose(); }
+  void dispose() { _poll?.cancel(); widget.pos.removeListener(_moved); widget.attn?.removeListener(_attn); api.close(); for (final c in _code) { c.dispose(); } for (final f in _codeF) { f.dispose(); } super.dispose(); }
+
+  void _attn() { final a = widget.attn?.value ?? const {}; if (a['close'] != null) { _leave('web', a['close']); return; } if (mounted) setState(() {}); }
 
   void _moved() { if (mounted) setState(() {}); _routeSoon(); }
 
@@ -110,6 +119,8 @@ class _NTripState extends State<NTripScreen> {
       if (!mounted) return;
       if (v['status'] == 'moved' || v['status'] == 'cancelled') { _poll?.cancel(); await widget.toPage(v['status'] == 'cancelled' ? 'cancelled' : 'moved', v); if (mounted) Navigator.of(context).pop(); return; }
       if (stage == 'collect' && nn(v['tip']) != lastTip) { lastTip = nn(v['tip']); HapticFeedback.mediumImpact(); _toast('The Customer Added a Tip of ${rs(lastTip)}'); }
+      if (queued && (_ord[v['status']] ?? 0) < (_ord[t['status']] ?? 0)) return;   // the saved step is not on the server yet
+      if (queued) queued = false;
       if (stage == 'trip' && v['status'] == 'completed') stage = 'collect';
       setState(() => t = v);
       _routeSoon();
@@ -159,14 +170,14 @@ class _NTripState extends State<NTripScreen> {
     else { _fitKey = ''; _fit('z$_zoomStep${DateTime.now().millisecondsSinceEpoch}'); }
   }
 
-  void _toast(String m) { if (!mounted) return; ScaffoldMessenger.of(context).hideCurrentSnackBar(); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m), behavior: SnackBarBehavior.floating)); }
+  void _toast(String m) { if (!mounted) return; ScaffoldMessenger.of(context).removeCurrentSnackBar(); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m), behavior: SnackBarBehavior.floating, margin: EdgeInsets.fromLTRB(16, 0, 16, stage == 'trip' ? 96 : 16))); }   // never over the slide button
 
   // ---- actions (same calls as driver.js)
   Future<void> _step(String to) async {
     final body = <String, dynamic>{};
     if (to == 'started' && (t['has_code'] == true || t['has_code'] == 1)) {
       final sc = _code.map((c) => c.text).join();
-      if (sc.length < 4) { _toast('Please Enter the 4-Digit Code From the Customer'); _codeF[sc.length.clamp(0, 3)].requestFocus(); return; }
+      if (sc.length < 4) { setState(() => tries++); _toast('Please Enter the 4-Digit Code From the Customer'); _codeF[sc.length.clamp(0, 3)].requestFocus(); return; }   // the slide springs back
       body['start_code'] = sc;
     }
     final was = Map<String, dynamic>.from(t);
@@ -180,6 +191,10 @@ class _NTripState extends State<NTripScreen> {
       if (v is Map && mounted) setState(() => t = Map<String, dynamic>.from(v));
       if (to == 'completed') { try { final full = await api.call('GET', '/trips/${t['id']}'); if (mounted) setState(() => t = Map<String, dynamic>.from(full as Map)); } catch (_) {} }
     } catch (e) {
+      if (e is! NErr) {   // no answer from the server at all
+        if (to != 'started' && widget.queue != null) { widget.queue!({'trip': was['id'], 'to': to, 'at': DateTime.now().millisecondsSinceEpoch}); queued = true; if (mounted) setState(() => t = {...t, 'zr_offline': 1}); _toast('No Internet Right Now. This Step Is Saved on Your Phone and Sent When the Connection Is Back.'); return; }
+        if (to == 'started') { if (mounted) setState(() { t = was; stage = 'trip'; tries++; }); _toast("Starting This Trip Needs the Internet to Check the Customer's Code. Please Try Again in a Moment."); return; }
+      }
       try { final now = Map<String, dynamic>.from(await api.call('GET', '/trips/${was['id']}') as Map); if (now['status'] == to) { if (mounted) setState(() => t = now); return; } } catch (_) {}
       if (mounted) setState(() { t = was; stage = 'trip'; tries++; });
       _toast(e.toString());
@@ -189,11 +204,11 @@ class _NTripState extends State<NTripScreen> {
   Future<void> _quickMsg(String q) async { try { await api.call('POST', '/trips/${t['id']}/messages', {'body': q}); _toast('Message Sent'); } catch (e) { _toast(e.toString()); } }
 
   Future<void> _cancel() async {
-    final why = await showModalBottomSheet<String>(context: context, showDragHandle: true, builder: (c) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+    final why = await showModalBottomSheet<String>(context: context, showDragHandle: true, isScrollControlled: true, builder: (c) => SafeArea(child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
       const Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 8), child: Text('Why Are You Cancelling? A Cancel Counts Against Your Record.', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
       ..._cancelWhy.map((w) => ListTile(title: Text(w), onTap: () => Navigator.pop(c, w))),
       TextButton(onPressed: () => Navigator.pop(c), child: const Text('Keep The Trip')),
-    ])));
+    ]))));
     if (why == null) return;
     setState(() => busy = true);
     try { await api.call('POST', '/trips/${t['id']}/cancel', {'reason': 'driver cancelled: $why'}); _toast('Trip Cancelled. The Customer Is Being Given Another Rider.'); await _leave('home'); }
@@ -241,6 +256,11 @@ class _NTripState extends State<NTripScreen> {
           myLocationButtonEnabled: false, zoomControlsEnabled: false, mapToolbarEnabled: false, compassEnabled: false, padding: EdgeInsets.only(top: top),
         ),
         Positioned(right: 12, bottom: 12, child: Material(color: Colors.white, shape: const CircleBorder(), elevation: 3, child: IconButton(tooltip: 'Zoom: me, next stop or whole trip', icon: const Icon(Icons.fullscreen), onPressed: _zoom))),
+        Positioned(left: 10, right: 10, top: top + 8, child: Column(children: [
+          if (widget.attn?.value['fake'] == 1) _banner('Fake Location Is On', 'Your phone is using a fake-location app, so your location is not shared and you will not get requests. Turn it off in Settings › Developer Options › Select Mock Location App › No App.'),
+          if (widget.attn?.value['alert'] == 1) GestureDetector(onTap: () => _leave('web', 'alert'), child: _banner('New Alert for You', 'Tap Here to See It')),
+          if (t['pick_flag'] is Map && (t['status'] == 'accepted' || t['status'] == 'arrived')) _banner('Pick-Up Not Confirmed', "The customer's phone gave only a rough location (about ${_acc(t['pick_flag'])}). Please call the customer to confirm the pick-up place."),
+        ])),
       ])),
       Expanded(flex: 6, child: SafeArea(top: false, child: Column(children: [Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 8), children: [
         _steps(st),
@@ -295,6 +315,10 @@ class _NTripState extends State<NTripScreen> {
     ]);
   }
 
+  String _acc(dynamic f) { final a = nn((f as Map)['acc']); return a >= 1000 ? '${(a / 100).round() / 10} km' : '${a.round()} m'; }
+  Widget _banner(String b, String s) => Container(width: double.infinity, margin: const EdgeInsets.only(bottom: 6), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFFB42318), borderRadius: BorderRadius.circular(14), boxShadow: const [BoxShadow(blurRadius: 12, color: Color(0x40000000))]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(b, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)), Text(s, style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w600))]));
+
   Widget _tag(String l, Color bg, Color fg) => Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)), child: Text(l, style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700)));
 
   Widget _act(IconData i, String l, VoidCallback f, {bool green = false}) => Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: OutlinedButton(
@@ -313,6 +337,7 @@ class _NTripState extends State<NTripScreen> {
       _steps(3),
       const SizedBox(height: 12),
       const Text('Collect Cash', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _ink)),
+      if (t['zr_offline'] == 1) Container(margin: const EdgeInsets.only(top: 8), padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: const Color(0xFFFFF4D6), borderRadius: BorderRadius.circular(10)), child: const Text('No Internet Right Now. The Trip Is Finished on Your Phone. The ZarRide Fee Is Worked Out and Shown in Your Wallet When the Connection Is Back.', style: TextStyle(fontSize: 13))),
       const SizedBox(height: 12),
       Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(border: Border.all(color: _line), borderRadius: BorderRadius.circular(14)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Collect From ${p['name'] ?? 'the Customer'}', style: const TextStyle(color: _soft)),
@@ -326,8 +351,8 @@ class _NTripState extends State<NTripScreen> {
         if (nn(t['credit_used']) > 0) ...[_row("Paid From the Customer's Ride Credit (ZarRide Adds It to Your Wallet)", '− ${rs(t['credit_used'])}', bold: true), _row('Cash to Collect', rs(nn(t['cash_due']) + tip), c: _ink, bold: true)],
         if (nn(t['change_amt']) > 0) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Customer Gave ${rs(t['cash_note'])}: Keep the Note. The Change of ${rs(t['change_amt'])} Is His Ride Credit and Was Taken From Your Wallet.', style: const TextStyle(color: _good, fontSize: 13))),
         const Divider(height: 20),
-        _row('ZarRide Fee and Tax From Your Wallet', '− ${rs2(taken)}', bold: true),
-        _row('You Keep', rs2(total - taken - resDue), c: _good, bold: true),
+        _row('ZarRide Fee and Tax From Your Wallet', t['zr_offline'] == 1 ? 'Worked Out When Online' : '− ${rs2(taken)}', bold: true),
+        if (t['zr_offline'] != 1) _row('You Keep', rs2(total - taken - resDue), c: _good, bold: true),
       ])),
       const SizedBox(height: 8),
       Text('Trip ZR-${t['id']} · ${t['km'] ?? ''} km. The Fee Is Listed in Wallet History.', style: const TextStyle(color: _soft, fontSize: 13)),
