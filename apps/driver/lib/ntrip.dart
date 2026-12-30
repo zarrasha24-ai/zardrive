@@ -100,7 +100,7 @@ class _NTripState extends State<NTripScreen> {
       final v = Map<String, dynamic>.from(await api.call('GET', '/trips/${t['id']}') as Map);
       if (!mounted) return;
       if (v['status'] == 'moved' || v['status'] == 'cancelled') { _poll?.cancel(); await widget.toPage(v['status'] == 'cancelled' ? 'cancelled' : 'moved', v); if (mounted) Navigator.of(context).pop(); return; }
-      if (stage == 'collect' && nn(v['tip']) != lastTip) { lastTip = nn(v['tip']); HapticFeedback.mediumImpact(); _toast('The customer added a ${rs(lastTip)} tip'); }
+      if (stage == 'collect' && nn(v['tip']) != lastTip) { lastTip = nn(v['tip']); HapticFeedback.mediumImpact(); _toast('The Customer Added a Tip of ${rs(lastTip)}'); }
       if (stage == 'trip' && v['status'] == 'completed') stage = 'collect';
       setState(() => t = v);
       _routeSoon();
@@ -157,7 +157,7 @@ class _NTripState extends State<NTripScreen> {
     final body = <String, dynamic>{};
     if (to == 'started' && (t['has_code'] == true || t['has_code'] == 1)) {
       final sc = _code.map((c) => c.text).join();
-      if (sc.length < 4) { _toast('Enter the 4-number code from the customer'); _codeF[sc.length.clamp(0, 3)].requestFocus(); return; }
+      if (sc.length < 4) { _toast('Please Enter the 4-Digit Code From the Customer'); _codeF[sc.length.clamp(0, 3)].requestFocus(); return; }
       body['start_code'] = sc;
     }
     final was = Map<String, dynamic>.from(t);
@@ -185,7 +185,7 @@ class _NTripState extends State<NTripScreen> {
     ])));
     if (why == null) return;
     setState(() => busy = true);
-    try { await api.call('POST', '/trips/${t['id']}/cancel', {'reason': 'driver cancelled: $why'}); _toast('Trip cancelled. The customer is being given another rider.'); await _leave('home'); }
+    try { await api.call('POST', '/trips/${t['id']}/cancel', {'reason': 'driver cancelled: $why'}); _toast('Trip Cancelled. The Customer Is Being Given Another Rider.'); await _leave('home'); }
     catch (e) { _toast(e.toString()); } finally { if (mounted) setState(() => busy = false); }
   }
 
@@ -221,7 +221,7 @@ class _NTripState extends State<NTripScreen> {
     final hasCode = t['status'] == 'arrived' && (t['has_code'] == true || t['has_code'] == 1);
     final top = MediaQuery.of(context).padding.top;
     return Column(children: [
-      Expanded(flex: 5, child: Stack(children: [
+      Expanded(flex: hasCode ? 3 : 4, child: Stack(children: [
         if (noMap) Container(color: const Color(0xFFDCE3EA)) else GoogleMap(
           initialCameraPosition: CameraPosition(target: widget.pos.value ?? _ll('from_lat', 'from_lng') ?? const LatLng(34.0151, 71.5249), zoom: 14),
           onMapCreated: (c) { _map = c; _fitKey = ''; _fit('${t['id']}:${t['status']}'); },
@@ -231,7 +231,7 @@ class _NTripState extends State<NTripScreen> {
         ),
         Positioned(right: 12, bottom: 12, child: Material(color: Colors.white, shape: const CircleBorder(), elevation: 3, child: IconButton(tooltip: 'Zoom: me, next stop or whole trip', icon: const Icon(Icons.fullscreen), onPressed: _zoom))),
       ])),
-      Expanded(flex: 6, child: SafeArea(top: false, child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 16), children: [
+      Expanded(flex: 6, child: SafeArea(top: false, child: Column(children: [Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 8), children: [
         _steps(st),
         const SizedBox(height: 10),
         Row(children: [
@@ -244,13 +244,13 @@ class _NTripState extends State<NTripScreen> {
             CircleAvatar(radius: 22, backgroundColor: const Color(0xFFF2F4F7), child: Text(initials(p['name']), style: const TextStyle(fontWeight: FontWeight.w700, color: _ink))),
             const SizedBox(width: 10),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text.rich(TextSpan(children: [TextSpan(text: '${p['name'] ?? 'Customer'}', style: const TextStyle(fontWeight: FontWeight.w700)), if (p['rating'] != null) TextSpan(text: '  ★ ${p['rating']}', style: const TextStyle(color: _soft))])),
+              Row(children: [Flexible(child: Text('${p['name'] ?? 'Customer'}', style: const TextStyle(fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis)), if (p['rating'] != null) ...[const SizedBox(width: 6), const Icon(Icons.star_rounded, size: 16, color: Color(0xFFF5A524)), Text(' ${p['rating']}', style: const TextStyle(color: _soft))]]),
               Text(toPickup ? 'Pick-Up Location: ${t['from_text'] ?? ''}' : 'Drop-Off Location: ${t['to_text'] ?? ''}', style: const TextStyle(color: _soft, fontSize: 13), maxLines: 2, overflow: TextOverflow.ellipsis),
             ])),
           ]),
           const SizedBox(height: 10),
           Row(children: [
-            _act(Icons.call, 'Call', () => callTo.isEmpty ? _toast('Number not available. Send a message instead.') : _open('tel:$callTo'), green: true),
+            _act(Icons.call, 'Call', () => callTo.isEmpty ? _toast('Number Not Available. Please Send a Message Instead.') : _open('tel:$callTo'), green: true),
             _act(Icons.chat_bubble_outline, 'Message', () => _leave('web', 'chat')),
             if (navU.isNotEmpty) _act(Icons.navigation_outlined, 'Navigate', () { if (t['status'] == 'accepted') api.call('POST', '/trips/${t['id']}/navigating', {}).catchError((_) => null); _open(navU); }),
           ]),
@@ -259,7 +259,7 @@ class _NTripState extends State<NTripScreen> {
           if (nn(t['women_ride']) > 0) _tag('Women / Family Ride', const Color(0xFFF2F4F7), _ink),
           if (nn(t['cash_note']) > 0) _tag('Pays With ${rs(t['cash_note'])}${nn(t['change_wallet']) > 0 ? ' · Change to His Ride Credit' : ''}', const Color(0xFFFFF4D6), const Color(0xFF6B4E00)),
         ])),
-        if (t['num_state'] != null && t['num_state'] != 'bulk' && '${p['phone'] ?? ''}'.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Customer number hidden${p['masked'] != null ? ' · ${p['masked']}' : ''}. ${t['num_state'] == 'pending' ? 'Waiting for the customer to allow it…' : t['num_state'] == 'declined' ? 'The customer chose message only.' : 'Send a message instead.'}', style: const TextStyle(color: _soft, fontSize: 13))),
+        if (t['num_state'] != null && t['num_state'] != 'bulk' && '${p['phone'] ?? ''}'.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Customer Number Hidden${p['masked'] != null ? ' · ${p['masked']}' : ''}. ${t['num_state'] == 'pending' ? 'Waiting for the Customer to Allow It…' : t['num_state'] == 'declined' ? 'The Customer Chose Message Only.' : 'Please Send a Message Instead.'}', style: const TextStyle(color: _soft, fontSize: 13))),
         if ('${t['note'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Note: ${t['note']}', style: const TextStyle(fontSize: 13))),
         if (hasCode) Container(margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFF1E2328), borderRadius: BorderRadius.circular(14)), child: Column(children: [
           const Text("Ask the Customer for the 4-Digit Start Code", style: TextStyle(color: Color(0xFFC9CED3), fontSize: 13)),
@@ -274,12 +274,12 @@ class _NTripState extends State<NTripScreen> {
         ])),
         const SizedBox(height: 10),
         Row(children: [const Expanded(child: Text('Agreed Fare', style: TextStyle(color: _soft))), Text(rs(t['fare']), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800))]),
-        const SizedBox(height: 12),
-        SlideToConfirm(key: ValueKey('${t['id']}:${t['status']}:$tries'), label: btn[1], busy: stepSaving, onDone: () => _step(btn[0])),
         if (t['status'] != 'started') Padding(padding: const EdgeInsets.only(top: 10), child: Wrap(spacing: 8, runSpacing: 8, children: [
           for (var i = 0; i < _quick.length; i++) if (!(t['status'] == 'arrived' && i == 1)) ActionChip(label: Text(_quick[i]), onPressed: () => _quickMsg(_quick[i])),
         ])),
         if (t['status'] != 'started') Center(child: TextButton(onPressed: busy ? null : _cancel, child: const Text('Cancel Trip', style: TextStyle(color: _red, fontWeight: FontWeight.w700)))),
+      ])),
+        Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), child: SlideToConfirm(key: ValueKey('${t['id']}:${t['status']}:$tries'), label: btn[1], busy: stepSaving, onDone: () => _step(btn[0]))),
       ]))),
     ]);
   }
@@ -304,22 +304,22 @@ class _NTripState extends State<NTripScreen> {
       const Text('Collect Cash', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _ink)),
       const SizedBox(height: 12),
       Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(border: Border.all(color: _line), borderRadius: BorderRadius.circular(14)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Collect from ${p['name'] ?? 'the customer'}', style: const TextStyle(color: _soft)),
+        Text('Collect From ${p['name'] ?? 'the Customer'}', style: const TextStyle(color: _soft)),
         Text(rs(total), style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: _ink)),
         if (raised) ...[_row('Trip Fare', rs(t['offer'])), _row('Agreed Increase', rs(nn(t['fare']) - nn(t['offer'])))],
-        if (tip > 0) _row('${raised ? '' : 'Fare ${rs(t['fare'])} + '}Tip from the customer (all yours, no fee)', '+ ${rs(tip)}', c: _good, bold: true)
-        else const Padding(padding: EdgeInsets.only(top: 6), child: Text('If the customer adds a tip, it shows here.', style: TextStyle(color: _soft, fontSize: 13))),
-        if (nn(t['booking_charge']) > 0) _row('Venue booking charge (included above; taken from your wallet for ZarRide)', rs(t['booking_charge'])),
-        if (t['service'] == 'food') const Padding(padding: EdgeInsets.only(top: 6), child: Text('Plus the food bill you paid at the restaurant.', style: TextStyle(fontSize: 13))),
+        if (tip > 0) _row('${raised ? '' : 'Fare ${rs(t['fare'])} + '}Tip From the Customer (All Yours, No Fee)', '+ ${rs(tip)}', c: _good, bold: true)
+        else const Padding(padding: EdgeInsets.only(top: 6), child: Text('If the Customer Adds a Tip, It Shows Here.', style: TextStyle(color: _soft, fontSize: 13))),
+        if (nn(t['booking_charge']) > 0) _row('Venue Booking Charge (Included Above; Taken From Your Wallet for ZarRide)', rs(t['booking_charge'])),
+        if (t['service'] == 'food') const Padding(padding: EdgeInsets.only(top: 6), child: Text('Plus the Food Bill You Paid at the Restaurant.', style: TextStyle(fontSize: 13))),
         if (resDue > 0) _row("Customer's Earlier Late Cancellation Fee (Included Above; Taken From Your Wallet for ZarRide)", rs(resDue)),
-        if (nn(t['credit_used']) > 0) ...[_row("Paid from the customer's ride credit (ZarRide adds it to your wallet)", '− ${rs(t['credit_used'])}', bold: true), _row('Cash to Collect', rs(nn(t['cash_due']) + tip), c: _ink, bold: true)],
-        if (nn(t['change_amt']) > 0) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Customer gave ${rs(t['cash_note'])}: keep the note. The change ${rs(t['change_amt'])} is his ride credit and was taken from your wallet.', style: const TextStyle(color: _good, fontSize: 13))),
+        if (nn(t['credit_used']) > 0) ...[_row("Paid From the Customer's Ride Credit (ZarRide Adds It to Your Wallet)", '− ${rs(t['credit_used'])}', bold: true), _row('Cash to Collect', rs(nn(t['cash_due']) + tip), c: _ink, bold: true)],
+        if (nn(t['change_amt']) > 0) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Customer Gave ${rs(t['cash_note'])}: Keep the Note. The Change of ${rs(t['change_amt'])} Is His Ride Credit and Was Taken From Your Wallet.', style: const TextStyle(color: _good, fontSize: 13))),
         const Divider(height: 20),
-        _row('ZarRide fee and tax from your wallet', '− ${rs2(taken)}', bold: true),
+        _row('ZarRide Fee and Tax From Your Wallet', '− ${rs2(taken)}', bold: true),
         _row('You Keep', rs2(total - taken - resDue), c: _good, bold: true),
       ])),
       const SizedBox(height: 8),
-      Text('Trip ZR-${t['id']} · ${t['km'] ?? ''} km. The fee is listed in Wallet history.', style: const TextStyle(color: _soft, fontSize: 13)),
+      Text('Trip ZR-${t['id']} · ${t['km'] ?? ''} km. The Fee Is Listed in Wallet History.', style: const TextStyle(color: _soft, fontSize: 13)),
       const SizedBox(height: 16),
       FilledButton(style: FilledButton.styleFrom(backgroundColor: _good, minimumSize: const Size.fromHeight(54), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
         onPressed: () { api.call('POST', '/trips/${t['id']}/cash-received', {}).catchError((_) => null); setState(() => stage = 'rate'); },
@@ -334,13 +334,13 @@ class _NTripState extends State<NTripScreen> {
       const SizedBox(height: 20),
       Center(child: CircleAvatar(radius: 32, backgroundColor: const Color(0xFFF2F4F7), child: Text(initials(p['name']), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: _ink)))),
       const SizedBox(height: 10),
-      Center(child: Text('Rate ${p['name'] ?? 'the customer'}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
-      Center(child: Text('Trip ZR-${t['id']}${nn(t['tip']) > 0 ? ' · tip ${rs(t['tip'])} received' : ''}', style: const TextStyle(color: _soft, fontSize: 13))),
+      Center(child: Text('Rate ${p['name'] ?? 'the Customer'}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
+      Center(child: Text('Trip ZR-${t['id']}${nn(t['tip']) > 0 ? ' · Tip of ${rs(t['tip'])} Received' : ''}', style: const TextStyle(color: _soft, fontSize: 13))),
       const SizedBox(height: 12),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(5, (i) => IconButton(iconSize: 40, tooltip: '${i + 1} stars', onPressed: () => setState(() => stars = i + 1), icon: Icon(i < stars ? Icons.star_rounded : Icons.star_outline_rounded, color: const Color(0xFFF5A524))))),
       Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: tagList.map((x) => FilterChip(label: Text(x), selected: tags.contains(x), onSelected: (v) => setState(() => v ? tags.add(x) : tags.remove(x)))).toList()),
       const SizedBox(height: 10),
-      const Center(child: Text("Only ZarRide and other riders see a customer's average rating.", style: TextStyle(color: _soft, fontSize: 13), textAlign: TextAlign.center)),
+      const Center(child: Text("Only ZarRide and Other Riders See a Customer's Average Rating.", style: TextStyle(color: _soft, fontSize: 13), textAlign: TextAlign.center)),
       if (widget.start['block'] is Map) Builder(builder: (_) { final b = Map<String, dynamic>.from(widget.start['block'] as Map); final n = nn(b['n']), mx = nn(b['max']);
         return n >= mx ? Padding(padding: const EdgeInsets.only(top: 8), child: Text('You Have Blocked $mx Customers · Unblock One In Menu › Blocked Customers To Block Another', textAlign: TextAlign.center, style: const TextStyle(color: _soft, fontSize: 13)))
           : CheckboxListTile(value: blockCust, onChanged: (v) => setState(() => blockCust = v ?? false), controlAffinity: ListTileControlAffinity.leading, title: Text('Do Not Send Me This Customer Again ($n Of $mx Used)', style: const TextStyle(fontSize: 14))); }),
