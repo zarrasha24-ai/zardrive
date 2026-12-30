@@ -87,4 +87,18 @@ void main() {
     print('CUSTOMER HAND-OVERS OK');
     await t.pumpWidget(const SizedBox());
   });
+
+  testWidgets('Fast check: the rider moves on the map without loading the full trip', (t) async {
+    t.view.physicalSize = const Size(1170, 2532); t.view.devicePixelRatio = 3; addTearDown(t.view.reset);
+    await t.pumpWidget(const SizedBox());
+    final s = Server(); var full = 0, fast = 0; double lat = 34.012;
+    CApi.fake = (m, p, b) async { if (p.startsWith('/__fast/')) { fast++; lat += 0.001; return {'v': 'fp-${s.status}', 'status': s.status, 'driver': {'lat': lat, 'lng': 71.505}}; } if (m == 'GET' && p == '/trips/88') full++; return s.call(m, p, b); };
+    await t.pumpWidget(MaterialApp(home: CTripScreen(start: {'base': 'x', 'tok': 'x', 'fast': 'https://x/rides/tq.php', 'trip': s.trip(), 'msg_seen': 0, 'done_ok': true}, toPage: (a, [d]) async {})));
+    await t.pump(const Duration(seconds: 28));
+    expect(fast, 7); expect(full, 1);
+    s.status = 'arrived'; await t.pump(const Duration(seconds: 4));
+    expect(full, 2); expect(find.text('Your Rider Has Arrived'), findsOneWidget);
+    print('CUSTOMER FAST CHECK OK · 32 s on the ride screen: $fast fast checks, $full full trip loads; the rider moved $fast times on the map');
+    await t.pumpWidget(const SizedBox());
+  });
 }

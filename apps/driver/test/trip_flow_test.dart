@@ -115,4 +115,18 @@ void main() {
     print('DRIVER HAND-OVERS OK');
     await t.pumpWidget(const SizedBox());
   });
+
+  testWidgets('Fast check: the full trip loads only when something changed (and every 60 s)', (t) async {
+    t.view.physicalSize = const Size(1170, 2532); t.view.devicePixelRatio = 3; addTearDown(t.view.reset);
+    await t.pumpWidget(const SizedBox());
+    final s = Server(); var full = 0, fast = 0;
+    NApi.fake = (m, p, b) async { if (p.startsWith('/__fast/')) { fast++; return {'v': 'fp-${s.status}', 'status': s.status}; } if (m == 'GET' && p == '/trips/77') full++; return s.call(m, p, b); };
+    await t.pumpWidget(MaterialApp(home: NTripScreen(start: {'base': 'x', 'tok': 'x', 'fast': 'https://x/rides/tq.php', 'trip': s.trip(), 'nav': {'from': '', 'to': ''}}, toPage: (a, [d]) async {}, pos: ValueNotifier<LatLng?>(const LatLng(34.01, 71.5)))));
+    await t.pump(const Duration(seconds: 50));
+    expect(fast, 10); expect(full, 1);   // the first check loads the trip; nothing changed after that
+    s.status = 'cancelled'; await t.pump(const Duration(seconds: 5));
+    expect(full, 2);   // the change is seen within one check
+    print('DRIVER FAST CHECK OK · 55 s on the trip screen: $fast fast checks, $full full trip loads (was ${fast} full loads)');
+    await t.pumpWidget(const SizedBox());
+  });
 }

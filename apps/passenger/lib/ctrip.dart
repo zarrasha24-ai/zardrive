@@ -35,6 +35,21 @@ class CApi {
       return j['data'];
     } finally { perf?.call('api', sw.elapsedMilliseconds, '$m ${path.replaceAll(RegExp(r'\d+'), '#')} ${code == 0 ? 'fail' : code}'); }
   }
+
+  // update fst1: the fast trip check (/rides/tq.php) — a short fingerprint of the trip; null = not offered or any problem (normal call then)
+  String fastUrl = '';
+  Future<Map<String, dynamic>?> fast(Object id) async {
+    if (fake != null) { try { final r = await fake!('GET', '/__fast/$id', null); return r is Map && r['v'] != null ? Map<String, dynamic>.from(r) : null; } catch (_) { return null; } }
+    if (fastUrl.isEmpty) return null;
+    final sw = Stopwatch()..start(); int code = 0;
+    try {
+      final rq = await _http.getUrl(Uri.parse('$fastUrl?id=$id'));
+      rq.headers.set('Accept', 'application/json'); rq.headers.set('Authorization', 'Bearer $tok');
+      final rs = await rq.close().timeout(const Duration(seconds: 8)); code = rs.statusCode;
+      final j = jsonDecode(await rs.transform(utf8.decoder).join()) as Map;
+      return j['ok'] == true && j['data'] is Map && (j['data'] as Map)['v'] != null ? Map<String, dynamic>.from(j['data'] as Map) : null;
+    } catch (_) { return null; } finally { perf?.call('api', sw.elapsedMilliseconds, 'GET /rides/tq.php ${code == 0 ? 'fail' : code}'); }
+  }
   void close() { try { _http.close(force: true); } catch (_) {} }
 }
 
@@ -67,6 +82,7 @@ class _CTripState extends State<CTripScreen> with WidgetsBindingObserver {
   static bool noMap = false;   // screen pictures in tests: no Google map there
   late final CApi api = CApi(widget.start['base'] as String, widget.start['tok'] as String, widget.perf);
   late Map<String, dynamic> t = Map<String, dynamic>.from(widget.start['trip'] as Map);
+  String _fv = ''; int _fullAt = 0;   // update fst1: last fingerprint and when the full trip was last loaded
   String stage = 'trip';   // trip → done
   Timer? _poll, _rot, _cash, _sosT;
   GoogleMapController? _map;
@@ -86,6 +102,7 @@ class _CTripState extends State<CTripScreen> with WidgetsBindingObserver {
     if (t['status'] == 'completed') stage = 'done';
     final t0 = widget.start['t0'];
     WidgetsBinding.instance.addPostFrameCallback((_) => widget.perf?.call('open', t0 is num ? DateTime.now().millisecondsSinceEpoch - t0.toInt() : 0, '${t['status']}'));
+    api.fastUrl = '${widget.start['fast'] ?? ''}';
     WidgetsBinding.instance.addObserver(this);
     _startPoll();
     if (stage == 'done') _watchCash();
@@ -110,7 +127,16 @@ class _CTripState extends State<CTripScreen> with WidgetsBindingObserver {
   Future<void> _refresh() async {
     if (busy || stage == 'done') return;
     try {
+      // update fst1: the fast check first; the full trip only when something changed (and at least every 30 s)
+      final f = await api.fast(t['id']); final now = DateTime.now().millisecondsSinceEpoch;
+      if (!mounted) return;
+      if (f != null && f['v'] == _fv && now - _fullAt < 30000) {
+        final dp = f['driver'];   // the rider moved: move the car only
+        if (dp is Map && mounted) { setState(() => t = {...t, 'driver': {...d, 'lat': dp['lat'], 'lng': dp['lng']}}); _routeSoon(); }
+        return;
+      }
       final v = Map<String, dynamic>.from(await api.call('GET', '/trips/${t['id']}') as Map);
+      _fv = f?['v']?.toString() ?? ''; _fullAt = now;
       if (!mounted) return;
       if (v['status'] == 'completed') { if (widget.start['done_ok'] == true) { setState(() { t = v; stage = 'done'; }); _watchCash(); } else { await _leave('done', v); } return; }
       if (v['status'] == 'searching') return _leave('searching', v);

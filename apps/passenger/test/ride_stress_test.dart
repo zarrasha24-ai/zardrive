@@ -20,6 +20,7 @@ class Chaos {
   }
   Future<dynamic> call(String m, String p, Map<String, dynamic>? b) async {
     if (p == '/route') return {'geometry': ''};
+    if (p.startsWith('/__fast/')) return null;
     if (r.nextInt(100) < 15) { slow++; await Future.delayed(Duration(milliseconds: 500 + r.nextInt(3500))); }
     if (r.nextInt(100) < 10) { fails++; throw const SocketException('dropped'); }
     if (m == 'GET' && p == '/trips/6') { gets++; tick(); return trip(); }
@@ -72,7 +73,7 @@ void main() {
   testWidgets('Battery: checks per minute on the screen, none in the background, one at once on return', (t) async {
     t.view.physicalSize = const Size(1080, 2400); t.view.devicePixelRatio = 3; addTearDown(t.view.reset);
     final s = Chaos(Random(1)); var gets = 0, rebuilds = 0;
-    CApi.fake = (m, p, b) async { if (m == 'GET') gets++; return p == '/route' ? {'geometry': ''} : s.trip()..['status'] = 'accepted'; };
+    CApi.fake = (m, p, b) async { if (p.startsWith('/__fast/')) return null; if (m == 'GET') gets++; return p == '/route' ? {'geometry': ''} : s.trip()..['status'] = 'accepted'; };
     await t.pumpWidget(MaterialApp(home: Builder(builder: (c) { rebuilds++; return CTripScreen(start: {'base': 'x', 'tok': 'x', 'trip': s.trip(), 'msg_seen': 0}, toPage: (a, [d]) async {}); })));
     await t.pump(const Duration(minutes: 1)); final fg = gets;
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive); t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden); t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);

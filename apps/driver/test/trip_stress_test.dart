@@ -19,6 +19,7 @@ class Chaos {
   Future<dynamic> call(String m, String p, Map<String, dynamic>? b) async {
     if (p == '/route') return {'geometry': ''};
     if (r.nextInt(100) < 15) { slow++; await Future.delayed(Duration(milliseconds: 500 + r.nextInt(3500))); }
+    if (p.startsWith('/__fast/')) return null;   // fast check not offered here: the normal call is tested
     if (m == 'GET') { gets++; if (r.nextInt(100) < 10) { fails++; throw const SocketException('dropped'); } if (cancelSoon && status != 'completed') status = 'cancelled'; return trip(); }
     posts++;
     final x = r.nextInt(100);
@@ -84,7 +85,7 @@ void main() {
 
   testWidgets('Battery: checks per minute on the screen, none in the background, one at once on return', (t) async {
     t.view.physicalSize = const Size(1080, 2400); t.view.devicePixelRatio = 3; addTearDown(t.view.reset);
-    final s = Chaos(Random(1)); var gets = 0; NApi.fake = (m, p, b) async { if (m == 'GET') gets++; return p == '/route' ? {'geometry': ''} : s.trip(); };
+    final s = Chaos(Random(1)); var gets = 0; NApi.fake = (m, p, b) async { if (p.startsWith('/__fast/')) return null; if (m == 'GET') gets++; return p == '/route' ? {'geometry': ''} : s.trip(); };
     await t.pumpWidget(MaterialApp(home: NTripScreen(start: {'base': 'x', 'tok': 'x', 'trip': s.trip(), 'nav': {'from': '', 'to': ''}}, toPage: (a, [d]) async {}, pos: ValueNotifier<LatLng?>(const LatLng(34.01, 71.5)))));
     await t.pump(const Duration(minutes: 1)); final fg = gets;
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive); t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden); t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);

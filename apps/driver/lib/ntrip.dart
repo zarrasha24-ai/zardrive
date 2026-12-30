@@ -39,6 +39,21 @@ class NApi {
     if (j['ok'] != true) throw NErr((j['error'] ?? 'Something went wrong').toString(), rs.statusCode);
     return j['data'];
   }
+
+  // update fst1: the fast trip check (/rides/tq.php) — a short fingerprint of the trip; null = not offered or any problem (normal call then)
+  String fastUrl = '';
+  Future<Map<String, dynamic>?> fast(Object id) async {
+    if (fake != null) { try { final r = await fake!('GET', '/__fast/$id', null); return r is Map && r['v'] != null ? Map<String, dynamic>.from(r) : null; } catch (_) { return null; } }
+    if (fastUrl.isEmpty) return null;
+    final sw = Stopwatch()..start(); int code = 0;
+    try {
+      final rq = await _http.getUrl(Uri.parse('$fastUrl?id=$id'));
+      rq.headers.set('Accept', 'application/json'); rq.headers.set('Authorization', 'Bearer $tok');
+      final rs = await rq.close().timeout(const Duration(seconds: 8)); code = rs.statusCode;
+      final j = jsonDecode(await rs.transform(utf8.decoder).join()) as Map;
+      return j['ok'] == true && j['data'] is Map && (j['data'] as Map)['v'] != null ? Map<String, dynamic>.from(j['data'] as Map) : null;
+    } catch (_) { return null; } finally { perf?.call('api', sw.elapsedMilliseconds, 'GET /rides/tq.php ${code == 0 ? 'fail' : code}'); }
+  }
   void close() { try { _http.close(force: true); } catch (_) {} }
 }
 
@@ -76,6 +91,7 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
   late final NApi api = NApi(widget.start['base'] as String, widget.start['tok'] as String, widget.perf);
   final _opened = Stopwatch()..start();
   late Map<String, dynamic> t = Map<String, dynamic>.from(widget.start['trip'] as Map);
+  String _fv = ''; int _fullAt = 0;   // update fst1: last fingerprint and when the full trip was last loaded
   Map<String, dynamic> get nav => Map<String, dynamic>.from((widget.start['nav'] ?? const {}) as Map);
   String stage = 'trip';   // trip → collect → rate
   bool busy = false, stepSaving = false, blockCust = false;
@@ -99,6 +115,7 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
     if (widget.start['stage'] == 'rate') stage = 'rate';   // screen pictures only
     widget.pos.addListener(_moved);
     widget.attn?.addListener(_attn);
+    api.fastUrl = '${widget.start['fast'] ?? ''}';
     WidgetsBinding.instance.addObserver(this);
     _startPoll();
     _routeSoon();
@@ -125,7 +142,14 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
   Future<void> _refresh() async {
     if (stepSaving || busy || stage == 'rate') return;
     try {
+      // update fst1: the fast check first; the full trip only when something changed (and at least every 60 s)
+      final f = await api.fast(t['id']); final now = DateTime.now().millisecondsSinceEpoch;
+      if (!mounted) return;
+      if (f != null && f['v'] == _fv && now - _fullAt < 60000) {
+        return;
+      }
       final v = Map<String, dynamic>.from(await api.call('GET', '/trips/${t['id']}') as Map);
+      _fv = f?['v']?.toString() ?? ''; _fullAt = now;
       if (!mounted) return;
       if (v['status'] == 'moved' || v['status'] == 'cancelled') { _poll?.cancel(); await widget.toPage(v['status'] == 'cancelled' ? 'cancelled' : 'moved', v); if (mounted) Navigator.of(context).pop(); return; }
       if (stage == 'collect' && nn(v['tip']) != lastTip) { lastTip = nn(v['tip']); HapticFeedback.mediumImpact(); _toast('The Customer Added a Tip of ${rs(lastTip)}'); }
