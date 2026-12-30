@@ -194,7 +194,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       });
     }
     if (foodApp) {
-      food.setMethodCallHandler((c) async { if (c.method == 'resumed') { await _natToPage(); await _toPage('window.ZRNativeChanged && window.ZRNativeChanged()'); _sbCheck(); } return null; });
+      food.setMethodCallHandler((c) async { if (c.method == 'pos') { if (c.arguments is Map) bridge?.gps.add(c.arguments as Map); return null; }   // update jrk3: GPS straight to the trip map
+        if (c.method == 'resumed') { await _natToPage(); await _toPage('window.ZRNativeChanged && window.ZRNativeChanged()'); _sbCheck(); } return null; });
       food.invokeMethod('init', {'base': foodBase, 'push': Push.on}).catchError((_) {});
       _natT = Timer.periodic(const Duration(seconds: 30), (_) => _natToPage());   // update 677 (765: every 30 s to save battery; the page still hears at once on resume)
       _sbT = Timer.periodic(const Duration(hours: 6), (_) => _sbCheck());   // update 817 (battery): every 6 h; also on every app open
@@ -365,7 +366,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           final r = await food.invokeMethod<String>('fix');
           if (r != null && r.startsWith('{')) await _toPage('window.zrNatFix && window.zrNatFix($r)');
           break;
-        case 'f_keep': await food.invokeMethod('keepOn', {'on': n(m['on'])}); break;   // update scr1: screen stays on during a trip
+        case 'f_keep': await food.invokeMethod('keepOn', {'on': n(m['on'])}); await food.invokeMethod('follow', {'on': n(m['on'])}); break;   // update jrk3: GPS stays on during a trip (one reading a second)
+          // update scr1: screen stays on during a trip
         case 'f_locmode': await food.invokeMethod('locMode', {'std': n(m['std'])}); break;   // update lmd1: car drivers send the location every 7 s
         case 'f_stopring': await food.invokeMethod('stopRing'); break;   // owner (4 Dec 2026): Skip / Accept / any tap in the app stops the phone ringing (published to live)
       }
