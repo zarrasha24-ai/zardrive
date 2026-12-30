@@ -82,6 +82,8 @@ class Glide {
   Road? _road;
   bool _path = false;               // moving along the road line (from _s0 to _s1), not straight
   double _s0 = 0, _s1 = 0;
+  double _e = -1, _v = 0;           // steadied place on the road (metres) and the last GPS speed
+  int _et = 0;
 
   static double turn(double a, double b) => ((b - a + 540) % 360) - 180;   // the short way round
 
@@ -108,7 +110,7 @@ class Glide {
   void setRoad(Road? r) {
     if (identical(r, _road)) return;
     final p = place, left = math.max(200, _dur - (now() - _t0));
-    _road = r;
+    _road = r; _e = -1;
     if (_path) { _path = false; _la0 = p.$1; _lo0 = p.$2; _t0 = now(); _dur = left; }   // straight on for this moment; the next place finds the new road
   }
 
@@ -133,29 +135,41 @@ class Glide {
     final t = now();
     final first = !has;
     final shown = first ? (la, lo) : place, sNow = _s, onNow = !first && _path;
-    if (!first && speed != null && speed < 0.8 && metres(_la1, _lo1, la, lo) < 8) {   // standing still: GPS wobble does not move the car
+    if (!first && speed != null && speed < 0.8 && metres(_la1, _lo1, la, lo) < 5) {   // standing still: GPS wobble does not move the car
+      _v = 0; _e = -1;
       if (bearing == null) return false;
       la = _la1; lo = _lo1;
     }
     final gap = t - _at;
     if (!first && gap < 4000 && gap > 200) _every += (gap.clamp(500, 3000) - _every) * 0.3;
     final span = (_every * (speed != null ? 1.4 : 1.5)).round();
-    final lead = speed != null && speed > 1.5 ? math.min(speed * (span + math.min(age, 1500)) / 1000, 45.0) : 0.0;
+    // the speed for the next second: braking counts at once, so the car does not run ahead at a stop
+    final slowing = speed != null && _v > speed && gap < 3000 ? (_v - speed) : 0.0;
+    final ahead = speed == null ? 0.0 : math.max(0.0, speed - slowing);
+    final lead = ahead > 0.8 ? math.min(ahead * (span + math.min(age, 1500)) / 1000, 45.0) : 0.0;
 
     // where to: on the road line when the place is close to it
-    var path = false; var s = 0.0;
+    var path = false, back = false; var s = 0.0;
     final r = _road;
     if (r != null && r.len > 1) {
       final n = r.near(la, lo, from: onNow ? sNow : null);
       if (n.$2 <= side) {
-        path = true; s = math.min(r.len, n.$1 + lead);
-        if (onNow && s < sNow && sNow - s < 20) s = sNow;   // braking or a small GPS error: never backwards
+        path = true;
+        // the GPS place jumps a few metres to and fro; the speed is steady: most of the step comes from the speed
+        var m = n.$1;
+        if (speed != null && onNow && _e >= 0 && t - _et < 4000) { final guess = _e + (speed + _v) / 2 * (t - _et) / 1000; if ((m - guess).abs() < 25) m = guess + (m - guess) * 0.3; }
+        _e = speed == null ? -1 : m; _et = t;
+        s = math.min(r.len, m + lead);
+        if (onNow && s < sNow && sNow - s < 20) {   // a small GPS error or braking: never backwards; standing still a little ahead: eased back
+          if (speed != null && speed < 0.8 && sNow - s > 3) { back = true; } else { s = sNow; }
+        }
         final p = r.at(s); la = p.$1; lo = p.$2;
       }
     }
     if (!path && lead > 0 && course != null) {
       final a = course * math.pi / 180; la += lead * math.cos(a) / 111320.0; lo += lead * math.sin(a) / (111320.0 * math.cos(la * math.pi / 180));
     }
+    if (speed != null) _v = speed;
     if (first) {
       has = true; _path = path; _s0 = _s1 = s; _la0 = _la1 = la; _lo0 = _lo1 = lo; _t0 = t; _dur = 1; _at = t;
       if (bearing != null) { _b = _b1 = bearing % 360; _headUp = bearing != 0; } _z0 = _z1 = zoom ?? _z1; _i0 = _i1 = tilt ?? _i1; return true;
@@ -164,7 +178,7 @@ class Glide {
     if (!moved && bearing == null) { if (speed != null) _at = t; return false; }
     final left = _f >= 1.0 ? flight : math.max(300, _dur - (t - _t0));
     _view(bearing, zoom, tilt);
-    if (moved) { _at = t; _dur = span; } else { _dur = left; }
+    if (moved) { _at = t; _dur = back ? 3000 : span; } else { _dur = left; }
     // from where: what is on the screen now
     final far = metres(shown.$1, shown.$2, la, lo) > jump;
     if (path && !far) {

@@ -18,7 +18,16 @@ while time.time()-t0<118:
     if n in (30,50,75): subprocess.run(f'adb exec-out screencap -p > /tmp/s{n}.png',shell=True)
     time.sleep(max(0,1-((time.time()-t0)%1)))
 PY
-sleep 8
+sleep 22
 adb logcat -d > /tmp/log.txt; adb shell dumpsys location | grep -iA3 "$P" | head -20
 grep -E "ZR(ON|OFF|FRAMES)|FATAL|AndroidRuntime|E/flutter" /tmp/log.txt | head -40
 python3 check/read.py
+
+python3 -m pip install -q pillow; python3 - <<'PY2'
+import base64,io,glob
+from PIL import Image
+for f in sorted(glob.glob('/tmp/s*.png')):
+    try:
+        i=Image.open(f).convert('RGB'); i.thumbnail((300,650)); b=io.BytesIO(); i.save(b,'JPEG',quality=55); print('PIC',f[5:],base64.b64encode(b.getvalue()).decode())
+    except Exception as e: print('no pic',f,e)
+PY2

@@ -39,19 +39,20 @@ void main() {
       was = n.$1; wb = c.bearing;
     }
     print('GPS on road: $lo to $hi m/s (true 11), most ${lag.toStringAsFixed(1)} m from the real place, ${off.toStringAsFixed(2)} m off the line, map turns at most ${spin.toStringAsFixed(0)} degrees a second');
-    expect(lo, greaterThan(4)); expect(hi, lessThan(18)); expect(lag, lessThan(12)); expect(off, lessThan(1)); expect(spin, lessThan(150));
+    expect(lo, greaterThan(6)); expect(hi, lessThan(16)); expect(lag, lessThan(12)); expect(off, lessThan(1)); expect(spin, lessThan(150));
     expect(Glide.turn(g.camera().bearing, 90).abs(), lessThan(3));
   });
 
-  test('stopping: no wobble, never backwards', () {
+  test('braking and stopping: right place, no wobble', () {
     final road = Road([(34.0, 71.5), (34.0 + 500 / k, 71.5)]);
     var t = 0; final g = Glide(() => t)..setRoad(road); final r = math.Random(3); var was = 0.0, back = 0.0;
+    double v(double s) => s < 15 ? 10 : math.max(0, 10 - 2.5 * (s - 15)); double d(double s) => s < 15 ? 10 * s : s < 19 ? 150 + 10 * (s - 15) - 1.25 * (s - 15) * (s - 15) : 170;
     for (t = 0; t < 40000; t += 33) {
-      if (t % 990 == 0) { final s = t / 1000, d = s < 15 ? 8 * s : 120.0; g.aim(34.0 + (d + (r.nextDouble() - .5) * 6) / k, 71.5, speed: s < 15 ? 8 : 0.2, course: 0); }
-      final d = road.near(g.lat, g.lng).$1; if (t > 2000) back = math.max(back, was - d); was = d;
+      if (t % 990 == 0) { final s = t / 1000; g.aim(34.0 + (d(s) + (r.nextDouble() - .5) * 6) / k, 71.5, speed: v(s), course: 0); }
+      final x = road.near(g.lat, g.lng).$1; if (t > 2000) back = math.max(back, was - x); was = x;
     }
-    print('stop: ${was.toStringAsFixed(1)} m (real 120), most backwards ${back.toStringAsFixed(2)} m');
-    expect(back, lessThan(0.05)); expect(was, closeTo(120, 13));
+    print('stop: ${was.toStringAsFixed(1)} m (real 170), fastest backwards ${(back / .033).toStringAsFixed(2)} m/s');
+    expect(back / .033, lessThan(3)); expect(was, closeTo(170, 5));
   });
 
   test('off the road: goes to the real place; a new road line makes no jump', () {
