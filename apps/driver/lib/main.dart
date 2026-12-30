@@ -1,6 +1,7 @@
 // ZarDrive Driver: the Android app opens the ZarDrive driver screens, with location and phone links handled by Android.
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
