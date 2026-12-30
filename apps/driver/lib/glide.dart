@@ -47,7 +47,7 @@ class Glide {
     _b1 = bearing ?? _b1; _z1 = zoom ?? _z1; _i1 = tilt ?? _i1;
     if (moved) {
       if (t - _at < 4000) _every += ((t - _at).clamp(500, 3000) - _every) * 0.3;
-      _at = t; _dur = (_every * 1.25).round();
+      _at = t; _dur = (_every * 1.5).round();   // covers a late update too
     } else {
       _dur = f >= 1.0 ? flight : math.max(300, _dur - (t - _t0));
     }
