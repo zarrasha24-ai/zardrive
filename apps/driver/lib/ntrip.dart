@@ -51,6 +51,7 @@ List<LatLng> decodeLine(String s) {
 
 /// Opened by the page with {cmd:'ntrip', base, tok, trip, nav:{from,to}}; [toPage] runs window.zrNTrip(...) in the page.
 class NTripScreen extends StatefulWidget {
+  static void testMode() => _NTripState.noMap = true;
   const NTripScreen({super.key, required this.start, required this.toPage, required this.pos});
   final Map<String, dynamic> start;
   final Future<void> Function(String act, [Object? data]) toPage;
@@ -60,11 +61,13 @@ class NTripScreen extends StatefulWidget {
 }
 
 class _NTripState extends State<NTripScreen> {
+  static bool noMap = false;   // screen pictures in tests: no Google map there
   late final NApi api = NApi(widget.start['base'] as String, widget.start['tok'] as String);
   late Map<String, dynamic> t = Map<String, dynamic>.from(widget.start['trip'] as Map);
   Map<String, dynamic> get nav => Map<String, dynamic>.from((widget.start['nav'] ?? const {}) as Map);
   String stage = 'trip';   // trip → collect → rate
-  bool busy = false, stepSaving = false;
+  bool busy = false, stepSaving = false, blockCust = false;
+  int tries = 0;
   Timer? _poll;
   GoogleMapController? _map;
   List<LatLng> _road = const [];
@@ -79,6 +82,7 @@ class _NTripState extends State<NTripScreen> {
     super.initState();
     lastTip = nn(t['tip']);
     if (t['status'] == 'completed') stage = 'collect';
+    if (widget.start['stage'] == 'rate') stage = 'rate';   // screen pictures only
     widget.pos.addListener(_moved);
     _poll = Timer.periodic(const Duration(seconds: 5), (_) => _refresh());
     _routeSoon();
@@ -91,7 +95,7 @@ class _NTripState extends State<NTripScreen> {
 
   // the trip from the server every 5 seconds (the web screen asked every 6); a step being saved is never overwritten
   Future<void> _refresh() async {
-    if (stepSaving || busy) return;
+    if (stepSaving || busy || stage == 'rate') return;
     try {
       final v = Map<String, dynamic>.from(await api.call('GET', '/trips/${t['id']}') as Map);
       if (!mounted) return;
@@ -166,7 +170,7 @@ class _NTripState extends State<NTripScreen> {
       if (to == 'completed') { try { final full = await api.call('GET', '/trips/${t['id']}'); if (mounted) setState(() => t = Map<String, dynamic>.from(full as Map)); } catch (_) {} }
     } catch (e) {
       try { final now = Map<String, dynamic>.from(await api.call('GET', '/trips/${was['id']}') as Map); if (now['status'] == to) { if (mounted) setState(() => t = now); return; } } catch (_) {}
-      if (mounted) setState(() { t = was; stage = 'trip'; });
+      if (mounted) setState(() { t = was; stage = 'trip'; tries++; });
       _toast(e.toString());
     } finally { if (mounted) setState(() => stepSaving = false); _routeSoon(); }
   }
@@ -218,7 +222,7 @@ class _NTripState extends State<NTripScreen> {
     final top = MediaQuery.of(context).padding.top;
     return Column(children: [
       Expanded(flex: 5, child: Stack(children: [
-        GoogleMap(
+        if (noMap) Container(color: const Color(0xFFDCE3EA)) else GoogleMap(
           initialCameraPosition: CameraPosition(target: widget.pos.value ?? _ll('from_lat', 'from_lng') ?? const LatLng(34.0151, 71.5249), zoom: 14),
           onMapCreated: (c) { _map = c; _fitKey = ''; _fit('${t['id']}:${t['status']}'); },
           markers: _markers,
@@ -251,6 +255,11 @@ class _NTripState extends State<NTripScreen> {
             if (navU.isNotEmpty) _act(Icons.navigation_outlined, 'Navigate', () { if (t['status'] == 'accepted') api.call('POST', '/trips/${t['id']}/navigating', {}).catchError((_) => null); _open(navU); }),
           ]),
         ])),
+        if (nn(t['women_ride']) > 0 || nn(t['cash_note']) > 0) Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 6, runSpacing: 6, children: [
+          if (nn(t['women_ride']) > 0) _tag('Women / Family Ride', const Color(0xFFF2F4F7), _ink),
+          if (nn(t['cash_note']) > 0) _tag('Pays With ${rs(t['cash_note'])}${nn(t['change_wallet']) > 0 ? ' · Change to His Ride Credit' : ''}', const Color(0xFFFFF4D6), const Color(0xFF6B4E00)),
+        ])),
+        if (t['num_state'] != null && t['num_state'] != 'bulk' && '${p['phone'] ?? ''}'.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Customer number hidden${p['masked'] != null ? ' · ${p['masked']}' : ''}. ${t['num_state'] == 'pending' ? 'Waiting for the customer to allow it…' : t['num_state'] == 'declined' ? 'The customer chose message only.' : 'Send a message instead.'}', style: const TextStyle(color: _soft, fontSize: 13))),
         if ('${t['note'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Note: ${t['note']}', style: const TextStyle(fontSize: 13))),
         if (hasCode) Container(margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFF1E2328), borderRadius: BorderRadius.circular(14)), child: Column(children: [
           const Text("Ask the Customer for the 4-Digit Start Code", style: TextStyle(color: Color(0xFFC9CED3), fontSize: 13)),
@@ -260,13 +269,13 @@ class _NTripState extends State<NTripScreen> {
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white),
             decoration: InputDecoration(counterText: '', filled: true, fillColor: const Color(0xFF2E353C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none)),
-            onChanged: (v) { if (v.isNotEmpty && i < 3) _codeF[i + 1].requestFocus(); if (v.isEmpty && i > 0) _codeF[i - 1].requestFocus(); },
+            onChanged: (v) { if (v.isNotEmpty && i == 3) FocusScope.of(context).unfocus(); if (v.isNotEmpty && i < 3) _codeF[i + 1].requestFocus(); if (v.isEmpty && i > 0) _codeF[i - 1].requestFocus(); },
           )))),
         ])),
         const SizedBox(height: 10),
         Row(children: [const Expanded(child: Text('Agreed Fare', style: TextStyle(color: _soft))), Text(rs(t['fare']), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800))]),
         const SizedBox(height: 12),
-        SlideToConfirm(key: ValueKey('${t['id']}:${t['status']}'), label: btn[1], busy: stepSaving, onDone: () => _step(btn[0])),
+        SlideToConfirm(key: ValueKey('${t['id']}:${t['status']}:$tries'), label: btn[1], busy: stepSaving, onDone: () => _step(btn[0])),
         if (t['status'] != 'started') Padding(padding: const EdgeInsets.only(top: 10), child: Wrap(spacing: 8, runSpacing: 8, children: [
           for (var i = 0; i < _quick.length; i++) if (!(t['status'] == 'arrived' && i == 1)) ActionChip(label: Text(_quick[i]), onPressed: () => _quickMsg(_quick[i])),
         ])),
@@ -274,6 +283,8 @@ class _NTripState extends State<NTripScreen> {
       ]))),
     ]);
   }
+
+  Widget _tag(String l, Color bg, Color fg) => Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)), child: Text(l, style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700)));
 
   Widget _act(IconData i, String l, VoidCallback f, {bool green = false}) => Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: OutlinedButton(
         style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 10), foregroundColor: green ? _good : _ink, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
@@ -330,9 +341,12 @@ class _NTripState extends State<NTripScreen> {
       Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: tagList.map((x) => FilterChip(label: Text(x), selected: tags.contains(x), onSelected: (v) => setState(() => v ? tags.add(x) : tags.remove(x)))).toList()),
       const SizedBox(height: 10),
       const Center(child: Text("Only ZarRide and other riders see a customer's average rating.", style: TextStyle(color: _soft, fontSize: 13), textAlign: TextAlign.center)),
+      if (widget.start['block'] is Map) Builder(builder: (_) { final b = Map<String, dynamic>.from(widget.start['block'] as Map); final n = nn(b['n']), mx = nn(b['max']);
+        return n >= mx ? Padding(padding: const EdgeInsets.only(top: 8), child: Text('You Have Blocked $mx Customers · Unblock One In Menu › Blocked Customers To Block Another', textAlign: TextAlign.center, style: const TextStyle(color: _soft, fontSize: 13)))
+          : CheckboxListTile(value: blockCust, onChanged: (v) => setState(() => blockCust = v ?? false), controlAffinity: ListTileControlAffinity.leading, title: Text('Do Not Send Me This Customer Again ($n Of $mx Used)', style: const TextStyle(fontSize: 14))); }),
       const SizedBox(height: 16),
       FilledButton(style: FilledButton.styleFrom(backgroundColor: _red, minimumSize: const Size.fromHeight(54), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-        onPressed: busy ? null : () async { setState(() => busy = true); try { await api.call('POST', '/trips/${t['id']}/rate-customer', {'stars': stars, 'tags': tags.toList()}); } catch (_) { /* already rated or offline: carry on */ } await _leave('rated', {'stars': stars}); },
+        onPressed: busy ? null : () async { setState(() => busy = true); try { await api.call('POST', '/trips/${t['id']}/rate-customer', {'stars': stars, 'tags': tags.toList()}); } catch (_) { /* already rated or offline: carry on */ } if (blockCust) { try { await api.call('POST', '/trips/${t['id']}/block-customer', {'reason': 'After rating'}); } catch (e) { _toast(e.toString()); } } await _leave('rated', {'stars': stars, 'blocked': blockCust}); },
         child: const Text('Submit and Go Online', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
       TextButton(onPressed: () => _leave('home'), child: const Text('Skip')),
     ]));

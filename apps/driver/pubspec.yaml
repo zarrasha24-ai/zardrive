@@ -25,6 +25,10 @@ dependencies:
   webview_flutter_android: ^4.7.0
   shorebird_code_push: ^2.0.0   # owner (3 Dec 2026): patches reach riders (Update Ready · Restart Now)
 
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
 flutter:
   uses-material-design: true
   assets:
