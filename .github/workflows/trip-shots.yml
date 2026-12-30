@@ -34,6 +34,7 @@ jobs:
           flutter pub get
           flutter test test/trip_shots_test.dart --update-goldens
           flutter test test/trip_flow_test.dart -r expanded 2>&1 | tee /tmp/driver-flow.txt; test ${PIPESTATUS[0]} -eq 0
+          flutter test test/trip_stress_test.dart -r expanded 2>&1 | tee /tmp/driver-stress.txt; test ${PIPESTATUS[0]} -eq 0
       - name: Draw the customer ride screens
         working-directory: apps/passenger
         env:
@@ -43,6 +44,7 @@ jobs:
           flutter pub get
           flutter test test/ride_shots_test.dart --update-goldens
           flutter test test/ride_flow_test.dart -r expanded 2>&1 | tee /tmp/customer-flow.txt; test ${PIPESTATUS[0]} -eq 0
+          flutter test test/ride_stress_test.dart -r expanded 2>&1 | tee /tmp/customer-stress.txt; test ${PIPESTATUS[0]} -eq 0
       - name: Keep the pictures
         run: |
           mkdir -p /tmp/out && cp apps/driver/test/goldens/*.png /tmp/out/ && for f in apps/passenger/test/goldens/[0-9]-*.png; do cp "$f" "/tmp/out/customer-$(basename $f)"; done

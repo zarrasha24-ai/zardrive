@@ -63,7 +63,7 @@ class CTripScreen extends StatefulWidget {
   State<CTripScreen> createState() => _CTripState();
 }
 
-class _CTripState extends State<CTripScreen> {
+class _CTripState extends State<CTripScreen> with WidgetsBindingObserver {
   static bool noMap = false;   // screen pictures in tests: no Google map there
   late final CApi api = CApi(widget.start['base'] as String, widget.start['tok'] as String, widget.perf);
   late Map<String, dynamic> t = Map<String, dynamic>.from(widget.start['trip'] as Map);
@@ -72,7 +72,7 @@ class _CTripState extends State<CTripScreen> {
   GoogleMapController? _map;
   List<LatLng> _road = const [];
   String _roadKey = '', _fitKey = '';
-  int _roadAt = 0, _lineI = 0, _zoomStep = 0;
+  int _roadAt = 0, _zoomStep = 0;
   bool details = false, cancelArm = false, busy = false;
   late int msgSeen = _nn(widget.start['msg_seen']).toInt();
   Uint8List? _photo; String _photoUrl = '';
@@ -86,14 +86,22 @@ class _CTripState extends State<CTripScreen> {
     if (t['status'] == 'completed') stage = 'done';
     final t0 = widget.start['t0'];
     WidgetsBinding.instance.addPostFrameCallback((_) => widget.perf?.call('open', t0 is num ? DateTime.now().millisecondsSinceEpoch - t0.toInt() : 0, '${t['status']}'));
-    _poll = Timer.periodic(const Duration(seconds: 4), (_) => _refresh());
-    _rot = Timer.periodic(const Duration(milliseconds: 3500), (_) { if (mounted && stage == 'trip') setState(() => _lineI++); });
+    WidgetsBinding.instance.addObserver(this);
+    _startPoll();
     if (stage == 'done') _watchCash();
     _routeSoon(); _loadPhoto();
   }
 
   @override
-  void dispose() { _poll?.cancel(); _rot?.cancel(); _cash?.cancel(); _sosT?.cancel(); api.close(); _note.dispose(); _otherTip.dispose(); super.dispose(); }
+  void dispose() { WidgetsBinding.instance.removeObserver(this); _poll?.cancel(); _rot?.cancel(); _cash?.cancel(); _sosT?.cancel(); api.close(); _note.dispose(); _otherTip.dispose(); super.dispose(); }
+
+  // battery: nothing runs while the app is not on the screen; back on the screen: one check at once
+  void _startPoll() { _poll?.cancel(); _poll = Timer.periodic(const Duration(seconds: 4), (_) => _refresh()); }
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState st) {
+    if (st == AppLifecycleState.resumed) { _refresh(); _startPoll(); if (stage == 'done' && !cashOk) _watchCash(); }
+    else if (st == AppLifecycleState.paused || st == AppLifecycleState.hidden) { _poll?.cancel(); _cash?.cancel(); }
+  }
 
   Map<String, dynamic> get d => Map<String, dynamic>.from((t['driver'] ?? const {}) as Map);
   LatLng? _ll(dynamic a, dynamic b) { final la = num.tryParse('${a ?? ''}'), ln = num.tryParse('${b ?? ''}'); return la == null || ln == null || la == 0 ? null : LatLng(la.toDouble(), ln.toDouble()); }
@@ -158,7 +166,7 @@ class _CTripState extends State<CTripScreen> {
     else { _fit(true); _toast('Map View: Both'); }
   }
 
-  void _toast(String m) { if (!mounted) return; ScaffoldMessenger.of(context).removeCurrentSnackBar(); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2))); }
+  void _toast(String m) { if (!mounted) return; ScaffoldMessenger.of(context).removeCurrentSnackBar(); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2), margin: EdgeInsets.fromLTRB(16, 0, 16, stage == 'done' ? 84 : 16))); }   // never over the Submit button
   Future<void> _leave(String act, [Object? data]) async { _poll?.cancel(); _rot?.cancel(); _cash?.cancel(); await widget.toPage(act, data); if (mounted) Navigator.of(context).pop(); }
   Future<void> _open(String u) async { try { await launchUrl(Uri.parse(u), mode: LaunchMode.externalApplication); } catch (_) {} }
 
@@ -227,7 +235,7 @@ class _CTripState extends State<CTripScreen> {
         GestureDetector(onTap: () => setState(() => details = !details), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(head, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink)),
           const SizedBox(height: 2),
-          AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: Text(lines[_lineI % lines.length], key: ValueKey(_lineI % lines.length), style: const TextStyle(color: _soft, fontSize: 13), maxLines: 1, overflow: TextOverflow.ellipsis)),
+          _RotLine(lines),
         ])),
         const SizedBox(height: 10),
         Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(border: Border.all(color: _line), borderRadius: BorderRadius.circular(14)), child: Column(children: [
@@ -237,7 +245,7 @@ class _CTripState extends State<CTripScreen> {
             const SizedBox(width: 10),
             Expanded(child: GestureDetector(onTap: () => _leave('web', 'reviews'), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${d['name'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
-              Row(children: [const Icon(Icons.star_rounded, size: 15, color: Color(0xFFF5A524)), Text(' ${(_nn(d['rating']) == 0 ? 5 : _nn(d['rating'])).toStringAsFixed(1)} Rating', style: const TextStyle(color: _soft, fontSize: 13))]),
+              Row(children: [const Icon(Icons.star_rounded, size: 15, color: Color(0xFFF5A524)), Flexible(child: Text(' ${(_nn(d['rating']) == 0 ? 5 : _nn(d['rating'])).toStringAsFixed(1)} Rating', style: const TextStyle(color: _soft, fontSize: 13), maxLines: 1, overflow: TextOverflow.ellipsis))]),
               if (d['trips'] != null) Text('${_rs(d['trips']).substring(3)} Trips Completed', style: const TextStyle(color: _soft, fontSize: 12)),
             ]))),
             _round(Icons.chat_bubble_outline, 'Message', () => _leave('web', 'chat'), badge: unread),
@@ -330,7 +338,7 @@ class _CTripState extends State<CTripScreen> {
     final inc = (_nn(t['fare']) - _nn(t['offer'])).clamp(0, 1e9);
     final tipNow = low ? 0 : (other ? (int.tryParse(_otherTip.text.replaceAll(RegExp(r'\D'), '')) ?? 0).clamp(0, 2000) : tip);
     final total = _nn(t['fare']) + _nn(t['res_due']) + tipNow;
-    return SafeArea(child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), children: [
+    return SafeArea(child: Column(children: [Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 8), children: [
       if (cashOk) Container(padding: const EdgeInsets.all(10), margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: const Color(0xFFE7F6EE), borderRadius: BorderRadius.circular(10)), child: Text('$name Has Received Your Cash. Thank You!', textAlign: TextAlign.center, style: const TextStyle(color: _good, fontWeight: FontWeight.w700))),
       const Center(child: Text('You Have Arrived', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _ink))),
       Center(child: Text(cashOk ? 'Paid In Cash To ${d['name'] ?? 'Your Rider'}' : 'Please Pay ${d['name'] ?? 'Your Rider'} in Cash', style: const TextStyle(color: _soft))),
@@ -367,10 +375,11 @@ class _CTripState extends State<CTripScreen> {
         ],
         TextField(controller: _note, maxLength: 300, decoration: const InputDecoration(hintText: 'Anything Else? (Optional)', border: OutlineInputBorder(), counterText: '')),
       ],
-      const SizedBox(height: 12),
-      FilledButton(style: FilledButton.styleFrom(backgroundColor: _red, minimumSize: const Size.fromHeight(54), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+    ])),
+      // Submit always on screen (pinned under the scrolling part)
+      Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), child: FilledButton(style: FilledButton.styleFrom(backgroundColor: _red, minimumSize: const Size.fromHeight(54), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
         onPressed: busy ? null : _send,
-        child: Text(low ? (complain ? 'Submit Rating and Complaint' : 'Submit Rating') : tipNow > 0 ? 'Submit · Tip ${_rs(tipNow)}' : 'Submit and Finish', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+        child: Text(low ? (complain ? 'Submit Rating and Complaint' : 'Submit Rating') : tipNow > 0 ? 'Submit · Tip ${_rs(tipNow)}' : 'Submit and Finish', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)))),
     ]));
   }
 
@@ -390,5 +399,26 @@ class _CTripState extends State<CTripScreen> {
       if (e.toString() == 'Already rated') { await _leave('home'); return; }
       _toast(e.toString()); if (mounted) setState(() => busy = false);
     }
+  }
+}
+
+/// The rotating status line under the heading (every 3.5 s, as on the web screen); only this line is redrawn.
+class _RotLine extends StatefulWidget {
+  const _RotLine(this.lines);
+  final List<String> lines;
+  @override
+  State<_RotLine> createState() => _RotLineState();
+}
+
+class _RotLineState extends State<_RotLine> {
+  int i = 0; Timer? _t;
+  @override
+  void initState() { super.initState(); _t = Timer.periodic(const Duration(milliseconds: 3500), (_) { if (mounted) setState(() => i++); }); }
+  @override
+  void dispose() { _t?.cancel(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) {
+    final l = widget.lines[i % widget.lines.length];
+    return AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: Text(l, key: ValueKey(l), style: const TextStyle(color: _soft, fontSize: 13), maxLines: 1, overflow: TextOverflow.ellipsis));
   }
 }

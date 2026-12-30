@@ -71,7 +71,7 @@ class NTripScreen extends StatefulWidget {
   State<NTripScreen> createState() => _NTripState();
 }
 
-class _NTripState extends State<NTripScreen> {
+class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
   static bool noMap = false;   // screen pictures in tests: no Google map there
   late final NApi api = NApi(widget.start['base'] as String, widget.start['tok'] as String, widget.perf);
   final _opened = Stopwatch()..start();
@@ -99,13 +99,23 @@ class _NTripState extends State<NTripScreen> {
     if (widget.start['stage'] == 'rate') stage = 'rate';   // screen pictures only
     widget.pos.addListener(_moved);
     widget.attn?.addListener(_attn);
-    _poll = Timer.periodic(const Duration(seconds: 5), (_) => _refresh());
+    WidgetsBinding.instance.addObserver(this);
+    _startPoll();
     _routeSoon();
     WidgetsBinding.instance.addPostFrameCallback((_) => widget.perf?.call('open', widget.start['t0'] is num ? DateTime.now().millisecondsSinceEpoch - (widget.start['t0'] as num).toInt() : _opened.elapsedMilliseconds, '${t['status']}'));   // first picture on screen
   }
 
   @override
-  void dispose() { _poll?.cancel(); widget.pos.removeListener(_moved); widget.attn?.removeListener(_attn); api.close(); for (final c in _code) { c.dispose(); } for (final f in _codeF) { f.dispose(); } super.dispose(); }
+  void dispose() { WidgetsBinding.instance.removeObserver(this); _poll?.cancel(); widget.pos.removeListener(_moved); widget.attn?.removeListener(_attn); api.close(); for (final c in _code) { c.dispose(); } for (final f in _codeF) { f.dispose(); } super.dispose(); }
+
+  // battery: no server checks while the app is not on the screen (driver in Google Maps or phone in the pocket); ride alerts still
+  // ring through the app's own notifications. Back on the screen: one check at once, then every 5 seconds again.
+  void _startPoll() { _poll?.cancel(); _poll = Timer.periodic(const Duration(seconds: 5), (_) => _refresh()); }
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState st) {
+    if (st == AppLifecycleState.resumed) { if (stage != 'rate') { _refresh(); _startPoll(); } }
+    else if (st == AppLifecycleState.paused || st == AppLifecycleState.hidden) { _poll?.cancel(); }
+  }
 
   void _attn() { final a = widget.attn?.value ?? const {}; if (a['close'] != null) { _leave('web', a['close']); return; } if (mounted) setState(() {}); }
 
@@ -170,7 +180,7 @@ class _NTripState extends State<NTripScreen> {
     else { _fitKey = ''; _fit('z$_zoomStep${DateTime.now().millisecondsSinceEpoch}'); }
   }
 
-  void _toast(String m) { if (!mounted) return; ScaffoldMessenger.of(context).removeCurrentSnackBar(); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m), behavior: SnackBarBehavior.floating, margin: EdgeInsets.fromLTRB(16, 0, 16, stage == 'trip' ? 96 : 16))); }   // never over the slide button
+  void _toast(String m) { if (!mounted) return; ScaffoldMessenger.of(context).removeCurrentSnackBar(); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m), behavior: SnackBarBehavior.floating, margin: EdgeInsets.fromLTRB(16, 0, 16, stage == 'rate' ? 16 : 96))); }   // never over the slide button
 
   // ---- actions (same calls as driver.js)
   Future<void> _step(String to) async {
@@ -326,14 +336,14 @@ class _NTripState extends State<NTripScreen> {
         onPressed: f, child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: 22), const SizedBox(height: 2), Text(l, style: const TextStyle(fontSize: 12))]))));
 
   Widget _row(String a, String b, {Color? c, bool bold = false}) => Padding(padding: const EdgeInsets.only(top: 6), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(child: Text(a, style: const TextStyle(color: _soft, fontSize: 13))), const SizedBox(width: 8), Text(b, style: TextStyle(fontSize: 13, color: c, fontWeight: bold ? FontWeight.w800 : FontWeight.w600))]));
+        Expanded(flex: 3, child: Text(a, style: const TextStyle(color: _soft, fontSize: 13))), const SizedBox(width: 8), Flexible(flex: 2, child: Text(b, textAlign: TextAlign.right, style: TextStyle(fontSize: 13, color: c, fontWeight: bold ? FontWeight.w800 : FontWeight.w600)))]));
 
   Widget _collectView() {
     final p = Map<String, dynamic>.from((t['passenger'] ?? const {}) as Map);
     final tip = nn(t['tip']), taken = nn(t['wallet_taken']), resDue = nn(t['res_due']);
     final total = nn(t['fare']) + tip + nn(t['booking_charge']) + resDue;
     final raised = t['mode'] == 'fixed' && nn(t['fare']) > nn(t['offer']);
-    return SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
+    return SafeArea(child: Column(children: [Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 8), children: [
       _steps(3),
       const SizedBox(height: 12),
       const Text('Collect Cash', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _ink)),
@@ -356,10 +366,10 @@ class _NTripState extends State<NTripScreen> {
       ])),
       const SizedBox(height: 8),
       Text('Trip ZR-${t['id']} · ${t['km'] ?? ''} km. The Fee Is Listed in Wallet History.', style: const TextStyle(color: _soft, fontSize: 13)),
-      const SizedBox(height: 16),
-      FilledButton(style: FilledButton.styleFrom(backgroundColor: _good, minimumSize: const Size.fromHeight(54), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+    ])),
+      Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), child: FilledButton(style: FilledButton.styleFrom(backgroundColor: _good, minimumSize: const Size.fromHeight(54), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
         onPressed: () { api.call('POST', '/trips/${t['id']}/cash-received', {}).catchError((_) => null); setState(() => stage = 'rate'); },
-        child: const Text('Cash Received', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800))),
+        child: const Text('Cash Received', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)))),
     ]));
   }
 

@@ -45,7 +45,7 @@ void main() {
     expect(find.text('You Have Arrived'), findsOneWidget); expect(find.text('Rs 420'), findsWidgets);
     await t.scrollUntilVisible(find.text('Rs 50'), 120, scrollable: find.byType(Scrollable).first); await t.tap(find.text('Rs 50')); await t.pump();
     expect(find.text('Rs 470'), findsWidgets); expect(find.text('Submit · Tip Rs 50'), findsOneWidget);
-    await t.scrollUntilVisible(find.text('Submit · Tip Rs 50'), 120, scrollable: find.byType(Scrollable).first); await t.tap(find.text('Submit · Tip Rs 50')); await t.pump(); await t.pump();
+    await t.tap(find.text('Submit · Tip Rs 50')); await t.pump(); await t.pump();
     expect(s.calls.any((c) => c.startsWith('POST /trips/88/rate') && c.contains('stars: 5') && c.contains('tip: 50')), true);
     expect(back.last, contains('rated Please Give Rs 50 Tip to Imran'));
     print('CUSTOMER A-Z OK · server calls: ${s.calls.where((c) => !c.startsWith('POST /route')).join(' | ')}');
@@ -57,11 +57,10 @@ void main() {
     s.cash = true; await t.pump(const Duration(seconds: 6));
     expect(find.text('Imran Has Received Your Cash. Thank You!'), findsOneWidget); expect(find.text('Say Thank You With a Tip'), findsNothing);
     await t.tap(find.byTooltip('1 stars')); await t.pump();
-    await t.scrollUntilVisible(find.text('Submit Rating and Complaint'), 120, scrollable: find.byType(Scrollable).first);
     await t.tap(find.text('Submit Rating and Complaint')); await t.pump();
     expect(find.text('Please Choose What Went Wrong'), findsOneWidget);
     await t.scrollUntilVisible(find.text('Rude behaviour'), -120, scrollable: find.byType(Scrollable).first); await t.tap(find.text('Rude behaviour')); await t.pump();
-    await t.scrollUntilVisible(find.text('Submit Rating and Complaint'), 120, scrollable: find.byType(Scrollable).first); await t.tap(find.text('Submit Rating and Complaint')); await t.pump(); await t.pump();
+    await t.tap(find.text('Submit Rating and Complaint')); await t.pump(); await t.pump();
     expect(s.calls.any((c) => c.startsWith('POST /trips/88/rate') && c.contains('complain: 1') && c.contains('tip: 0')), true);
     expect(back.last, 'complaint 9');
     print('CUSTOMER COMPLAINT OK');
