@@ -1,0 +1,16 @@
+name: Check the driver app code
+on: { push: { branches: [jrk2-check] } }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - working-directory: apps/driver
+        run: |
+          cp shorebird-beta.yaml shorebird.yaml
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib test/glide_test.dart
+          flutter test test/glide_test.dart

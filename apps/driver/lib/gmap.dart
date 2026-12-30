@@ -11,7 +11,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart' show GoogleMapsFlutterPlatform, MarkerUpdates;
 import 'package:webview_flutter/webview_flutter.dart';
+
+import 'glide.dart';
 
 const Color _red = Color(0xFFCC021B);
 const Color _ink = Color(0xFF111418);
@@ -223,7 +226,8 @@ Future<(Set<Marker>, Set<Polyline>, List<LatLng>)> buildScene(Map<String, dynami
     } else {
       ic = await _dot('p', _red, text: '•', size: 26);
     }
-    mk.add(Marker(markerId: MarkerId('p${i++}'), position: pos, icon: ic, anchor: const Offset(0.5, 0.5), zIndex: k == 'car' || k == 'bike' ? 3.0 : 1.0, rotation: (k == 'car' || k == 'bike') && p['rot'] != null ? GBridge._num(p['rot'], 0) : 0, flat: k == 'car' || k == 'bike'));
+    final mine = (k == 'car' || k == 'bike') && !mk.any((x) => x.markerId.value == 'car');   // update jrk2: the car keeps its name when other pins come and go
+    mk.add(Marker(markerId: MarkerId(mine ? 'car' : 'p${i++}'), position: pos, icon: ic, anchor: const Offset(0.5, 0.5), zIndex: k == 'car' || k == 'bike' ? 3.0 : 1.0, rotation: (k == 'car' || k == 'bike') && p['rot'] != null ? GBridge._num(p['rot'], 0) : 0, flat: k == 'car' || k == 'bike'));
   }
   final ls = <Polyline>{};
   var j = 0;
@@ -316,7 +320,7 @@ class _BaseMapState extends State<BaseMap> {
 
   @override
   void dispose() {
-    _glide?.cancel();   // update jrk1
+    _glide?.cancel();   // update jrk2
     widget.bridge.scene.removeListener(_scene);
     widget.bridge.night.removeListener(_night);
     sub?.cancel();
@@ -326,15 +330,49 @@ class _BaseMapState extends State<BaseMap> {
   void _night() { if (mounted) setState(() {}); }
 
   String _lineKey = '';
-  // update jrk1 (owner 23 Dec 2026: "screen moves slowly with jerks on a trip"): the car pin slides to its new place and the camera
-  // glides for as long as the time between updates, so the map no longer goes move-stop-move.
+  // update jrk2 (owner 30 Dec 2026: "screens movement with jerks"): one steady glide for the car AND the camera, about 30 small steps a second.
+  // Before (jrk1), Google's own camera animation sped up and stopped on every update (once a second), the car moved separately from it, and each
+  // car step rebuilt the whole screen (map + page). Now both follow the same place, and a step goes straight to the map: no screen rebuild.
+  static const int _stepMs = 33;
+  final Glide _g = Glide(() => DateTime.now().millisecondsSinceEpoch);
   Timer? _glide;
-  int _sceneAt = 0, _camAt = 0;
-  static int _gap(int last, int now) => last == 0 ? 900 : (now - last).clamp(400, 1300);
-  static double _m(LatLng a, LatLng b) {
-    final dy = (a.latitude - b.latitude) * 111320.0, dx = (a.longitude - b.longitude) * 111320.0 * math.cos(a.latitude * math.pi / 180);
-    return math.sqrt(dx * dx + dy * dy);
+  bool _busy = false;            // the phone is still drawing the last step: skip this one (slower phones get fewer steps, never a queue)
+  bool _ours = false;            // the camera moves because of the glide, not a finger: the page is not told about every step
+  int _fingers = 0, _handUntil = 0;
+  Marker? _car;                  // the car as shown now
+
+  bool get _hand => _fingers > 0 || DateTime.now().millisecondsSinceEpoch < _handUntil;
+  void _run() => _glide ??= Timer.periodic(const Duration(milliseconds: _stepMs), (_) => _step());
+
+  Future<void> _step() async {
+    if (!mounted) { _glide?.cancel(); _glide = null; return; }
+    final ctl = c;
+    if (_busy || ctl == null || !_g.has) return;
+    _busy = true;
+    final last = _g.done;
+    try {
+      final work = <Future<void>>[];
+      final was = _car, p = LatLng(_g.lat, _g.lng);
+      if (was != null && was.position != p) {
+        final next = was.copyWith(positionParam: p);
+        _car = next;
+        work.add(GoogleMapsFlutterPlatform.instance.updateMarkers(MarkerUpdates.from({was}, {next}), mapId: ctl.mapId));
+      }
+      if (_g.follow) {
+        _ours = true;
+        final v = _g.camera();
+        work.add(ctl.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(target: LatLng(v.lat, v.lng), zoom: v.zoom, bearing: v.bearing, tilt: v.tilt))));
+      }
+      await Future.wait(work);
+    } catch (_) { /* the map is closing */ } finally { _busy = false; }
+    if (last && _g.done) {
+      _glide?.cancel(); _glide = null;
+      if (_ours) Timer(const Duration(milliseconds: 250), () { if (mounted && _glide == null && _ours) { _ours = false; _idle(); } });
+    }
   }
+
+  /** The camera is needed for something else (whole route, pick-up, drop, a finger on the map). */
+  void _unfollow() { _g.unfollow(); _ours = false; }
 
   Future<void> _scene() async {
     final v = ++ver;
@@ -345,46 +383,52 @@ class _BaseMapState extends State<BaseMap> {
     final key = jsonEncode([m['lines'], m['grey'], m['dots']]);
     final same = key == _lineKey;
     _lineKey = key;
-    final now = DateTime.now().millisecondsSinceEpoch, dur = _gap(_sceneAt, now); _sceneAt = now;   // update jrk1
-    _glide?.cancel();
-    Marker? car, was;
-    for (final x in mk) { if (x.zIndex == 3.0) { car = x; break; } }
-    if (car != null) { for (final x in markers) { if (x.markerId == car.markerId && x.zIndex == 3.0) { was = x; break; } } }
-    if (car != null && was != null && was.position != car.position && _m(was.position, car.position) < 250) {
-      final from = was.position, to = car.position, end = car, rest = mk.where((x) => x.markerId != end.markerId).toSet();
-      final t0 = now; const step = 66;   // about 15 moves a second
-      setState(() { markers = {...rest, end.copyWith(positionParam: from)}; if (!same) lines = ls; });
-      _glide = Timer.periodic(const Duration(milliseconds: step), (t) {
-        if (!mounted) { t.cancel(); return; }
-        final f = ((DateTime.now().millisecondsSinceEpoch - t0) / dur).clamp(0.0, 1.0);
-        final p = LatLng(from.latitude + (to.latitude - from.latitude) * f, from.longitude + (to.longitude - from.longitude) * f);
-        setState(() { markers = {...rest, end.copyWith(positionParam: p)}; });
-        if (f >= 1.0) t.cancel();
-      });
-    } else {
+    Marker? next;
+    for (final x in mk) { if (x.markerId.value == 'car') { next = x; break; } }
+    final was = _car;
+    if (next == null) {   // no car on this map
+      _car = null; _g.clear(); _ours = false; _glide?.cancel(); _glide = null;
       setState(() { markers = mk; if (!same) lines = ls; });
+      return;
     }
+    final to = next.position, glide = was != null && _g.has && Glide.metres(was.position.latitude, was.position.longitude, to.latitude, to.longitude) < Glide.jump;
+    final car = glide ? next.copyWith(positionParam: was.position) : next;
+    final rest = mk.where((x) => x.markerId != car.markerId).toSet();
+    final oldRest = markers.where((x) => x.markerId != car.markerId).toSet();
+    // only the car moved: the screen is not rebuilt at all
+    final still = glide && same && was.copyWith(positionParam: to) == next && rest.length == oldRest.length && rest.containsAll(oldRest);
+    if (!still) { _car = car; setState(() { markers = {...rest, car}; if (!same) lines = ls; }); }
+    if (_g.aim(to.latitude, to.longitude)) _run();
   }
 
   Future<void> _cmd(Map<String, dynamic> m) async {
     final ctl = c;
+    if (m['bearing'] == null) _handUntil = 0;   // a map button was pressed: following may go on
     if (ctl == null) { pending = m; return; }
     if (m['cmd'] == 'camera') {
       final t = LatLng(GBridge._num(m['lat'], 34.0086), GBridge._num(m['lng'], 71.5249));
       final z = GBridge._num(m['zoom'], 0);
       // update 489: turn-by-turn turns the map with the bike (bearing) and tilts it a little
       if (m['bearing'] != null) {
-        final now = DateTime.now().millisecondsSinceEpoch, d = _gap(_camAt, now); _camAt = now;   // update jrk1: one even glide until the next update
-        await ctl.animateCamera(CameraUpdate.newCameraPosition(CameraPosition(target: t, zoom: z > 0 ? z : pos.zoom, bearing: GBridge._num(m['bearing'], 0), tilt: GBridge._num(m['tilt'], 0).clamp(0, 45).toDouble())), duration: Duration(milliseconds: d));
+        if (_hand) return;   // the rider is looking around on the map
+        final zoom = z > 0 ? z : pos.zoom, turn = GBridge._num(m['bearing'], 0), tilt = GBridge._num(m['tilt'], 0).clamp(0, 45).toDouble();
+        if (_g.aim(t.latitude, t.longitude, bearing: turn, zoom: zoom, tilt: tilt)) {
+          if (!_g.follow) _g.start(View3(pos.target.latitude, pos.target.longitude, pos.zoom, pos.bearing, pos.tilt));
+          _run();
+        }
       } else {
+        _unfollow();
         await ctl.animateCamera(z > 0 ? CameraUpdate.newLatLngZoom(t, z) : CameraUpdate.newLatLng(t));
       }
     } else {
       final pts = (m['points'] is List ? m['points'] as List : const []).whereType<List>().where((p) => p.length >= 2)
           .map((p) => LatLng(GBridge._num(p[0], 0), GBridge._num(p[1], 0))).toList();
+      _unfollow();   // update jrk2
       await fitCamera(ctl, pts);
     }
   }
+
+  void _lift() { _fingers = math.max(0, _fingers - 1); if (_fingers == 0) _handUntil = DateTime.now().millisecondsSinceEpoch + 8000; }
 
   void _idle() => widget.bridge._js('window.ZD && ZD.gm && ZD.gm._idle(${pos.target.latitude}, ${pos.target.longitude}, ${pos.zoom})');
 
@@ -392,10 +436,17 @@ class _BaseMapState extends State<BaseMap> {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<EdgeInsets>(
       valueListenable: widget.bridge.insets,
-      builder: (_, pad, __) => GoogleMap(
+      // update jrk2: a finger on the map stops the following at once; it goes on 8 seconds after the finger is lifted
+      builder: (_, pad, __) => Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) { _fingers++; _unfollow(); },
+        onPointerUp: (_) => _lift(),
+        onPointerCancel: (_) => _lift(),
+        child: GoogleMap(
         initialCameraPosition: pos,
         padding: pad,
-        myLocationEnabled: true,
+        myLocationEnabled: _car == null,   // update jrk2: with the car on the map Google's blue dot is hidden (it moved apart from the car: two marks)
+        buildingsEnabled: false,   // update jrk2: no 3D buildings, lighter for the phone
         trafficEnabled: true,   // update 470: traffic colours (free)
         style: widget.bridge.night.value ? _nightStyle : null,   // update 489: night map
         myLocationButtonEnabled: false,
@@ -413,10 +464,10 @@ class _BaseMapState extends State<BaseMap> {
           if (p != null) _cmd(p);
           _idle();
         },
-        onCameraMoveStarted: () => widget.bridge._js('window.ZD && ZD.gm && ZD.gm._moving()'),
+        onCameraMoveStarted: () { if (!_ours) widget.bridge._js('window.ZD && ZD.gm && ZD.gm._moving()'); },
         onCameraMove: (p) => pos = p,
-        onCameraIdle: _idle,
-      ),
+        onCameraIdle: () { if (!_ours) _idle(); },
+      )),
     );
   }
 }
