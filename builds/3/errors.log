@@ -1,0 +1,5 @@
+Failed to build iOS app
+    ** BUILD FAILED **
+    lib/main.dart:259:15: Error: The getter 'defaultTargetPlatform' isn't defined for the type '_ShellState'.
+    Target kernel_snapshot_program failed: Exception
+    Failed to package /Users/runner/work/zardrive/zardrive/apps/driver.

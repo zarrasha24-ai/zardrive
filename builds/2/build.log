@@ -1,8 +1,0 @@
-Building com.zarrasha.rider.app for simulator (ios)...
-The following plugins do not support Swift Package Manager for ios:
-  - flutter_tts
-This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
-Running pod install...                                           1,221ms
-Running Xcode build...                                          
-Xcode build done.                                           182.1s
-✓ Built build/ios/iphonesimulator/Runner.app
