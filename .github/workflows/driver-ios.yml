@@ -35,6 +35,7 @@ jobs:
         run: |
           set -e
           rm -f test/widget_test.dart
+          cp shorebird-beta.yaml shorebird.yaml   # Shorebird app id file (an asset the app reads)
           flutter pub get
           flutter build ios --simulator --debug --config-only --dart-define=FOOD=1 || true
           python3 - <<'PY'
