@@ -24,6 +24,7 @@ class _A extends State<App> {
   Future<void> go() async {
     await Future.delayed(const Duration(seconds: 6));
     await food.invokeMethod('follow', {'on': 1}); print('ZRON');
+    b.onMessage(jsonEncode({'cmd': 'layout', 'rects': [], 'top': 0, 'bottom': 340}));
     scene(34.0, 71.5, true); var la = 34.0, lo = 71.5;
     // the page: asks for the GPS every second, camera every second, the whole drawing again every 3 seconds (as the live page does)
     for (var i = 0; i < 110; i++) {

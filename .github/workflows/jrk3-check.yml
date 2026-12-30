@@ -16,8 +16,13 @@ jobs:
           flutter test test/glide_test.dart
   phone:
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { code: [new, live] } }
     steps:
       - uses: actions/checkout@v5
+      - if: ${{ matrix.code == 'live' }}
+        run: |
+          git fetch -q --depth 1 origin main && git show FETCH_HEAD:apps/driver/lib/gmap.dart > apps/driver/lib/gmap.dart && git show FETCH_HEAD:apps/driver/lib/glide.dart > apps/driver/lib/glide.dart
+          sed -i -E 's/BaseMapState.stepSeen = .*//; s/b\.gps\.add\(m\);//' apps/driver/lib/gps_check.dart
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '17' }
       - uses: subosito/flutter-action@v2
@@ -37,7 +42,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: drive
+          name: drive-${{ matrix.code }}
           path: |
             /tmp/s*.png
             /tmp/log.txt

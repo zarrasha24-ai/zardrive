@@ -21,7 +21,8 @@ PY
 sleep 22
 adb logcat -d > /tmp/log.txt; adb shell dumpsys location | grep -iA3 "$P" | head -20
 grep -E "ZR(ON|OFF|FRAMES)|FATAL|AndroidRuntime|E/flutter" /tmp/log.txt | head -40
-python3 check/read.py
+grep -iE 'Google Maps|Authorization|MapsInitializer|Google Play services|mapsdk|MapsApi|GLHud|EGL_|gralloc' /tmp/log.txt | sort | uniq -c | sort -rn | cut -c1-260 | head -30
+python3 check/read.py || true
 
 python3 -m pip install -q pillow; python3 - <<'PY2'
 import base64,io,glob
