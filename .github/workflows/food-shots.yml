@@ -1,0 +1,135 @@
+name: Food screens pictures
+
+# Native food screens (owner, 6 Dec 2026): every push to the food-native branch draws the Flutter food screens at phone size
+# (390 x 844, real Rubik font, real zarrasha.store data saved just before the test) and keeps the pictures for the side-by-side check.
+on:
+  push:
+    branches: [food-native]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Rubik font
+        run: bash apps/tools/fonts.sh
+      - name: Save today's food data and pictures (same calls the app makes)
+        working-directory: apps/passenger
+        run: |
+          mkdir -p test/fixtures/img
+          key() { printf '%s' "$1" | sed 's/[^A-Za-z0-9]/_/g'; }
+          for p in '/cuisine' '/categories' '/banners' '/restaurants/popular?offset=1&limit=12&filter_data=all' \
+                   '/restaurants/get-restaurants/all?offset=1&limit=50&filter_data=all' '/products/search?name=pizza&offset=1&limit=30' \
+                   '/cuisine/get_restaurants?cuisine_id=6&offset=1&limit=50' '/categories/products/3?offset=1&limit=30&type=all' \
+                   '/categories/restaurants/3?offset=1&limit=50&type=all'; do
+            curl -sf -H 'Accept: application/json' -H 'zoneId: [12,9]' -H 'latitude: 34.0072373' -H 'longitude: 71.5409946' -H 'X-localization: en' \
+              "https://admin.zarrasha.com/api/v1$p" -o "test/fixtures/$(key "$p").json" || echo "could not save $p"
+          done
+          # stage 3 (owner, 11 Dec 2026): a restaurant that shows its menu (39, Cheese N Heat, has add-ons) and one with the order form
+          python3 - <<'PY'
+          import json, re, urllib.request
+          H = {'Accept': 'application/json', 'zoneId': '[12,9]', 'latitude': '34.0072373', 'longitude': '71.5409946', 'X-localization': 'en'}
+          B = 'https://admin.zarrasha.com/api/v1'
+          key = lambda p: re.sub(r'[^A-Za-z0-9]', '_', p)
+          def get(p, save=True):
+              try:
+                  j = json.load(urllib.request.urlopen(urllib.request.Request(B + p, headers=H), timeout=30))
+                  if save: json.dump(j, open('test/fixtures/' + key(p) + '.json', 'w'))
+                  return j
+              except Exception as e:
+                  print('could not save', p, e); return None
+          rs = (json.load(open('test/fixtures/' + key('/restaurants/get-restaurants/all?offset=1&limit=50&filter_data=all') + '.json')) or {}).get('restaurants') or []
+          ids = [r['id'] for r in rs]
+          fl = get('/zr/request/flags?ids=' + ','.join(map(str, ids)), save=False) or {}
+          mode = (fl.get('mode') or {})
+          menu = 39 if 39 in ids else next((i for i in ids if mode.get(str(i)) == 'menu'), ids[0] if ids else 39)
+          form = next((r['id'] for r in rs if mode.get(str(r['id'])) == 'form' and str(r.get('open')) == '1' and r['id'] != menu), next((i for i in ids if i != menu), menu))
+          get('/restaurants/details/%s' % menu); get('/restaurants/details/%s' % form)
+          get('/products/latest?restaurant_id=%s&category_id=0&offset=1&limit=100&type=all' % menu)
+          q = get('/zr/request/quote?restaurant_id=%s&latitude=34.0050&longitude=71.4960' % form, save=False)
+          if q: json.dump(q, open('test/fixtures/quote.json', 'w'))
+          menus = sorted(int(k) for k, v in mode.items() if v == 'menu')
+          json.dump({'menu': menu, 'form': form, 'menu_restaurants': menus, 'form_count': sum(1 for v in mode.values() if v == 'form')}, open('test/fixtures/picks.json', 'w'))
+          print('picks', open('test/fixtures/picks.json').read())
+          PY
+          ls -la test/fixtures
+          python3 - <<'PY'
+          import json, glob, re, urllib.request, os
+          urls = set()
+          def walk(o):
+              if isinstance(o, dict):
+                  for k, v in o.items():
+                      if k in ('image_full_url', 'cover_photo_full_url', 'logo_full_url') and isinstance(v, str) and v.startswith('http'): urls.add(v)
+                      else: walk(v)
+              elif isinstance(o, list):
+                  for v in o: walk(v)
+          for f in glob.glob('test/fixtures/*.json'):
+              try: walk(json.load(open(f)))
+              except Exception as e: print('bad json', f, e)
+          n = 0
+          bad = []
+          for u in sorted(urls):
+              k = re.sub(r'[^A-Za-z0-9]', '_', u)
+              try:
+                  # the server refuses picture downloads without a browser name
+                  b = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile', 'Referer': 'https://zarrasha.store/', 'Accept': 'image/avif,image/webp,image/png,image/*'}), timeout=30).read(); open('test/fixtures/img/' + k, 'wb').write(b); n += 1
+              except Exception as e:
+                  bad.append(u)
+                  if len(bad) <= 2: print('no picture', u, e, getattr(e, 'headers', ''))
+          print('pictures saved', n, 'of', len(urls))
+          PY
+      - name: Draw the screens
+        working-directory: apps/passenger
+        run: |
+          cp shorebird-main.yaml shorebird.yaml   # the app lists this file as an asset
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib || (echo "ANALYZE FAILED"; exit 1)
+          flutter test test/food_shots_test.dart --update-goldens || (echo "TEST FAILED"; exit 1)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: The same screens on zarrasha.store at phone size (website side)
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i -s playwright@1.49.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          cd $GITHUB_WORKSPACE && PICKS=apps/passenger/test/fixtures NODE_PATH=/tmp/pw/node_modules node apps/tools/web-shots.js /tmp/web || echo "website pictures failed"
+          ls -la /tmp/web || true
+      - name: Side-by-side pictures (website left, app right)
+        run: |
+          python3 -m pip install -q pillow
+          python3 - <<'PY'
+          import os, glob
+          from PIL import Image, ImageDraw, ImageFont
+          os.makedirs('/tmp/pairs', exist_ok=True)
+          for a in sorted(glob.glob('apps/passenger/test/goldens/*.png')):
+              n = os.path.basename(a); w = '/tmp/web/' + n
+              A = Image.open(a).convert('RGB')
+              W = Image.open(w).convert('RGB').resize(A.size) if os.path.exists(w) else Image.new('RGB', A.size, '#ddd')
+              o = Image.new('RGB', (A.width * 2 + 30, A.height + 70), '#4B5563'); d = ImageDraw.Draw(o)
+              try: f = ImageFont.truetype('apps/passenger/assets/fonts/Rubik-Bold.ttf', 34)
+              except Exception: f = None
+              d.text((20, 16), 'Website (zarrasha.store)', fill='white', font=f); d.text((A.width + 50, 16), 'App (Flutter)', fill='white', font=f)
+              o.paste(W, (10, 60)); o.paste(A, (A.width + 20, 60)); o.save('/tmp/pairs/' + n)
+          PY
+      - name: Keep the pictures on the food-shots branch (one folder per run)
+        run: |
+          mkdir -p /tmp/shots && cp apps/passenger/test/goldens/*.png /tmp/shots/ && cp apps/passenger/test/goldens/app-words.json /tmp/shots/ || true; cp apps/passenger/test/fixtures/picks.json /tmp/shots/ 2>/dev/null || true
+          mkdir -p /tmp/shots/pairs /tmp/shots/web && cp /tmp/pairs/*.png /tmp/shots/pairs/ 2>/dev/null; cp /tmp/web/* /tmp/shots/web/ 2>/dev/null || true
+          git config user.name "zarrasha24-ai"; git config user.email "320218977+zarrasha24-ai@users.noreply.github.com"
+          git fetch -q origin food-shots && git checkout -q food-shots || git checkout -q --orphan food-shots
+          git rm -rqf . 2>/dev/null || true
+          mkdir -p run-${{ github.run_number }} && cp -r /tmp/shots/* run-${{ github.run_number }}/
+          git add run-${{ github.run_number }} && git commit -qm "Food screens pictures, run ${{ github.run_number }} [skip ci]" && git push -q origin food-shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: food-shots
+          path: apps/passenger/test/goldens/*.png
+          if-no-files-found: warn

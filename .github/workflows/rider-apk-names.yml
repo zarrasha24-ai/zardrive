@@ -1,0 +1,24 @@
+# update 836m (owner, 14 Dec 2026: "why showing Zarrasha Rider Flutter, why not driver"): copy the current rider app downloads
+# under the name ZarRide Driver App (old names stay, so old links keep working). Run by hand (workflow_dispatch).
+name: Rider app download names
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - name: Live
+        run: |
+          gh release download rider-live -R "$R" -p 'Zarrasha-Rider-Flutter.apk' -p 'Zarrasha-Rider-Flutter-old-phones.apk'
+          mv Zarrasha-Rider-Flutter.apk ZarRide-Driver-App.apk; mv Zarrasha-Rider-Flutter-old-phones.apk ZarRide-Driver-App-old-phones.apk
+          gh release upload rider-live -R "$R" --clobber ZarRide-Driver-App.apk ZarRide-Driver-App-old-phones.apk
+      - name: Beta
+        run: |
+          gh release download rider-beta -R "$R" -p 'Zarrasha-Rider-BETA-Flutter.apk' -p 'Zarrasha-Rider-BETA-Flutter-old-phones.apk'
+          mv Zarrasha-Rider-BETA-Flutter.apk ZarRide-Driver-App-BETA.apk; mv Zarrasha-Rider-BETA-Flutter-old-phones.apk ZarRide-Driver-App-BETA-old-phones.apk
+          gh release upload rider-beta -R "$R" --clobber ZarRide-Driver-App-BETA.apk ZarRide-Driver-App-BETA-old-phones.apk

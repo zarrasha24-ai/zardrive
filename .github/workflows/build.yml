@@ -1,0 +1,225 @@
+name: Build Android apps
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: passenger, apk: ZarDrive, fbapp: '', tag: test, label: ZarDrive, appid: '', defines: '' }
+          # update 836g (owner, 13 Dec 2026: "only single app for all one app"): archived, no longer built – every rider uses ZarRide Driver App
+          # - { app: driver, apk: ZarDrive-Driver, fbapp: '', tag: test, label: ZarDrive Driver, appid: '', defines: '', sb: beta }
+          - { app: passenger, apk: Zarrasha-Rides, fbapp: '1:540277230178:android:a8acf75a11ea355c411f3b', tag: rides-beta, label: ZarRide Beta, appid: com.zarrasha.rides,
+              defines: '--dart-define=START_URL=https://admin.zarrasha.com/beta/rides/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Beta" --dart-define=BRAND_COLOR=4291559963' }
+          # update 836g (owner, 13 Dec 2026: "only single app for all one app"): archived, no longer built – every rider uses ZarRide Driver App
+          # - { app: driver, apk: Zarrasha-Rides-Rider, fbapp: '1:540277230178:android:451b96300b524fdd411f3b', tag: rides-beta, label: ZarRide Driver Beta, appid: com.zarrasha.rides.rider, sb: '',
+          # defines: '--dart-define=START_URL=https://admin.zarrasha.com/beta/rides-driver/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Driver Beta" --dart-define=BRAND_COLOR=4291559963' }
+          # owner, 2 Dec 2026: one rider app for every rider — the Zarrasha Food rider app in Flutter (Google's map, Shorebird). BETA:
+          # same app id and test key as the Kotlin Zarrasha Rider BETA app, so it installs over it; opens admin.zarrasha.com/beta/rider/
+          - { app: driver, apk: Zarrasha-Rider-BETA-Flutter, fbapp: '1:1019886909408:android:322c46c72a5aa18e015d85', tag: rider-beta, label: ZarRide Driver App BETA, appid: com.zarrasha.rider.beta, sb: beta, food: '1',
+              defines: '--build-name=2.2.1 --dart-define=FOOD=1 --dart-define=FOOD_BASE=https://admin.zarrasha.com/beta --dart-define=START_URL=https://admin.zarrasha.com/beta/rider/?app=native --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Driver App" --dart-define=BRAND_COLOR=4291367698 --dart-define=FB_SENDER=1019886909408 --dart-define=FB_PROJECT=zarrasha-a6e5c' }
+          # update 607 (owner, 5 Dec 2026): the BETA app is registered in Firebase project zarrasha (com.zarrasha.rider.beta), so beta riders get pushes and rings too
+          # update 864 (owner, 13 Dec 2026: "name should be ZarRide Driver App"): rider beta and live apps are named ZarRide Driver App
+          # update 865 (owner said Publish, 13 Dec 2026): live ZarRide Driver App APK built from this name change
+          # LIVE (owner, 2 Dec 2026: "create for live as well"): same app id and test key as the Kotlin Zarrasha Rider app on riders' phones,
+          # opens admin.zarrasha.com/rider/. The APK waits on its own release page; riders get the link only after the owner's "publish".
+          # Order alerts: Firebase project of the Kotlin app; on only when the owner adds the repo secret FIREBASE_FOOD_API_KEY.
+          - { app: driver, apk: Zarrasha-Rider-Flutter, fbapp: '1:1019886909408:android:d8c804fa57fd34d9015d85', tag: rider-live, label: ZarRide Driver App, appid: com.zarrasha.rider.app, sb: live, food: '1',
+              defines: '--build-name=2.2.1 --dart-define=FOOD=1 --dart-define=FOOD_BASE=https://admin.zarrasha.com --dart-define=START_URL=https://admin.zarrasha.com/rider/?app=native --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Driver App" --dart-define=BRAND_COLOR=4291367698 --dart-define=FB_SENDER=1019886909408 --dart-define=FB_PROJECT=zarrasha-a6e5c' }
+          # update 628 (owner, 5 Dec 2026: one URL, one app, one sign-in; iPhone later from the same code): the one app "Zarrasha Rides" BETA.
+          # Opens the one app home (Food, Car, Bike, Parcel, Cargo, Shopping); Food opens zarrasha.store and rides open ZarRide, both inside the app.
+          # update 636 (owner "publish"): opens zarrasha.store/go, so food and rides share ONE sign-in and ONE profile.
+          # New app id, installs beside the other apps; push stays off until the owner registers this app id in Firebase.
+          - { app: passenger, apk: Zarrasha-Rides-One-Beta, fbapp: '', tag: one-beta, label: Zarrasha Rides Beta, appid: com.zarrasha.one.beta,
+              defines: '--dart-define=FOOD_NATIVE=1 --dart-define=START_URL=https://admin.zarrasha.com/beta/go/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define=ALSO_HOSTS=zarrasha.store,www.zarrasha.store --dart-define=BACKUP_URL=https://zarrasha.store/go --dart-define=FOOD_WEB=https://admin.zarrasha.com/beta/store --dart-define="APP_TITLE=Zarrasha Rides Beta" --dart-define=BRAND_COLOR=4291559963' }
+          # update aps1 (owner, 27 Dec 2026): admin.zarrasha.com first (food from admin.zarrasha.com/beta/store), zarrasha.store/go only as backup
+          # update 659 (owner, 6 Dec 2026: "share beta zarrasha rides apk"): the BETA one app opens the BETA main screen (admin.zarrasha.com/beta/go/),
+          # so beta changes are tested inside an app before "publish"; the live app keeps zarrasha.store/go.
+          # update 651 (owner: "map still blank, screen hard, single click stuck, slow"): the one app runs WITHOUT the native Google map layer
+          # (transparent page over a native map made taps slow and the map stayed blank); ZarRide uses its own web map inside the app.
+          # update 640 (owner, 5 Dec 2026: "Main Zarrasha Rides main native apk"): the MAIN one app "Zarrasha Rides" (live), same code as the beta.
+          # Opens zarrasha.store/go (live food and live rides, one sign-in). Own app id, installs beside the other apps; push off until registered in Firebase.
+          # update 653/656: build number 3000 + run number (Shorebird release) so it always installs as an UPDATE over older copies.
+          # update aps2 (owner said publish, 27 Dec 2026): the build values stay as the release (Shorebird patches need the same values); the app code
+          # (main.dart) turns this zarrasha.store/go build into admin.zarrasha.com/go/ first with zarrasha.store/go as backup, like the ZarRide Driver App.
+          # update 652 (owner: "I need the app like the ZarRide driver and old ZarRide app"): the main app now uses the SAME app id as the live
+          # ZarRide customer app (com.zarrasha.zarride.pilot): it installs over the old ZarRide app, Google's in-app map works with the existing key,
+          # and order/ride notifications use ZarRide's Firebase registration.
+          - { app: passenger, apk: Zarrasha-Rides-App, fbapp: '1:540277230178:android:e2cf04684a1af561411f3b', tag: one-live, label: Zarrasha Rides, appid: com.zarrasha.zarride.pilot,
+              defines: '--dart-define=START_URL=https://zarrasha.store/go --dart-define=OUR_HOST=zarrasha.store --dart-define=ALSO_HOSTS=www.zarrasha.store,admin.zarrasha.com --dart-define="APP_TITLE=Zarrasha Rides" --dart-define=BRAND_COLOR=4291559963' }
+          - { app: passenger, apk: ZarRide-Pilot, fbapp: '1:540277230178:android:e2cf04684a1af561411f3b', tag: zarride-pilot, label: ZarRide Pilot, appid: com.zarrasha.zarride.pilot,
+              defines: '--dart-define=START_URL=https://admin.zarrasha.com/rides/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define=APP_TITLE=ZarRide --dart-define="PILOT_TAG=PILOT TEST RUN" --dart-define=BRAND_COLOR=4291559963' }
+          # update 836g (owner, 13 Dec 2026: "only single app for all one app"): archived, no longer built – every rider uses ZarRide Driver App
+          # - { app: driver, apk: ZarRide-Driver-Pilot, fbapp: '1:540277230178:android:410cd7e38073f5a6411f3b', tag: zarride-pilot, label: ZarRide Driver Pilot, appid: com.zarrasha.zarride.driver.pilot, sb: '',
+          # defines: '--dart-define=START_URL=https://admin.zarrasha.com/rides-driver/ --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Driver" --dart-define="PILOT_TAG=PILOT TEST RUN" --dart-define=BRAND_COLOR=4291559963' }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Create the Android project around our Dart code
+        working-directory: apps/${{ matrix.app }}
+        run: flutter create --platforms android --org com.zarrasha --project-name ${{ matrix.app == 'passenger' && 'zardrive' || 'zardrive_driver' }} .
+      - name: Fixed signing key (from the repo secrets, if added)
+        env:
+          KS: ${{ secrets.ZARRIDE_KEYSTORE }}
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/zarride.jks" && echo "ZR_KEY_FILE=$RUNNER_TEMP/zarride.jks" >> "$GITHUB_ENV" && echo "Signing key: fixed"; else echo "Signing key: temporary (secret ZARRIDE_KEYSTORE not added yet)"; fi
+      - name: Add the app name, icon, id and permissions
+        env:
+          GOOGLE_MAPS_KEY: ${{ (matrix.tag == 'one-live' || matrix.tag == 'rides-beta' || matrix.tag == 'zarride-pilot' || matrix.tag == 'rider-beta' || matrix.tag == 'rider-live') && secrets.GOOGLE_MAPS_KEY || '' }}
+          FOOD: ${{ matrix.food || '' }}
+        run: python3 apps/tools/brand.py ${{ matrix.app }} "${{ matrix.label }}" "${{ matrix.appid }}"
+      - name: Shorebird app id (rider app)
+        # owner, 2 Dec 2026: Flutter apps are built with Shorebird so small changes reach phones without a new version
+        if: ${{ matrix.app == 'driver' }}
+        run: cp apps/driver/shorebird-${{ matrix.sb || 'beta' }}.yaml apps/driver/shorebird.yaml   # plain builds need the file too (it is an asset)
+      - name: Rubik font for the native food screens (customer apps)
+        if: ${{ matrix.app == 'passenger' }}
+        run: bash apps/tools/fonts.sh
+      - name: Shorebird app id (customer apps)
+        # owner, 5 Dec 2026 (update 656): Zarrasha Rides gets Shorebird too; every customer build needs the file (it is an asset)
+        if: ${{ matrix.app == 'passenger' }}
+        run: cp apps/passenger/shorebird-main.yaml apps/passenger/shorebird.yaml
+      - uses: shorebirdtech/setup-shorebird@v1
+        if: ${{ (matrix.app == 'driver' && matrix.tag != 'test' && matrix.sb != '') || matrix.tag == 'one-live' }}
+        with:
+          cache: true
+      - name: Build APK
+        working-directory: apps/${{ matrix.app }}
+        env:
+          ZR_KEY_PASS: ${{ secrets.ZARRIDE_KEY_PASS }}
+          FB_KEY: ${{ (matrix.tag == 'rider-live' || matrix.tag == 'rider-beta') && secrets.FIREBASE_FOOD_API_KEY || (matrix.fbapp != '' && matrix.tag != 'rider-live' && secrets.FIREBASE_API_KEY || '') }}   # update 446: Firebase push (client key from the repo secret; empty = push off)
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          IS_PATCH: ${{ contains(github.event.head_commit.message, '[patch]') && '1' || '0' }}
+          IS_PILOT: ${{ contains(github.event.head_commit.message, '[pilot]') && '1' || '0' }}
+          IS_RLIVE: ${{ contains(github.event.head_commit.message, '[rider-live]') && '1' || '0' }}
+          ZR_MSG: ${{ github.event.head_commit.message }}
+          HAS_GMAP: ${{ (matrix.tag == 'one-live' || matrix.tag == 'rides-beta' || matrix.tag == 'zarride-pilot' || matrix.tag == 'rider-beta' || matrix.tag == 'rider-live') && secrets.GOOGLE_MAPS_KEY != '' && '1' || '0' }}   # ZarRide apps (beta and live pilot): Google's free in-app map (owner, 30 Nov 2026); web pages keep ZarRide's own free map
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings || true
+          echo "Google map in the app: $HAS_GMAP"
+          echo "Push in the app: $([ -n "$FB_KEY" ] && echo yes || echo no)"
+          # Shorebird (rider beta every push; rider live only with [pilot]): a commit with [patch] sends a patch to phones on the latest
+          # release instead of a new APK; any other commit makes a new Shorebird release (the APK riders install). Other apps: plain build.
+          # update 659: a commit marked [only:<tag>] builds only that app (e.g. [only:one-beta]), so a beta app build never makes a new live APK
+          if printf '%s' "$ZR_MSG" | grep -q '\[only:' && ! printf '%s' "$ZR_MSG" | grep -qF "[only:${{ matrix.tag }}]"; then echo "Not in this build"; echo "NO_APK=1" >> "$GITHUB_ENV"; exit 0; fi
+          SB=0
+          if [ "${{ matrix.app }}" = driver ] && [ "${{ matrix.tag }}" != test ] && [ -n "${{ matrix.sb }}" ] && [ -n "$SHOREBIRD_TOKEN" ]; then
+            if [ "${{ matrix.tag }}" = rider-beta ] || [ "${{ matrix.tag }}" = rider-live ] || [ "$IS_PILOT" = 1 ]; then SB=1; fi
+          fi
+          # update 656: the main Zarrasha Rides app is a Shorebird release too ([patch] reaches it without a new APK)
+          if [ "${{ matrix.tag }}" = one-live ] && [ -n "$SHOREBIRD_TOKEN" ]; then SB=1; fi
+          # owner rule (beta first): a [patch] reaches the live Zarrasha Rider only with [rider-live] (the owner's "publish")
+          if [ "${{ matrix.tag }}" = rider-live ] && [ "$IS_PATCH" = 1 ] && [ "$IS_RLIVE" != 1 ]; then echo "Live patch waits for publish"; echo "NO_APK=1" >> "$GITHUB_ENV"; exit 0; fi
+          # owner rule (beta first): a new live Zarrasha Rider APK too only with [rider-live] (the owner's "publish")
+          if [ "${{ matrix.tag }}" = rider-live ] && [ "$IS_RLIVE" != 1 ]; then echo "Live APK waits for publish"; echo "NO_APK=1" >> "$GITHUB_ENV"; exit 0; fi
+          if [ "$SB" = 1 ] && [ "$IS_PATCH" = 1 ]; then
+            echo "Shorebird patch to the latest ${{ matrix.sb }} release"
+            # update 836g (owner: one ZarRide Driver App, also on Google Play): a live patch goes to the APK release and to the Play release
+            VS=""; [ "${{ matrix.tag }}" = rider-live ] && VS=$(bash "$GITHUB_WORKSPACE/apps/tools/sb-live-versions.sh" | sort -u)
+            # update aps3: the main ZarRide app patch goes to both live releases on phones (patch 1 went to 3181; 3185 is the newest APK)
+            [ "${{ matrix.tag }}" = one-live ] && VS="0.4.7+3185 0.4.7+3181"
+            if [ -z "$VS" ]; then VS=latest; fi
+            echo "Releases to patch: $(echo $VS)"
+            for V in $VS; do
+              shorebird patch android --release-version=$V ${{ matrix.defines }} --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }} || { [ "$V" = latest ] && exit 1; echo "Patch for $V did not go"; }
+            done
+            echo "NO_APK=1" >> "$GITHUB_ENV"
+          elif [ "$SB" = 1 ]; then
+            echo "Shorebird release (${{ matrix.sb }})"
+            BN=${{ github.run_number }}; [ "${{ matrix.tag }}" = one-live ] && BN=$((3000 + ${{ github.run_number }}))   # update 656: above the older plain APKs, so it installs as an update
+            shorebird release android --artifact apk --target-platform android-arm,android-arm64 --build-number=$BN ${{ matrix.defines }} --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }}
+            mkdir -p build/app/outputs/flutter-apk
+            A=$(ls build/app/outputs/flutter-apk/app-release.apk build/app/outputs/apk/release/app-release.apk 2>/dev/null | head -1)
+            echo "Shorebird APK: $A"; ls -la build/app/outputs/flutter-apk/ || true
+            cp "$A" build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            cp "$A" build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+          else
+            flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 ${{ matrix.defines }} --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }}
+          fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ env.NO_APK != '1' }}
+        with:
+          name: ${{ matrix.apk }}-apk
+          path: apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-*-release.apk
+          retention-days: 30
+      - name: Name the APK for the release
+        if: ${{ env.NO_APK != '1' }}
+        run: |
+          cp apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk ${{ matrix.apk }}.apk
+          cp apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk ${{ matrix.apk }}-old-phones.apk
+          # update 836m (owner, 14 Dec 2026: "why showing Zarrasha Rider Flutter, why not driver"): the rider app download is also named ZarRide Driver App
+          if [ "${{ matrix.tag }}" = rider-live ]; then cp ${{ matrix.apk }}.apk ZarRide-Driver-App.apk; cp ${{ matrix.apk }}-old-phones.apk ZarRide-Driver-App-old-phones.apk; fi
+          if [ "${{ matrix.tag }}" = rider-beta ]; then cp ${{ matrix.apk }}.apk ZarRide-Driver-App-BETA.apk; cp ${{ matrix.apk }}-old-phones.apk ZarRide-Driver-App-BETA-old-phones.apk; fi
+          ls -la *.apk
+      - name: Put the APK on its release
+        # the live pilot apps are published only on the owner's "publish" (a commit message with [pilot]); beta and test apps every push
+        if: ${{ env.NO_APK != '1' && (matrix.tag != 'zarride-pilot' || contains(github.event.head_commit.message, '[pilot]')) }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ matrix.tag }}
+          name: ${{ matrix.tag == 'one-live' && 'Zarrasha Rides (main app)' || matrix.tag == 'one-beta' && 'Zarrasha Rides (one app) BETA' || matrix.tag == 'zarride-pilot' && 'ZarRide Pilot Test Run apps' || (matrix.tag == 'test' && 'ZarDrive test apps' || (matrix.tag == 'rider-beta' && 'Zarrasha Rider BETA (Flutter)' || (matrix.tag == 'rider-live' && 'Zarrasha Rider LIVE (Flutter) — waiting for publish' || 'ZarRide beta apps'))) }}
+          prerelease: true
+          body: "${{ matrix.tag == 'one-live' && 'Zarrasha Rides, the main app: Food, Car, Bike, Parcel, Cargo and Shopping (Coming Soon) on one home screen with one sign-in and one profile. Opens zarrasha.store/go (live). Food opens zarrasha.store and rides open ZarRide, both inside the app, with Google map, fingerprint, voice and notifications. Same app id as the ZarRide app (com.zarrasha.zarride.pilot): it installs over the old ZarRide app. The plain .apk is for 64-bit phones; -old-phones.apk for older 32-bit phones.' || matrix.tag == 'one-beta' && 'Zarrasha Rides BETA, the one app: Food, Car, Bike, Parcel, Cargo and Shopping (Coming Soon) on one home screen with one sign-in. Food opens zarrasha.store and rides open ZarRide, both inside the app. Opens zarrasha.store/go (one sign-in for food and rides). Installs beside your other apps. The plain .apk is for 64-bit phones; -old-phones.apk for older 32-bit phones.' || matrix.tag == 'rider-live' && 'Zarrasha Rider LIVE in Flutter (Google map, fingerprint, voice, battery saver, Shorebird updates). Opens admin.zarrasha.com/rider/ and installs over the Kotlin Zarrasha Rider app (same app id and test key). Not for riders until the owner says publish: the live server needs the matching page update first.' || matrix.tag == 'rider-beta' && 'Zarrasha Rider BETA in Flutter: one app for every rider (food orders, Bike, Parcel, Car, Cargo) with Google map, fingerprint, voice, battery saver and Shorebird updates. Opens admin.zarrasha.com/beta/rider/ and installs over the Kotlin Zarrasha Rider BETA app (same app id and test key). The plain .apk is for 64-bit phones; -old-phones.apk for older 32-bit phones.' || matrix.tag == 'zarride-pilot' && 'ZarRide Pilot Test Run (live): ZarRide customer app (ZarRide-Pilot.apk) opens admin.zarrasha.com/rides, ZarRide Driver app (ZarRide-Driver-Pilot.apk) opens admin.zarrasha.com/rides-driver. Only pilot riders and customers can book or drive. The plain .apk is for 64-bit phones; -old-phones.apk for older 32-bit phones.' || matrix.tag == 'test' && 'Latest test build of the ZarDrive passenger app (ZarDrive.apk) and driver app (ZarDrive-Driver.apk). Rebuilt on every push to main.' || 'ZarRide beta: customer app (Zarrasha-Rides.apk) opens admin.zarrasha.com/beta/rides, rider app (Zarrasha-Rides-Rider.apk) opens admin.zarrasha.com/beta/rides-driver. The plain .apk is for phones from about 2017 on (64-bit); -old-phones.apk is for older 32-bit phones. Rebuilt on every push to main.' }}"
+          files: |
+            ${{ matrix.apk }}.apk
+            ${{ matrix.apk }}-old-phones.apk
+            ZarRide-Driver-App*.apk
+
+  gateway:
+    # update 501: ZarRide Gateway (Missed-Call Ride): a small Android app for one spare phone with the Zarrasha SIM. Not for Play (it reads calls and texts).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build the gateway APK
+        working-directory: apps/gateway
+        run: gradle --no-daemon assembleDebug
+      - name: Name the APK
+        run: cp apps/gateway/app/build/outputs/apk/debug/app-debug.apk ZarRide-Gateway.apk
+      - name: Put the APK on its release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: gateway
+          name: ZarRide Gateway (Missed-Call Ride)
+          prerelease: true
+          body: "ZarRide Gateway for Missed-Call Ride: install on one spare Android phone with the Zarrasha SIM, type the server address and the gateway key from ZarRide > Missed-Call Ride, allow calls and texts, tap Save and Start. Rebuilt on every push to main."
+          files: ZarRide-Gateway.apk
+
+  server-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_sqlite, mbstring
+      - name: Server tests
+        working-directory: server
+        run: |
+          php tests/flow.php | tail -1
+          php tests/places.php | tail -1
+          php tests/apps.php | tail -1
