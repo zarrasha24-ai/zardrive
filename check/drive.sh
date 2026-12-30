@@ -21,7 +21,7 @@ PY
 sleep 22
 adb logcat -d > /tmp/log.txt; adb shell dumpsys location | grep -iA3 "$P" | head -20
 grep -E "ZR(ON|OFF|FRAMES)|FATAL|AndroidRuntime|E/flutter" /tmp/log.txt | head -40
-grep -iE 'Google Maps|Authorization|MapsInitializer|Google Play services|mapsdk|MapsApi|GLHud|EGL_|gralloc' /tmp/log.txt | sort | uniq -c | sort -rn | cut -c1-260 | head -30
+grep -E 'ANR in|Reason:|Authorization failure|Input dispatching' /tmp/log.txt | cut -c1-240 | head; adb shell dumpsys gfxinfo com.zarrasha.rider.beta | grep -E 'Total frames|Janky|percentile' | head -8
 python3 check/read.py || true
 
 python3 -m pip install -q pillow; python3 - <<'PY2'

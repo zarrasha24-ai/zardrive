@@ -80,8 +80,9 @@ void main() {
     expect(g.aim(34, 71.5), false); g.aim(34.1, 71.5); expect(g.lat, 34.1);
   });
 
-  test('pace: fast phone 60 steps, busy phone 20', () {
-    final p = Pace(); for (var i = 0; i < 300; i++) { p.frame(4); } expect(p.ms, 16);
-    for (var i = 0; i < 600; i++) { p.frame(45); } expect(p.ms, 50); for (var i = 0; i < 600; i++) { p.frame(12); } expect(p.ms, 33);
+  test('pace: fast phone 60 steps, weak phone few, and it always rests', () {
+    final p = Pace(); for (var i = 0; i < 300; i++) { p.frame(4); p.took(2); } expect(p.rest, 16);
+    for (var i = 0; i < 600; i++) { p.frame(45); } expect(p.ms, 66); for (var i = 0; i < 600; i++) { p.frame(12); } expect(p.ms, 33);
+    p.took(80); p.took(80); p.took(80); expect(p.rest, greaterThan(150)); for (var i = 0; i < 80; i++) { p.took(3); } expect(p.rest, 33);
   });
 }

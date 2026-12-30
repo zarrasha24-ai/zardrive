@@ -362,9 +362,7 @@ class BaseMapState extends State<BaseMap> {
 
   void _frames(List<ui.FrameTiming> l) {
     if (_glide == null) return;
-    var ch = false;
-    for (final x in l) { if (_pace.frame((x.buildDuration + x.rasterDuration).inMicroseconds / 1000)) ch = true; }
-    if (ch && _glide != null) { _glide!.cancel(); _glide = null; _run(); }
+    for (final x in l) { _pace.frame((x.buildDuration + x.rasterDuration).inMicroseconds / 1000); }
   }
 
   /** The road the car drives on: the first red line that passes the car. The red warning ring is not a road. */
@@ -410,14 +408,13 @@ class BaseMapState extends State<BaseMap> {
   static void Function(LatLng, int)? stepSeen;
 
   bool get _hand => _fingers > 0 || DateTime.now().millisecondsSinceEpoch < _handUntil;
-  void _run() => _glide ??= Timer.periodic(Duration(milliseconds: _pace.ms), (_) => _step());
+  void _run() { if (_glide == null && !_busy) _glide = Timer(Duration.zero, _step); }   // one step at a time; the next is planned when this one is done
 
   Future<void> _step() async {
-    if (!mounted) { _glide?.cancel(); _glide = null; return; }
     final ctl = c;
-    if (_busy || ctl == null || !_g.has) return;
+    if (!mounted || ctl == null || !_g.has) { _glide = null; return; }
     _busy = true;
-    final last = _g.done;
+    final last = _g.done, sw = Stopwatch()..start();
     try {
       final work = <Future<void>>[];
       final was = _car, q = _g.place, p = LatLng(q.$1, q.$2);
@@ -432,11 +429,15 @@ class BaseMapState extends State<BaseMap> {
         work.add(ctl.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(target: LatLng(v.lat, v.lng), zoom: v.zoom, bearing: v.bearing, tilt: v.tilt))));
       }
       _drawDone(ctl);
-      stepSeen?.call(p, _pace.ms);
+      stepSeen?.call(p, _pace.rest);
       await Future.wait(work);
     } catch (_) { /* the map is closing */ } finally { _busy = false; }
-    if (last && _g.done) {
-      _glide?.cancel(); _glide = null;
+    final took = sw.elapsedMilliseconds; _pace.took(took);
+    if (!mounted || !_g.has) { _glide = null; return; }
+    if (!(last && _g.done)) {
+      _glide = Timer(Duration(milliseconds: math.max(1, _pace.rest - took)), _step);
+    } else {
+      _glide = null;
       if (_ours) Timer(const Duration(milliseconds: 250), () { if (mounted && _glide == null && _ours) { _ours = false; _idle(); } });
     }
   }

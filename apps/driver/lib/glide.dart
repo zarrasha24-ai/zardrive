@@ -206,17 +206,22 @@ class Glide {
   }
 }
 
-/// How often the map takes a step: 60 a second on phones that draw fast, 30 normally, 20 when the phone is busy or hot.
+/// How often the map takes a step: up to 60 a second on phones that draw fast, 30 normally, fewer when the phone is busy, weak or hot.
+/// The phone always comes first: after each step it rests at least twice as long as the step took, so taps, the page and the ring are never held up.
 class Pace {
   int ms = 33;
-  double _avg = 12;
+  double _avg = 12, _took = 4;
   int _n = 0;
-  /// [frame] = milliseconds the phone needed for one picture. Returns true when the pace changed.
-  bool frame(double frame) {
-    _avg += (frame.clamp(0, 100) - _avg) * 0.05;
-    if (++_n < 60) return false;
-    final want = ms == 16 ? (_avg > 13 ? 33 : 16) : ms == 33 ? (_avg < 7 ? 16 : _avg > 30 ? 50 : 33) : (_avg < 20 ? 33 : 50);
-    if (want == ms) return false;
-    ms = want; _n = 0; return true;
+  int get rest => math.max(ms, math.min((_took * 3).round(), 250));
+
+  /// [t] = milliseconds until the phone had carried out the last step.
+  void took(int t) { _took += (t.clamp(0, 400) - _took) * (t > _took ? 0.5 : 0.1); }   // slows down at once, speeds up slowly
+
+  /// [frame] = milliseconds the phone needed for one picture.
+  void frame(double frame) {
+    _avg += (frame.clamp(0, 200) - _avg) * 0.05;
+    if (++_n < 60) return;
+    final want = ms == 16 ? (_avg > 13 ? 33 : 16) : ms == 33 ? (_avg < 7 && _took < 5 ? 16 : _avg > 30 ? 66 : 33) : (_avg < 20 ? 33 : _avg > 60 ? 120 : 66);
+    if (want != ms) { ms = want; _n = 0; }
   }
 }
