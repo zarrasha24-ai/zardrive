@@ -1,0 +1,150 @@
+2026-12-30 09:29:44.966 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x6000000647b0", "property":requestingLocation, "old":0, "new":0}
+2026-12-30 09:29:44.966 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"invalidating client", "client":"0x103a66040"}
+2026-12-30 09:29:44.966 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"invalidating client", "client":"0x103a66040"}
+2026-12-30 09:29:44.966 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x6000000647b0", "property":lifecycle, "old":"0x60000291b020", "new":"0x0"}
+2026-12-30 09:29:44.966 A  Runner[20765:10c6b] (CoreLocation) CL: CLLocationManager
+2026-12-30 09:29:44.966 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"CLLocationManager", "event":activity, "_cmd":initWithEffectiveBundleIdentifier:bundlePath:websiteIdentifier:delegate:silo:, "self":"0x6000000647b0", "identifier":(null), "bundlePath":(null)}
+2026-12-30 09:29:44.966 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x6000000647b0", "property":init, "new":'00 00 00 00 00 00 F0 BF 00 00 00 00 00 00 F0 BF 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F0 3F 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00'}
+2026-12-30 09:29:44.966 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x6000000647b0", "property":lifecycle, "old":"0x0", "new":"0x60000291b020"}
+2026-12-30 09:29:44.966 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"client allocated", "client":"0x103a3e600"}
+2026-12-30 09:29:44.966 A  Runner[20765:10c6b] (CoreLocation) CL: _CLClientCreateConnection
+2026-12-30 09:29:44.966 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"_CLClientCreateConnection", "event":activity, "client":"0x103a3e600"}
+2026-12-30 09:29:44.966 A  Runner[20765:10c6b] (LocationSupport) CL: CLConnectionClient::sendMessage(cache)
+2026-12-30 09:29:44.966 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x6000000647b0", "property":pausesLocationUpdatesAutomatically, "old":0, "new":1}
+2026-12-30 09:29:44.966 A  Runner[20765:10c6b] (LocationSupport) CL: CLConnectionClient::sendMessage(cache)
+2026-12-30 09:29:44.966 A  Runner[20765:10c6b] (CoreLocation) CL: CLInternalGetAuthorizationStatus
+2026-12-30 09:29:44.966 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"CLInternalGetAuthorizationStatus", "event":activity}
+2026-12-30 09:29:44.968 A  Runner[20765:10c6b] (CoreLocation) CL: CLLocationManager
+2026-12-30 09:29:44.968 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"CLLocationManager", "event":activity, "_cmd":dealloc, "self":"0x6000000647b0"}
+2026-12-30 09:29:44.968 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x6000000647b0", "property":requestingLocation, "old":0, "new":0}
+2026-12-30 09:29:44.968 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"invalidating client", "client":"0x103a3e600"}
+2026-12-30 09:29:44.968 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"invalidating client", "client":"0x103a3e600"}
+2026-12-30 09:29:44.968 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x6000000647b0", "property":lifecycle, "old":"0x60000291b020", "new":"0x0"}
+2026-12-30 09:29:44.968 A  Runner[20765:10c6b] (CoreLocation) CL: CLClientIsLocationServicesEnabled
+2026-12-30 09:29:44.968 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"CLClientIsLocationServicesEnabled", "event":activity}
+2026-12-30 09:29:44.968 F  Runner[20765:10c6b] [com.apple.runtime-issues:CoreLocation] __delegate_identifier__:Performance Diagnostics__:::____message__: This method can cause UI unresponsiveness if invoked on the main thread. Instead, consider waiting for the `-locationManagerDidChangeAuthorization:` callback and checking `authorizationStatus` first.
+2026-12-30 09:29:44.968 A  Runner[20765:10c6b] (libsystem_trace.dylib) Activity for state dumps
+2026-12-30 09:29:44.969 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x1210075b0 - [PID=20788, throttler=0x121000e90] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-30 09:29:44.969 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x121007bf0 - [PID=20788, throttler=0x121000e90] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-30 09:29:44.970 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x121007e90 - [PID=20788, throttler=0x121000e90] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-30 09:29:44.971 Df Runner[20765:10c8b] [com.apple.LocationSupport:Connection] {"msg":"No connection fConnection", "messageName":LocationManager/kCLConnectionMessageRegistration}
+2026-12-30 09:29:44.971 Df Runner[20765:10c8b] [com.apple.LocationSupport:Connection] {"msg":"No connection fConnection", "messageName":kCLConnectionMessagePausesLocationUpdatesAutomatically}
+2026-12-30 09:29:44.971 Df Runner[20765:10c8b] [com.apple.locationd.Core:Client] {"msg":"client about to be destroyed", "client":"0x103a66040"}
+2026-12-30 09:29:44.971 Df Runner[20765:10c97] [com.apple.LocationSupport:Connection] {"msg":"No connection fConnection", "messageName":LocationManager/kCLConnectionMessageRegistration}
+2026-12-30 09:29:44.972 Df Runner[20765:10c92] [com.apple.LocationSupport:Connection] {"msg":"No connection fConnection", "messageName":LocationManager/kCLConnectionMessageRegistration}
+2026-12-30 09:29:44.972 E  Runner[20765:10c6b] [com.apple.WebKit:ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-30 09:29:44.973 Df Runner[20765:10c92] [com.apple.LocationSupport:Connection] {"msg":"No connection fConnection", "messageName":kCLConnectionMessagePausesLocationUpdatesAutomatically}
+2026-12-30 09:29:44.973 Df Runner[20765:10c92] [com.apple.locationd.Core:Client] {"msg":"client about to be destroyed", "client":"0x103a2ac90"}
+2026-12-30 09:29:44.973 Df Runner[20765:10c97] [com.apple.LocationSupport:Connection] {"msg":"No connection fConnection", "messageName":kCLConnectionMessagePausesLocationUpdatesAutomatically}
+2026-12-30 09:29:44.973 Df Runner[20765:10cbd] [com.apple.UserNotifications:Connections] [com.zarrasha.rider.app] Got notification settings [ hasResult: 1 hasCompletionHandler: 1 ]
+2026-12-30 09:29:44.973 Df Runner[20765:10c97] [com.apple.locationd.Core:Client] {"msg":"client about to be destroyed", "client":"0x103a3e600"}
+2026-12-30 09:29:44.975 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x1210075b0 - [PID=20788, throttler=0x121000e90] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-30 09:29:44.982 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x121007bf0 - [PID=20788, throttler=0x121000e90] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-30 09:29:44.982 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x121007e90 - [PID=20788, throttler=0x121000e90] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-30 09:29:44.982 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x121007ef0 - [PID=20788, throttler=0x121000e90] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-30 09:29:44.983 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x121007ef0 - [PID=20788, throttler=0x121000e90] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-30 09:29:45.129 Df Runner[20765:10c6b] [com.apple.WebKit:ViewState] 0x107071a00 (pageProxyID=7) -[WKWebView _didCommitLayerTree:] - received a commit (4) while deferring visible content rect updates (dynamicViewportUpdateMode 0, needsResetViewStateAfterCommitLoadForMainFrame 1 (wants commit 4), sizeChangedSinceLastVisibleContentRectUpdate 0, [_scrollView isZoomBouncing] 0, currentlyAdjustingScrollViewInsetsForKeyboard 0)
+2026-12-30 09:29:45.141 Df Runner[20765:10c6b] [com.apple.WebKit:ViewState] 0x107071a00 (pageProxyID=7) -[WKWebView _updateVisibleContentRects:] - performing first visible content rect update after deferring updates
+2026-12-30 09:29:47.960 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x1210020a0 NavigationState is releasing background process assertion because a page load completed
+2026-12-30 09:29:47.960 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x121007bc0 - [PID=20788, throttler=0x121000e90] ProcessThrottler::Activity::invalidate: Ending background activity / 'Page Load'
+2026-12-30 09:29:48.307 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x121001510 - [PID=20788, throttler=0x121000e90] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-30 09:29:48.308 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x121001510 - [PID=20788, throttler=0x121000e90] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-30 09:30:10.316 Df Runner[20765:10c6b] [com.apple.UserNotifications:Connections] [com.zarrasha.rider.app] Getting notification settings (async)
+2026-12-30 09:30:10.317 A  Runner[20765:10c6b] (CoreLocation) CL: CLLocationManager
+2026-12-30 09:30:10.317 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"CLLocationManager", "event":activity, "_cmd":initWithEffectiveBundleIdentifier:bundlePath:websiteIdentifier:delegate:silo:, "self":"0x600000068440", "identifier":(null), "bundlePath":(null)}
+2026-12-30 09:30:10.317 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x600000068440", "property":init, "new":'00 00 00 00 00 00 F0 BF 00 00 00 00 00 00 F0 BF 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F0 3F 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00'}
+2026-12-30 09:30:10.317 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x600000068440", "property":lifecycle, "old":"0x0", "new":"0x600002925a40"}
+2026-12-30 09:30:10.317 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"client allocated", "client":"0x103637f90"}
+2026-12-30 09:30:10.317 A  Runner[20765:10c6b] (CoreLocation) CL: _CLClientCreateConnection
+2026-12-30 09:30:10.317 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"_CLClientCreateConnection", "event":activity, "client":"0x103637f90"}
+2026-12-30 09:30:10.318 A  Runner[20765:10cbe] (LocationSupport) CL: Sending cached messages to daemon
+2026-12-30 09:30:10.318 Df Runner[20765:10c95] [com.apple.UserNotifications:Connections] [com.zarrasha.rider.app] Got notification settings [ hasResult: 1 hasCompletionHandler: 1 ]
+2026-12-30 09:30:10.318 Df Runner[20765:10cbe] [com.apple.LocationSupport:Connection] {"msg":"Sending cached messages to daemon", "event":activity}
+2026-12-30 09:30:10.318 Df Runner[20765:10cbe] [com.apple.xpc:connection] [0x1039712f0] activating connection: mach=true listener=false peer=false name=com.apple.locationd.registration
+2026-12-30 09:30:10.319 A  Runner[20765:10c6b] (LocationSupport) CL: CLConnectionClient::sendMessage(cache)
+2026-12-30 09:30:10.319 A  Runner[20765:10c95] (LocationSupport) CL: CLConnection::sendMessage
+2026-12-30 09:30:10.319 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x600000068440", "property":pausesLocationUpdatesAutomatically, "old":0, "new":1}
+2026-12-30 09:30:10.319 A  Runner[20765:10c6b] (LocationSupport) CL: CLConnectionClient::sendMessage(cache)
+2026-12-30 09:30:10.319 A  Runner[20765:10c6b] (CoreLocation) CL: CLInternalGetAuthorizationStatus
+2026-12-30 09:30:10.319 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"CLInternalGetAuthorizationStatus", "event":activity}
+2026-12-30 09:30:10.319 A  Runner[20765:10c95] (LocationSupport) CL: CLConnection::sendMessage
+2026-12-30 09:30:10.322 A  Runner[20765:10c6b] (CoreLocation) CL: CLLocationManager
+2026-12-30 09:30:10.322 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"CLLocationManager", "event":activity, "_cmd":dealloc, "self":"0x600000068440"}
+2026-12-30 09:30:10.322 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x600000068440", "property":requestingLocation, "old":0, "new":0}
+2026-12-30 09:30:10.322 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"invalidating client", "client":"0x103637f90"}
+2026-12-30 09:30:10.322 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"invalidating client", "client":"0x103637f90"}
+2026-12-30 09:30:10.322 Df Runner[20765:10c95] [com.apple.xpc:connection] [0x1039712f0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-30 09:30:10.322 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x600000068440", "property":lifecycle, "old":"0x600002925a40", "new":"0x0"}
+2026-12-30 09:30:10.322 A  Runner[20765:10c6b] (CoreLocation) CL: CLLocationManager
+2026-12-30 09:30:10.322 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"CLLocationManager", "event":activity, "_cmd":initWithEffectiveBundleIdentifier:bundlePath:websiteIdentifier:delegate:silo:, "self":"0x6000000650c0", "identifier":(null), "bundlePath":(null)}
+2026-12-30 09:30:10.323 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x6000000650c0", "property":init, "new":'00 00 00 00 00 00 F0 BF 00 00 00 00 00 00 F0 BF 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F0 3F 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00'}
+2026-12-30 09:30:10.323 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x6000000650c0", "property":lifecycle, "old":"0x0", "new":"0x600002928bd0"}
+2026-12-30 09:30:10.323 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"client allocated", "client":"0x10392d830"}
+2026-12-30 09:30:10.323 A  Runner[20765:10c6b] (CoreLocation) CL: _CLClientCreateConnection
+2026-12-30 09:30:10.323 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"_CLClientCreateConnection", "event":activity, "client":"0x10392d830"}
+2026-12-30 09:30:10.323 A  Runner[20765:10cbe] (LocationSupport) CL: Sending cached messages to daemon
+2026-12-30 09:30:10.323 Df Runner[20765:10cbe] [com.apple.LocationSupport:Connection] {"msg":"Sending cached messages to daemon", "event":activity}
+2026-12-30 09:30:10.323 A  Runner[20765:10c6b] (LocationSupport) CL: CLConnectionClient::sendMessage(cache)
+2026-12-30 09:30:10.323 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x6000000650c0", "property":pausesLocationUpdatesAutomatically, "old":0, "new":1}
+2026-12-30 09:30:10.323 Df Runner[20765:10cbe] [com.apple.xpc:connection] [0x1039712f0] activating connection: mach=true listener=false peer=false name=com.apple.locationd.registration
+2026-12-30 09:30:10.323 A  Runner[20765:10c6b] (LocationSupport) CL: CLConnectionClient::sendMessage(cache)
+2026-12-30 09:30:10.323 A  Runner[20765:10c6b] (CoreLocation) CL: CLInternalGetPrecisionPermission
+2026-12-30 09:30:10.323 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"CLInternalGetPrecisionPermission", "event":activity}
+2026-12-30 09:30:10.323 A  Runner[20765:10cbe] (LocationSupport) CL: CLConnection::sendMessage
+2026-12-30 09:30:10.323 A  Runner[20765:10cbe] (LocationSupport) CL: CLConnection::sendMessage
+2026-12-30 09:30:10.324 A  Runner[20765:10c6b] (CoreLocation) CL: CLLocationManager
+2026-12-30 09:30:10.324 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"CLLocationManager", "event":activity, "_cmd":dealloc, "self":"0x6000000650c0"}
+2026-12-30 09:30:10.324 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x6000000650c0", "property":requestingLocation, "old":0, "new":0}
+2026-12-30 09:30:10.324 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"invalidating client", "client":"0x10392d830"}
+2026-12-30 09:30:10.324 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"invalidating client", "client":"0x10392d830"}
+2026-12-30 09:30:10.324 Df Runner[20765:10cbe] [com.apple.xpc:connection] [0x1039712f0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-30 09:30:10.324 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x6000000650c0", "property":lifecycle, "old":"0x600002928bd0", "new":"0x0"}
+2026-12-30 09:30:10.325 A  Runner[20765:10c6b] (CoreLocation) CL: CLLocationManager
+2026-12-30 09:30:10.325 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"CLLocationManager", "event":activity, "_cmd":initWithEffectiveBundleIdentifier:bundlePath:websiteIdentifier:delegate:silo:, "self":"0x600000068580", "identifier":(null), "bundlePath":(null)}
+2026-12-30 09:30:10.325 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x600000068580", "property":init, "new":'00 00 00 00 00 00 F0 BF 00 00 00 00 00 00 F0 BF 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F0 3F 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00'}
+2026-12-30 09:30:10.325 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x600000068580", "property":lifecycle, "old":"0x0", "new":"0x600002919d50"}
+2026-12-30 09:30:10.325 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"client allocated", "client":"0x10361b970"}
+2026-12-30 09:30:10.325 A  Runner[20765:10c6b] (CoreLocation) CL: _CLClientCreateConnection
+2026-12-30 09:30:10.325 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"_CLClientCreateConnection", "event":activity, "client":"0x10361b970"}
+2026-12-30 09:30:10.325 A  Runner[20765:10c95] (LocationSupport) CL: Sending cached messages to daemon
+2026-12-30 09:30:10.325 A  Runner[20765:10c6b] (LocationSupport) CL: CLConnectionClient::sendMessage(cache)
+2026-12-30 09:30:10.325 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x600000068580", "property":pausesLocationUpdatesAutomatically, "old":0, "new":1}
+2026-12-30 09:30:10.325 Df Runner[20765:10c95] [com.apple.LocationSupport:Connection] {"msg":"Sending cached messages to daemon", "event":activity}
+2026-12-30 09:30:10.325 A  Runner[20765:10c6b] (LocationSupport) CL: CLConnectionClient::sendMessage(cache)
+2026-12-30 09:30:10.325 Df Runner[20765:10c95] [com.apple.xpc:connection] [0x103644b00] activating connection: mach=true listener=false peer=false name=com.apple.locationd.registration
+2026-12-30 09:30:10.325 A  Runner[20765:10c6b] (CoreLocation) CL: CLInternalGetAuthorizationStatus
+2026-12-30 09:30:10.326 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"CLInternalGetAuthorizationStatus", "event":activity}
+2026-12-30 09:30:10.326 A  Runner[20765:10c95] (LocationSupport) CL: CLConnection::sendMessage
+2026-12-30 09:30:10.326 A  Runner[20765:10c95] (LocationSupport) CL: CLConnection::sendMessage
+2026-12-30 09:30:10.329 A  Runner[20765:10c6b] (CoreLocation) CL: CLLocationManager
+2026-12-30 09:30:10.329 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"CLLocationManager", "event":activity, "_cmd":dealloc, "self":"0x600000068580"}
+2026-12-30 09:30:10.329 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x600000068580", "property":requestingLocation, "old":0, "new":0}
+2026-12-30 09:30:10.329 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"invalidating client", "client":"0x10361b970"}
+2026-12-30 09:30:10.329 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"invalidating client", "client":"0x10361b970"}
+2026-12-30 09:30:10.329 Df Runner[20765:10cbe] [com.apple.xpc:connection] [0x103644b00] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-30 09:30:10.329 Df Runner[20765:10c6b] [com.apple.locationd.Core:Core] {"msg":"state transition", "event":state_transition, "state":LocationManager, "id":"0x600000068580", "property":lifecycle, "old":"0x600002919d50", "new":"0x0"}
+2026-12-30 09:30:10.329 A  Runner[20765:10c6b] (CoreLocation) CL: CLClientIsLocationServicesEnabled
+2026-12-30 09:30:10.329 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"CLClientIsLocationServicesEnabled", "event":activity}
+2026-12-30 09:30:10.329 F  Runner[20765:10c6b] [com.apple.runtime-issues:CoreLocation] __delegate_identifier__:Performance Diagnostics__:::____message__: This method can cause UI unresponsiveness if invoked on the main thread. Instead, consider waiting for the `-locationManagerDidChangeAuthorization:` callback and checking `authorizationStatus` first.
+2026-12-30 09:30:10.329 A  Runner[20765:10c6b] (libsystem_trace.dylib) Activity for state dumps
+2026-12-30 09:30:10.330 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"client about to be destroyed", "client":"0x103637f90"}
+2026-12-30 09:30:10.330 Df Runner[20765:10c6b] [com.apple.locationd.Core:Client] {"msg":"client about to be destroyed", "client":"0x10392d830"}
+2026-12-30 09:30:10.330 Df Runner[20765:10cbe] [com.apple.locationd.Core:Client] {"msg":"client about to be destroyed", "client":"0x10361b970"}
+2026-12-30 09:30:10.339 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x121001510 - [PID=20788, throttler=0x121000e90] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-30 09:30:10.341 Sd Runner[20765:0] (6913AB06-2311-3F73-B91C-5C54C0F896A2) CLLocationManagerStateTracker
+
+2026-12-30 09:30:10.381 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x121001510 - [PID=20788, throttler=0x121000e90] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-30 09:30:10.382 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x1210015d0 - [PID=20788, throttler=0x121000e90] ProcessThrottler::Activity::Activity: Starting foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-30 09:30:10.413 Df Runner[20765:10c6b] [com.apple.WebKit:ProcessSuspension] 0x1210015d0 - [PID=20788, throttler=0x121000e90] ProcessThrottler::Activity::invalidate: Ending foreground activity / 'WebPageProxy::runJavaScriptInFrameInScriptWorld'
+2026-12-30 09:30:11.804 A  Runner[20765:1182d] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-30 09:30:11.812 A  Runner[20765:1182d] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-30 09:30:11.837 A  Runner[20765:1182d] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-30 09:30:11.888 A  Runner[20765:11884] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-30 09:30:11.899 A  Runner[20765:11884] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-30 09:30:11.902 A  Runner[20765:11884] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-30 09:30:11.903 A  Runner[20765:11884] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-30 09:30:12.401 A  Runner[20765:10c95] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-30 09:30:12.404 A  Runner[20765:10c95] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-30 09:30:12.410 A  Runner[20765:10c95] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-30 09:30:12.413 A  Runner[20765:10c95] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-30 09:30:12.415 A  Runner[20765:10c95] (CoreFoundation) Loading Preferences From User Session CFPrefsD
