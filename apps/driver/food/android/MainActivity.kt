@@ -139,6 +139,7 @@ class MainActivity : FlutterFragmentActivity() {
                 // update scr1 (owner 23 Dec 2026): during a ZarRide trip the screen stays on (the trip screen asks; off again when the trip ends)
                 "keepOn" -> { val on = (call.argument<Int>("on") ?: 0) == 1; try { if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } catch (e: Throwable) {}; res.success(null) }
                 "locMode" -> { Store.setLocStd(a, (call.argument<Int>("std") ?: 0) == 1); LocationService.refresh(a); res.success(null) }   // update lmd1: car = location every 7 s
+                "follow" -> { follow = (call.argument<Int>("on") ?: 0) == 1; if (follow) { lastAsk = android.os.SystemClock.elapsedRealtime(); live(true) } else live(false); res.success(null) }   // update jrk3
                 "fix" -> fix(res)   // update 836y: the phone's own GPS reading for the trip screens, with the fake-location flag
                 "stopRing" -> { stopRings("stopped by answer"); res.success(null) }   // update 600 / 608
                 "background" -> { moveTaskToBack(true); res.success(null) }   // back on the main screen: keep running (duty continues)
@@ -158,11 +159,55 @@ class MainActivity : FlutterFragmentActivity() {
 
     // update 836y (owner, 14 Dec 2026: a rider's phone reported a place 40-60 km away): one fresh high-accuracy reading from Google's
     // location service, with whether it comes from a fake-location (mock) app. The trip screens do not use or save a fake reading.
+    // update jrk3 (owner, 30 Dec 2026: "trip movement slow, jerks"): during a trip the GPS stays on and gives one reading a second, sent straight
+    // to the map. Before, a new GPS request was started every second and each answer came late and unevenly. Only while the app is on the screen;
+    // it stops by itself when the trip screen has not asked for 15 seconds, so nothing runs after a trip.
+    private var follow = false
+    private var liveOn = false
+    private var shown = false
+    private var lastAsk = 0L
+    private var lastLoc: android.location.Location? = null
+    private val liveCb = object : com.google.android.gms.location.LocationCallback() {
+        override fun onLocationResult(r: com.google.android.gms.location.LocationResult) {
+            val l = r.lastLocation ?: return
+            lastLoc = l
+            if (android.os.SystemClock.elapsedRealtime() - lastAsk > 15_000L) { live(false); return }
+            val m = HashMap<String, Any?>()
+            m["lat"] = l.latitude; m["lng"] = l.longitude; m["acc"] = l.accuracy.toDouble(); m["mock"] = isMock(l); m["age"] = ageMs(l).toInt()
+            if (l.hasSpeed()) m["spd"] = l.speed.toDouble()
+            if (l.hasBearing()) m["brg"] = l.bearing.toDouble()
+            try { ch?.invokeMethod("pos", m) } catch (e: Exception) {}
+        }
+    }
+    private fun ageMs(l: android.location.Location) = (android.os.SystemClock.elapsedRealtimeNanos() - l.elapsedRealtimeNanos) / 1_000_000L
+    @Suppress("DEPRECATION")
+    private fun isMock(l: android.location.Location) = if (android.os.Build.VERSION.SDK_INT >= 31) l.isMock else l.isFromMockProvider
+
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun live(on: Boolean) {
+        val want = on && follow && shown && Phone.location(this)
+        if (want == liveOn) return
+        try {
+            val f = com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(this)
+            if (want) {
+                f.requestLocationUpdates(com.google.android.gms.location.LocationRequest.Builder(com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, 1_000L)
+                    .setMinUpdateIntervalMillis(500L).setMaxUpdateDelayMillis(0L).setWaitForAccurateLocation(false).build(), liveCb, android.os.Looper.getMainLooper())
+            } else { f.removeLocationUpdates(liveCb); lastLoc = null }
+            liveOn = want
+        } catch (e: Exception) { liveOn = false }
+    }
+
     @android.annotation.SuppressLint("MissingPermission")
     private fun fix(res: MethodChannel.Result) {
         var done = false
         val reply = { s: String -> if (!done) { done = true; try { res.success(s) } catch (e: Exception) {} } }
         if (!Phone.location(this)) { reply("{\"err\":\"perm\"}"); return }
+        lastAsk = android.os.SystemClock.elapsedRealtime()
+        if (follow && !liveOn) live(true)
+        val n = lastLoc   // update jrk3: during a trip the newest reading is already here
+        if (liveOn && n != null && ageMs(n) < 2_500L) {
+            reply(org.json.JSONObject().put("lat", n.latitude).put("lng", n.longitude).put("acc", n.accuracy.toDouble()).put("mock", isMock(n)).put("age", ageMs(n) / 1000).toString()); return
+        }
         try {
             com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(this)
                 .getCurrentLocation(com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, com.google.android.gms.tasks.CancellationTokenSource().token)
@@ -189,6 +234,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onPause() {
         super.onPause()
+        shown = false; live(false)   // update jrk3: no trip GPS while the app is off the screen (the duty service has its own)
         Store.setFg(this, false); LocationService.refresh(this)
         if (Store.sleepOn(this) && Store.freezeOk(this) && Store.token(this).isNotEmpty()) { try { web()?.pauseTimers(); frozen = true } catch (e: Throwable) {} }
         try {
@@ -201,6 +247,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onResume() {
         super.onResume()
+        shown = true; if (follow) { lastAsk = android.os.SystemClock.elapsedRealtime(); live(true) }   // update jrk3
         Store.setFg(this, true); Store.setIdle(this, false)
         try { val lp = window.attributes; if (lp.screenBrightness >= 0f) { lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE; window.attributes = lp } } catch (e: Throwable) {}
         if (frozen) { try { web()?.resumeTimers() } catch (e: Throwable) {}; frozen = false }

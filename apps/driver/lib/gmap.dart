@@ -11,7 +11,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart' show GoogleMapsFlutterPlatform, MarkerUpdates;
+import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platform_interface.dart' show GoogleMapsFlutterPlatform, MarkerUpdates, PolylineUpdates;
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'glide.dart';
@@ -34,6 +34,8 @@ class GBridge {
   // update 489: night map for turn-by-turn (the page says when)
   final night = ValueNotifier<bool>(false);
   final _cam = StreamController<Map<String, dynamic>>.broadcast();
+  // update jrk3: the phone's own GPS, once a second during a trip, straight to the map (not through the page)
+  final gps = StreamController<Map<Object?, Object?>>.broadcast();
 
   /** A new page is loading: until it reports its layout, the page takes every tap. */
   void pageStarted() { layoutSeen.value = false; _lastScene = ''; _lastLayout = ''; }
@@ -297,10 +299,10 @@ class BaseMap extends StatefulWidget {
   const BaseMap({super.key, required this.bridge});
   final GBridge bridge;
   @override
-  State<BaseMap> createState() => _BaseMapState();
+  State<BaseMap> createState() => BaseMapState();
 }
 
-class _BaseMapState extends State<BaseMap> {
+class BaseMapState extends State<BaseMap> {
   GoogleMapController? c;
   Set<Marker> markers = {};
   Set<Polyline> lines = {};
@@ -315,12 +317,15 @@ class _BaseMapState extends State<BaseMap> {
     widget.bridge.scene.addListener(_scene);
     widget.bridge.night.addListener(_night);
     sub = widget.bridge._cam.stream.listen(_cmd);
+    _gpsSub = widget.bridge.gps.stream.listen(_gps);
+    WidgetsBinding.instance.addTimingsCallback(_frames);
     if (widget.bridge.scene.value.isNotEmpty) _scene();   // update 580: a map opened again draws what the page already sent
   }
 
   @override
   void dispose() {
-    _glide?.cancel();   // update jrk2
+    _glide?.cancel(); _labelT?.cancel(); _gpsSub?.cancel();   // update jrk2 / jrk3
+    WidgetsBinding.instance.removeTimingsCallback(_frames);
     widget.bridge.scene.removeListener(_scene);
     widget.bridge.night.removeListener(_night);
     sub?.cancel();
@@ -329,20 +334,83 @@ class _BaseMapState extends State<BaseMap> {
 
   void _night() { if (mounted) setState(() {}); }
 
-  String _lineKey = '';
-  // update jrk2 (owner 30 Dec 2026: "screens movement with jerks"): one steady glide for the car AND the camera, about 30 small steps a second.
-  // Before (jrk1), Google's own camera animation sped up and stopped on every update (once a second), the car moved separately from it, and each
-  // car step rebuilt the whole screen (map + page). Now both follow the same place, and a step goes straight to the map: no screen rebuild.
-  static const int _stepMs = 33;
+  // update jrk2 / jrk3 (owner 30 Dec 2026: "trip movement slow, jerks"): one steady glide for the car AND the camera, 20 to 60 small steps a
+  // second, whatever the phone can draw. A step goes straight to the map: the screen (map + page) is not rebuilt.
   final Glide _g = Glide(() => DateTime.now().millisecondsSinceEpoch);
   Timer? _glide;
   bool _busy = false;            // the phone is still drawing the last step: skip this one (slower phones get fewer steps, never a queue)
   bool _ours = false;            // the camera moves because of the glide, not a finger: the page is not told about every step
   int _fingers = 0, _handUntil = 0;
   Marker? _car;                  // the car as shown now
+  final Pace _pace = Pace();
+  int _gpsAt = 0;                // last good reading straight from the phone's GPS
+  StreamSubscription<Map<Object?, Object?>>? _gpsSub;
+  Polyline? _done;               // the part already driven (grey), drawn here: the page's own copy made every road line redraw every 3 seconds
+  bool _doneOn = false;
+  double _doneS = 0;
+  Timer? _labelT;
+  static int _ms() => DateTime.now().millisecondsSinceEpoch;
+  bool get _live => _ms() - _gpsAt < 3500;
+
+  void _gps(Map<Object?, Object?> m) {
+    final la = GBridge._num(m['lat'], 0), lo = GBridge._num(m['lng'], 0), acc = GBridge._num(m['acc'], 999);
+    if (la == 0 || lo == 0 || acc > 60 || m['mock'] == true || _car == null) return;   // a rough or fake reading: the page decides, as before
+    _gpsAt = _ms();
+    final sp = m['spd'] == null ? null : GBridge._num(m['spd'], 0), co = m['brg'] == null ? null : GBridge._num(m['brg'], 0);
+    if (_g.aim(la, lo, speed: sp, course: co, age: GBridge._num(m['age'], 0).round())) _run();
+  }
+
+  void _frames(List<ui.FrameTiming> l) {
+    if (_glide == null) return;
+    var ch = false;
+    for (final x in l) { if (_pace.frame((x.buildDuration + x.rasterDuration).inMicroseconds / 1000)) ch = true; }
+    if (ch && _glide != null) { _glide!.cancel(); _glide = null; _run(); }
+  }
+
+  /** The road the car drives on: the first red line that passes the car. The red warning ring is not a road. */
+  void _road(Set<Polyline> ls) {
+    final at = _car?.position; Road? best;
+    for (final l in ls) {
+      if (!l.polylineId.value.startsWith('l') || l.points.length < 2) continue;
+      final a = l.points.first, b = l.points.last;
+      if (l.points.length > 30 && metres(a.latitude, a.longitude, b.latitude, b.longitude) < 2) continue;
+      final o = _g.road;
+      final rd = o != null && _samePts(o, l.points) ? o : Road([for (final p in l.points) (p.latitude, p.longitude)]);
+      if (at == null || rd.near(at.latitude, at.longitude).$2 < 60) { best = rd; break; }
+    }
+    if (!identical(best, _g.road)) { _g.setRoad(best); _doneS = 0; }
+  }
+  static bool _samePts(Road r, List<LatLng> p) {
+    if (r.pts.length != p.length) return false;
+    for (var i = 0; i < p.length; i++) { if (r.pts[i].$1 != p[i].latitude || r.pts[i].$2 != p[i].longitude) return false; }
+    return true;
+  }
+
+  /** The grey line grows behind the car: only this one line is sent to the map, about every 2 seconds. */
+  void _drawDone(GoogleMapController ctl) {
+    final rd = _g.road, d = _g.driven;
+    if (rd == null || d == null || (d - _doneS).abs() < 12) return;
+    final p = <LatLng>[];
+    for (var i = 0; i < rd.pts.length && rd.cum[i] < d; i++) { p.add(LatLng(rd.pts[i].$1, rd.pts[i].$2)); }
+    final e = rd.at(d); p.add(LatLng(e.$1, e.$2));
+    if (p.length < 2) return;
+    _doneS = d;
+    final was = _done, now = Polyline(polylineId: const PolylineId('done'), points: p, color: const Color(0xFF9AA4AE), width: 6, zIndex: 2, jointType: JointType.round, startCap: Cap.roundCap, endCap: Cap.roundCap);
+    _done = now;
+    GoogleMapsFlutterPlatform.instance.updatePolylines(PolylineUpdates.from(_doneOn && was != null ? {was} : <Polyline>{}, {now}), mapId: ctl.mapId).catchError((_) {});
+    _doneOn = true;
+  }
+  void _dropDone() {
+    final was = _done, ctl = c; _done = null; _doneS = 0;
+    if (_doneOn && was != null && ctl != null) GoogleMapsFlutterPlatform.instance.updatePolylines(PolylineUpdates.from({was}, <Polyline>{}), mapId: ctl.mapId).catchError((_) {});
+    _doneOn = false;
+  }
+
+  /** Used only by the automatic check: every place shown on the map. */
+  static void Function(LatLng, int)? stepSeen;
 
   bool get _hand => _fingers > 0 || DateTime.now().millisecondsSinceEpoch < _handUntil;
-  void _run() => _glide ??= Timer.periodic(const Duration(milliseconds: _stepMs), (_) => _step());
+  void _run() => _glide ??= Timer.periodic(Duration(milliseconds: _pace.ms), (_) => _step());
 
   Future<void> _step() async {
     if (!mounted) { _glide?.cancel(); _glide = null; return; }
@@ -352,7 +420,7 @@ class _BaseMapState extends State<BaseMap> {
     final last = _g.done;
     try {
       final work = <Future<void>>[];
-      final was = _car, p = LatLng(_g.lat, _g.lng);
+      final was = _car, q = _g.place, p = LatLng(q.$1, q.$2);
       if (was != null && was.position != p) {
         final next = was.copyWith(positionParam: p);
         _car = next;
@@ -363,6 +431,8 @@ class _BaseMapState extends State<BaseMap> {
         final v = _g.camera();
         work.add(ctl.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(target: LatLng(v.lat, v.lng), zoom: v.zoom, bearing: v.bearing, tilt: v.tilt))));
       }
+      _drawDone(ctl);
+      stepSeen?.call(p, _pace.ms);
       await Future.wait(work);
     } catch (_) { /* the map is closing */ } finally { _busy = false; }
     if (last && _g.done) {
@@ -377,28 +447,36 @@ class _BaseMapState extends State<BaseMap> {
   Future<void> _scene() async {
     final v = ++ver;
     final m = widget.bridge.scene.value;
-    final (mk, ls, _) = await buildScene(m);
+    final (mk, ls0, _) = await buildScene(m);
     if (!mounted || v != ver) return;
-    // update 580: the route lines are kept when they did not change (only the car moved), so the map does not redraw them every second
-    final key = jsonEncode([m['lines'], m['grey'], m['dots']]);
-    final same = key == _lineKey;
-    _lineKey = key;
     Marker? next;
     for (final x in mk) { if (x.markerId.value == 'car') { next = x; break; } }
+    // jrk3: the page's own "already driven" line (it ends at the car) is left out; it is drawn here, growing with the car
+    final cp = next?.position;
+    final ls = cp == null ? ls0 : ls0.where((l) => !(l.polylineId.value.startsWith('g') && metres(l.points.last.latitude, l.points.last.longitude, cp.latitude, cp.longitude) < 60)).toSet();
+    // update 580: the route lines are kept when they did not change (only the car moved)
+    final same = ls.length == lines.length && ls.containsAll(lines);
     final was = _car;
     if (next == null) {   // no car on this map
-      _car = null; _g.clear(); _ours = false; _glide?.cancel(); _glide = null;
+      _labelT?.cancel(); _car = null; _g.clear(); _g.setRoad(null); _dropDone(); _ours = false; _glide?.cancel(); _glide = null;
       setState(() { markers = mk; if (!same) lines = ls; });
       return;
     }
-    final to = next.position, glide = was != null && _g.has && Glide.metres(was.position.latitude, was.position.longitude, to.latitude, to.longitude) < Glide.jump;
+    final to = next.position, glide = was != null && _g.has && metres(was.position.latitude, was.position.longitude, to.latitude, to.longitude) < Glide.jump;
     final car = glide ? next.copyWith(positionParam: was.position) : next;
-    final rest = mk.where((x) => x.markerId != car.markerId).toSet();
-    final oldRest = markers.where((x) => x.markerId != car.markerId).toSet();
+    final rest = mk.where((x) => x.markerId.value != 'car').toSet();
+    final oldRest = markers.where((x) => x.markerId.value != 'car').toSet();
     // only the car moved: the screen is not rebuilt at all
     final still = glide && same && was.copyWith(positionParam: to) == next && rest.length == oldRest.length && rest.containsAll(oldRest);
-    if (!still) { _car = car; setState(() { markers = {...rest, car}; if (!same) lines = ls; }); }
-    if (_g.aim(to.latitude, to.longitude)) _run();
+    _labelT?.cancel();
+    void draw() { if (!mounted) return; final now = _car; setState(() { markers = {...rest, glide && now != null ? car.copyWith(positionParam: now.position) : car}; if (!same) lines = ls; }); if (!glide) _car = car; else if (now != null) _car = car.copyWith(positionParam: now.position); }
+    if (!still) {
+      // the page takes the turn arrow off and puts it back a second later on every refresh: wait for it instead of blinking
+      if (glide && same && rest.length < oldRest.length && oldRest.containsAll(rest) && oldRest.difference(rest).every((x) => x.zIndex == 4.0)) { _labelT = Timer(const Duration(milliseconds: 1600), draw); } else { draw(); }
+    }
+    final rd = _g.road; _road(ls); if (!identical(rd, _g.road)) _dropDone();
+    if (!glide) { _g.clear(); if (_g.aim(to.latitude, to.longitude)) _run(); }
+    else if (!_live && _g.aim(to.latitude, to.longitude)) _run();
   }
 
   Future<void> _cmd(Map<String, dynamic> m) async {
@@ -412,7 +490,9 @@ class _BaseMapState extends State<BaseMap> {
       if (m['bearing'] != null) {
         if (_hand) return;   // the rider is looking around on the map
         final zoom = z > 0 ? z : pos.zoom, turn = GBridge._num(m['bearing'], 0), tilt = GBridge._num(m['tilt'], 0).clamp(0, 45).toDouble();
-        if (_g.aim(t.latitude, t.longitude, bearing: turn, zoom: zoom, tilt: tilt)) {
+        final live = _live && _g.has;   // the place comes from the phone's GPS; the page only says how to look at it
+        if (live) _g.view(bearing: turn, zoom: zoom, tilt: tilt);
+        if (live || _g.aim(t.latitude, t.longitude, bearing: turn, zoom: zoom, tilt: tilt)) {
           if (!_g.follow) _g.start(View3(pos.target.latitude, pos.target.longitude, pos.zoom, pos.bearing, pos.tilt));
           _run();
         }
@@ -458,7 +538,7 @@ class _BaseMapState extends State<BaseMap> {
         markers: markers,
         polylines: lines,
         onMapCreated: (ctl) {
-          c = ctl;
+          c = ctl; _doneOn = false; _doneS = 0;
           final p = pending;
           pending = null;
           if (p != null) _cmd(p);
