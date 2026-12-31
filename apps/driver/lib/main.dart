@@ -17,10 +17,9 @@ import 'bio.dart';
 import 'gmap.dart';
 import 'push.dart';
 import 'ntrip.dart';
-
+import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 /// update v222 (owner, 31 Dec 2026: "make 2.2.2"): the menu shows the build too, e.g. "App 2.2.2 (199)", so everyone sees which app a phone has
 const _buildNo = String.fromEnvironment('BUILD_NO');
-import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 
 // The same app shell builds ZarDrive and the Zarrasha rides beta apps: values come from --dart-define at build time.
 const String startUrl = String.fromEnvironment('START_URL', defaultValue: 'https://zardrive.zarrasha.com/driver');
