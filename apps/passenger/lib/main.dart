@@ -19,6 +19,10 @@ import 'gmap.dart';
 import 'push.dart';
 import 'ctrip.dart';
 
+/// update c048 (owner, 31 Dec 2026: "similar customer app"): the Menu shows the app version and build, e.g. "App 0.4.8 (3203)"
+const _appVer = String.fromEnvironment('APP_VER');
+const _buildNo = String.fromEnvironment('BUILD_NO');
+
 // The same app shell builds ZarDrive and the Zarrasha rides beta apps: values come from --dart-define at build time.
 const String _startDef = String.fromEnvironment('START_URL', defaultValue: 'https://zardrive.zarrasha.com/app');
 const String _hostDef = String.fromEnvironment('OUR_HOST', defaultValue: 'zardrive.zarrasha.com');
@@ -277,7 +281,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   Future<void> _start() async {
     try {
       final ua = await web.getUserAgent();
-      await web.setUserAgent('${ua ?? ''}${gmapOn ? ' ZRGMap/2' : ''} ZarRideApp/1 ZRDrvOpen/1'.trim());   // update dop1: the page may use zarridedriver://open
+      await web.setUserAgent('${ua ?? ''}${gmapOn ? ' ZRGMap/2' : ''} ZarRideApp/1 ZRDrvOpen/1${_appVer.isEmpty ? '' : ' ZRAppVer/$_appVer${_buildNo.isEmpty ? '' : '+$_buildNo'}'}'.trim());   // update c048: version and build for the Menu   // update dop1: the page may use zarridedriver://open
     } catch (_) {}
     Uri first = Uri.parse(startUrl);
     try {

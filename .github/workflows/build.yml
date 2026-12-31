@@ -145,7 +145,8 @@ jobs:
           elif [ "$SB" = 1 ]; then
             echo "Shorebird release (${{ matrix.sb }})"
             BN=${{ github.run_number }}; [ "${{ matrix.tag }}" = one-live ] && BN=$((3000 + ${{ github.run_number }}))   # update 656: above the older plain APKs, so it installs as an update
-            shorebird release android --artifact apk --target-platform android-arm,android-arm64 --build-number=$BN ${{ matrix.defines }} --dart-define=BUILD_NO=$BN --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }}
+            VN=$(echo "${{ matrix.defines }}" | grep -o 'build-name=[^ ]*' | cut -d= -f2); [ -z "$VN" ] && VN=$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)   # update c048: the app's version name for its menu
+            shorebird release android --artifact apk --target-platform android-arm,android-arm64 --build-number=$BN ${{ matrix.defines }} --dart-define=BUILD_NO=$BN --dart-define=APP_VER=$VN --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }}
             mkdir -p build/app/outputs/flutter-apk
             A=$(ls build/app/outputs/flutter-apk/app-release.apk build/app/outputs/apk/release/app-release.apk 2>/dev/null | head -1)
             echo "Shorebird APK: $A"; ls -la build/app/outputs/flutter-apk/ || true
