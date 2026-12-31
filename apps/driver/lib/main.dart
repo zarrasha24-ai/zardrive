@@ -17,6 +17,9 @@ import 'bio.dart';
 import 'gmap.dart';
 import 'push.dart';
 import 'ntrip.dart';
+
+/// update v222 (owner, 31 Dec 2026: "make 2.2.2"): the menu shows the build too, e.g. "App 2.2.2 (199)", so everyone sees which app a phone has
+const _buildNo = String.fromEnvironment('BUILD_NO');
 import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 
 // The same app shell builds ZarDrive and the Zarrasha rides beta apps: values come from --dart-define at build time.
@@ -340,7 +343,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (!foodApp) return;
     final st = await _nat('status'), dev = await _nat('device');
     // battery saver flag for every screen (the ZarRide trip map follows less often below 20 % battery)
-    await _toPage('window.zrHasFix = true; window.zrSaver = ${st['saver'] == true}; window.zrNatSet && window.zrNatSet(${jsonEncode({'st': st, 'dev': dev, 'ver': st['version'] ?? ''})})');
+    await _toPage('window.zrHasFix = true; window.zrSaver = ${st['saver'] == true}; window.zrNatSet && window.zrNatSet(${jsonEncode({'st': st, 'dev': dev, 'ver': '${st['version'] ?? ''}${_buildNo.isEmpty ? '' : ' ($_buildNo)'}'})})');
     _pushInfo();
   }
   // ---- Shorebird (owner, 3 Dec 2026: "check why Shorebird is not pushing the update"): the rider app keeps running for duty, so a downloaded
