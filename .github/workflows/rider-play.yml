@@ -77,7 +77,7 @@ jobs:
             --dart-define=START_URL=https://admin.zarrasha.com/rider/?app=native --dart-define=OUR_HOST=admin.zarrasha.com --dart-define="APP_TITLE=ZarRide Driver App" \
             --dart-define=BRAND_COLOR=4291367698 --dart-define=FB_SENDER=1019886909408 --dart-define=FB_PROJECT=zarrasha-a6e5c \
             --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=1:1019886909408:android:d8c804fa57fd34d9015d85
-          cp build/app/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/ZarRide-Driver-App-Play-2.2.0-$BN.aab"
+          cp build/app/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/ZarRide-Driver-App-Play-2.2.2-$BN.aab"
           echo "BN=$BN" >> "$GITHUB_ENV"
       - name: Check the bundle (package, version, permissions, signer)
         run: |
