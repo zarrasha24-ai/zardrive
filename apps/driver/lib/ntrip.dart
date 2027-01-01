@@ -111,7 +111,7 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
   StreamSubscription<Map<Object?, Object?>>? _gpsSub;
   LatLng? _live; int _liveAt = 0, _lookAt = 0;   // newest reading straight from the phone
   double _course = 0;
-  Road? _line;
+  Road? _way;   // the road line, measured
   static int _ms() => DateTime.now().millisecondsSinceEpoch;
   LatLng? get _here => _live != null && _ms() - _liveAt < 10000 ? _live : widget.pos.value ?? _live;
   List<LatLng> _road = const [];
@@ -192,7 +192,7 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
     _lookAt = now;
     final goal = st == 'started' ? _ll('to_lat', 'to_lng') : _ll('from_lat', 'from_lng');
     final left = goal == null ? 9999.0 : _dist(me, goal);
-    final l = _line;
+    final l = _way;
     if (l != null && left > 150 && (st == 'started' || st == 'accepted') && _cam.lost(l.near(me.latitude, me.longitude).$2)) { _cam.routed(); _roadKey = ''; _routeSoon(); }
     if (!_cam.follow(st)) return;
     final (z, tilt) = _cam.look(left, st != 'started');
@@ -242,7 +242,7 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
       final r = await api.call('POST', '/route', {'from_lat': start.latitude, 'from_lng': start.longitude, 'to_lat': goal.latitude, 'to_lng': goal.longitude}) as Map;
       if (!mounted || _roadKey != k) return;
       _road = decodeLine('${r['geometry'] ?? ''}');
-      _line = _road.length > 1 ? Road([for (final p in _road) (p.latitude, p.longitude)]) : null;
+      _way = _road.length > 1 ? Road([for (final p in _road) (p.latitude, p.longitude)]) : null;
       _draw();
     } catch (_) { _roadKey = ''; }
     _fit(k);

@@ -14,7 +14,7 @@ class FakeMaps with MockPlatformInterfaceMixin implements GoogleMapsFlutterPlatf
   final clock = Stopwatch()..start();
   void _marks(Iterable<Marker> l) { for (final m in l) { if (m.markerId.value == 'car') cars.add((clock.elapsedMilliseconds, m.position)); } }
   @override
-  Widget buildViewWithConfiguration(int creationId, PlatformViewCreatedCallback cb, {required MapWidgetConfiguration widgetConfiguration, MapConfiguration mapConfiguration = const MapConfiguration(), MapObjects mapObjects = const MapObjects()}) {
+  Widget buildViewWithConfiguration(int creationId, void Function(int) cb, {required MapWidgetConfiguration widgetConfiguration, MapConfiguration mapConfiguration = const MapConfiguration(), MapObjects mapObjects = const MapObjects()}) {
     if (first == null) { first = widgetConfiguration.initialCameraPosition.target; scheduleMicrotask(() => cb(creationId)); }
     return const ColoredBox(color: Color(0xFFDCE3EA), child: SizedBox.expand());
   }
