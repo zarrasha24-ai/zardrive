@@ -13,6 +13,8 @@ if [ -s "$T/Zarrasha-Rider-Flutter.apk" ] && [ -n "$AAPT" ]; then
 fi
 # Play bundles made as Shorebird releases are named ZarRide-Driver-App-Play-<name>-<code>.aab
 P=$(gh api repos/$R/releases/tags/rider-play -q '.assets[].name' 2>/dev/null | sed -n 's/^ZarRide-Driver-App-Play-\(.*\)-\([0-9]*\)\.aab$/\1+\2/p' | sort -t+ -k2 -n | tail -1)
+# update ntm1: the 31 Dec bundle's file says 2.2.0-5068 but the app in it is 2.2.2
+[ "$P" = "2.2.0+5068" ] && P="2.2.2+5068"
 [ -n "$P" ] && echo "$P"
 # update 836o (owner, 14 Dec 2026: "higher version"): riders still on the 13 Dec app (2.1.0, build 149) keep getting silent updates
 # until they install 2.2.0

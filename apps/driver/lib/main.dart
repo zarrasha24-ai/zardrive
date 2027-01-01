@@ -121,7 +121,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     String? sent;
     Future<void> back(String act, [Object? data]) async { sent = act; await _toPage('window.zrNTrip && zrNTrip(${jsonEncode(act)}, ${jsonEncode(data)})'); }
     try {
-      await Navigator.of(context).push(PageRouteBuilder(transitionDuration: Duration.zero, reverseTransitionDuration: Duration.zero, pageBuilder: (_, __, ___) => NTripScreen(start: j, toPage: back, pos: _nPosV, attn: _nAttnV, queue: (q) => _toPage('window.zrNTripQ && zrNTripQ(${jsonEncode(q)})'), perf: (k, ms, x) => _toPage('window.zrNTripPerf && zrNTripPerf(${jsonEncode(k)}, $ms, ${jsonEncode(x)})'))));
+      await Navigator.of(context).push(PageRouteBuilder(transitionDuration: Duration.zero, reverseTransitionDuration: Duration.zero, pageBuilder: (_, __, ___) => NTripScreen(start: j, toPage: back, pos: _nPosV, gps: bridge?.gps.stream, attn: _nAttnV, queue: (q) => _toPage('window.zrNTripQ && zrNTripQ(${jsonEncode(q)})'), perf: (k, ms, x) => _toPage('window.zrNTripPerf && zrNTripPerf(${jsonEncode(k)}, $ms, ${jsonEncode(x)})'))));
     } finally { _nOpen = false; if (sent == null) await _toPage("window.zrNTrip && zrNTrip('web', null)"); }
   }
   final bio = BioLock(); // fingerprint / face unlock
