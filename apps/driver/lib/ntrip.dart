@@ -11,6 +11,10 @@ import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'glide.dart' show Road;
+import 'gmap.dart';
+import 'tripcam.dart';
+
 const _red = Color(0xFFCC021B), _good = Color(0xFF1F7A4D), _ink = Color(0xFF101828), _soft = Color(0xFF667085), _line = Color(0xFFE3E6E9);
 const _quick = ['I Have Arrived', 'Running 2 Min Late', 'Please Come to the Main Road'];   // DQ2 in driver.js
 const _cancelWhy = ['Customer Asked Me To Cancel', 'Customer Not Answering The Phone', 'Customer Did Not Come', 'Vehicle Problem', 'Pick-Up Is Too Far', 'Other Reason'];
@@ -75,13 +79,14 @@ List<LatLng> decodeLine(String s) {
 /// Opened by the page with {cmd:'ntrip', base, tok, trip, nav:{from,to}}; [toPage] runs window.zrNTrip(...) in the page.
 class NTripScreen extends StatefulWidget {
   static void testMode() => _NTripState.noMap = true;
-  const NTripScreen({super.key, required this.start, required this.toPage, required this.pos, this.perf, this.attn, this.queue});
+  const NTripScreen({super.key, required this.start, required this.toPage, required this.pos, this.gps, this.perf, this.attn, this.queue});
   final ValueNotifier<Map<String, dynamic>>? attn;   // from the page: alert (food order / offer ringing), fake (fake location), close (safety check)
   final void Function(Map<String, dynamic> step)? queue;   // no internet: the page keeps the step and sends it when the connection is back
   final void Function(String k, int ms, String x)? perf;
   final Map<String, dynamic> start;
   final Future<void> Function(String act, [Object? data]) toPage;
   final ValueNotifier<LatLng?> pos;   // the page passes on every location it sends to the server
+  final Stream<Map<Object?, Object?>>? gps;   // update ntm1: the phone's own GPS, once a second, straight to the map
   @override
   State<NTripScreen> createState() => _NTripState();
 }
@@ -99,7 +104,16 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
   bool queued = false;   // a step is waiting on the phone for the internet
   static const _ord = {'accepted': 0, 'arrived': 1, 'started': 2, 'completed': 3};
   Timer? _poll;
-  GoogleMapController? _map;
+  // update ntm1 (owner, 1 Jan 2027: "go smooth trip"): the same smooth map as turn-by-turn. The car runs along the road, the map follows it,
+  // and a new place does not redraw this screen (before: a pin that jumped every 3 seconds on a map that stood still).
+  late final GBridge _map = GBridge(null, () => context);
+  final TripCam _cam = TripCam(_ms);
+  StreamSubscription<Map<Object?, Object?>>? _gpsSub;
+  LatLng? _live; int _liveAt = 0, _lookAt = 0;   // newest reading straight from the phone
+  double _course = 0;
+  Road? _way;   // the road line, measured
+  static int _ms() => DateTime.now().millisecondsSinceEpoch;
+  LatLng? get _here => _live != null && _ms() - _liveAt < 10000 ? _live : widget.pos.value ?? _live;
   List<LatLng> _road = const [];
   String _roadKey = '', _fitKey = '';
   final _code = List.generate(4, (_) => TextEditingController());
@@ -114,6 +128,8 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
     if (t['status'] == 'completed') stage = 'collect';
     if (widget.start['stage'] == 'rate') stage = 'rate';   // screen pictures only
     widget.pos.addListener(_moved);
+    _gpsSub = widget.gps?.listen(_gps);
+    _draw();
     widget.attn?.addListener(_attn);
     api.fastUrl = '${widget.start['fast'] ?? ''}';
     WidgetsBinding.instance.addObserver(this);
@@ -123,7 +139,7 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
   }
 
   @override
-  void dispose() { WidgetsBinding.instance.removeObserver(this); _poll?.cancel(); widget.pos.removeListener(_moved); widget.attn?.removeListener(_attn); api.close(); for (final c in _code) { c.dispose(); } for (final f in _codeF) { f.dispose(); } super.dispose(); }
+  void dispose() { WidgetsBinding.instance.removeObserver(this); _poll?.cancel(); _gpsSub?.cancel(); widget.pos.removeListener(_moved); widget.attn?.removeListener(_attn); api.close(); for (final c in _code) { c.dispose(); } for (final f in _codeF) { f.dispose(); } super.dispose(); }
 
   // battery: no server checks while the app is not on the screen (driver in Google Maps or phone in the pocket); ride alerts still
   // ring through the app's own notifications. Back on the screen: one check at once, then every 5 seconds again.
@@ -136,7 +152,52 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
 
   void _attn() { final a = widget.attn?.value ?? const {}; if (a['close'] != null) { _leave('web', a['close']); return; } if (mounted) setState(() {}); }
 
-  void _moved() { if (mounted) setState(() {}); _routeSoon(); }
+  // a place from the page (every 3 seconds): only needed when the phone's own readings do not come
+  void _moved() {
+    if (!mounted) return;
+    if (_ms() - _liveAt > 3500) { _draw(); _look(); }
+    _routeSoon();
+  }
+
+  void _gps(Map<Object?, Object?> m) {
+    final la = nn(m['lat']).toDouble(), lo = nn(m['lng']).toDouble();
+    if (!mounted || la == 0 || lo == 0 || m['mock'] == true || nn(m['acc'] ?? 999) > 60) return;
+    final first = _here == null;
+    _live = LatLng(la, lo); _liveAt = _ms();
+    final v = nn(m['spd']).toDouble(); _cam.speed(v);
+    if (m['brg'] != null && v > 2) _course = nn(m['brg']).toDouble();
+    if (first) { _draw(); _routeSoon(); }
+    _map.gps.add(m);
+    _look();
+  }
+
+  /** The stops, the road and the car. The map itself leaves out what did not change. */
+  void _draw() {
+    final f = _ll('from_lat', 'from_lng'), to = _ll('to_lat', 'to_lng'), me = _here;
+    final veh = '${t['vehicle'] ?? ''}'.isNotEmpty ? '${t['vehicle']}' : '${t['category'] ?? t['service'] ?? ''}';
+    _map.scene.value = {
+      'pins': [
+        if (f != null) {'lat': f.latitude, 'lng': f.longitude, 'kind': 'from'},
+        if (to != null) {'lat': to.latitude, 'lng': to.longitude, 'kind': 'to'},
+        if (me != null) {'lat': me.latitude, 'lng': me.longitude, 'kind': RegExp('bike|parcel', caseSensitive: false).hasMatch(veh) ? 'bike' : 'car'},
+      ],
+      'lines': [if (_road.length > 1) [for (final p in _road) [p.latitude, p.longitude]]],
+    };
+  }
+
+  /** Once a second: the map follows the car; a new road when the driver took another way. */
+  void _look() {
+    final me = _here, now = _ms(), st = '${t['status']}';
+    if (me == null || stage != 'trip' || now - _lookAt < 800) return;
+    _lookAt = now;
+    final goal = st == 'started' ? _ll('to_lat', 'to_lng') : _ll('from_lat', 'from_lng');
+    final left = goal == null ? 9999.0 : _dist(me, goal);
+    final l = _way;
+    if (l != null && left > 150 && (st == 'started' || st == 'accepted') && _cam.lost(l.near(me.latitude, me.longitude).$2)) { _cam.routed(); _roadKey = ''; _routeSoon(); }
+    if (!_cam.follow(st)) return;
+    final (z, tilt) = _cam.look(left, st != 'started');
+    _map.onMessage(jsonEncode({'cmd': 'camera', 'lat': me.latitude, 'lng': me.longitude, 'zoom': z, 'bearing': _course == 0 ? 0.01 : _course, 'tilt': tilt}));
+  }
 
   // the trip from the server every 5 seconds (the web screen asked every 6); a step being saved is never overwritten
   Future<void> _refresh() async {
@@ -156,7 +217,9 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
       if (queued && (_ord[v['status']] ?? 0) < (_ord[t['status']] ?? 0)) return;   // the saved step is not on the server yet
       if (queued) queued = false;
       if (stage == 'trip' && v['status'] == 'completed') stage = 'collect';
+      final st0 = t['status'];
       setState(() => t = v);
+      if (st0 != v['status']) _draw();
       _routeSoon();
     } catch (_) { /* keep the screen; next check in 5 s */ }
   }
@@ -166,18 +229,21 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
 
   // the road to the next stop, like the web screen: to the pick-up, then (arrived or started) pick-up → drop-off
   Future<void> _routeSoon() async {
-    final from = _ll('from_lat', 'from_lng'), to = _ll('to_lat', 'to_lng'), me = widget.pos.value;
-    final atPick = t['status'] == 'arrived' || (t['status'] == 'accepted' && me != null && from != null && _dist(me, from) < 150);
+    final from = _ll('from_lat', 'from_lng'), to = _ll('to_lat', 'to_lng'), me = _here;
+    // update ntm1: once the road to the pick-up is drawn it stays until the driver has arrived
+    final atPick = t['status'] == 'arrived' || (t['status'] == 'accepted' && _roadKey != '${t['id']}:accepted:' && _fitKey != '${t['id']}:accepted:' && me != null && from != null && _dist(me, from) < 150);
     final goal = t['status'] == 'started' || atPick ? to : from;
     final start = atPick ? from : me;
     if (goal == null || start == null) return;
     final k = '${t['id']}:${t['status']}:${atPick ? 'p' : ''}';
     if (k == _roadKey) return;
-    _roadKey = k;
+    _roadKey = k; _cam.routed();
     try {
       final r = await api.call('POST', '/route', {'from_lat': start.latitude, 'from_lng': start.longitude, 'to_lat': goal.latitude, 'to_lng': goal.longitude}) as Map;
       if (!mounted || _roadKey != k) return;
-      setState(() => _road = decodeLine('${r['geometry'] ?? ''}'));
+      _road = decodeLine('${r['geometry'] ?? ''}');
+      _way = _road.length > 1 ? Road([for (final p in _road) (p.latitude, p.longitude)]) : null;
+      _draw();
     } catch (_) { _roadKey = ''; }
     _fit(k);
   }
@@ -185,23 +251,24 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
   double _dist(LatLng a, LatLng b) { const r = 6371000.0; final dl = (b.latitude - a.latitude) * 0.0174533, dn = (b.longitude - a.longitude) * 0.0174533; final x = dn * math.cos((a.latitude + b.latitude) / 2 * 0.0174533); return r * math.sqrt(dl * dl + x * x); }
 
   void _fit(String k) {
-    if (_map == null || _fitKey == k) return;
-    final pts = <LatLng>[..._road, if (_ll('from_lat', 'from_lng') != null) _ll('from_lat', 'from_lng')!, if (_ll('to_lat', 'to_lng') != null) _ll('to_lat', 'to_lng')!, if (widget.pos.value != null) widget.pos.value!];
-    if (pts.isEmpty) return;
-    _fitKey = k;
-    double s = pts.first.latitude, n = s, w = pts.first.longitude, e = w;
-    for (final p in pts) { if (p.latitude < s) s = p.latitude; if (p.latitude > n) n = p.latitude; if (p.longitude < w) w = p.longitude; if (p.longitude > e) e = p.longitude; }
-    if (n - s < 0.002) { n += 0.001; s -= 0.001; } if (e - w < 0.002) { e += 0.001; w -= 0.001; }
-    _map!.animateCamera(CameraUpdate.newLatLngBounds(LatLngBounds(southwest: LatLng(s, w), northeast: LatLng(n, e)), 48));
+    if (_fitKey == k) return;
+    _fitKey = k; _whole();
   }
 
-  int _zoomStep = 0;
+  void _whole() {
+    final f = _ll('from_lat', 'from_lng'), to = _ll('to_lat', 'to_lng'), me = _here;
+    // the road to the next stop, whole (to the pick-up: without the far-away drop-off)
+    final pts = <LatLng>[..._road, if (_road.isEmpty || t['status'] != 'started') if (f != null) f, if (_road.isEmpty || t['status'] != 'accepted') if (to != null) to, if (me != null) me];
+    if (pts.isEmpty) return;
+    _cam.newRoad();
+    _map.onMessage(jsonEncode({'cmd': 'fit', 'points': [for (final p in pts) [p.latitude, p.longitude]]}));
+  }
+
   void _zoom() {
-    _zoomStep = (_zoomStep + 1) % 3;
-    final me = widget.pos.value, goal = toPickup && t['status'] != 'arrived' ? _ll('from_lat', 'from_lng') : _ll('to_lat', 'to_lng');
-    if (_zoomStep == 1 && me != null) { _map?.animateCamera(CameraUpdate.newLatLngZoom(me, 17)); }
-    else if (_zoomStep == 2 && goal != null) { _map?.animateCamera(CameraUpdate.newLatLngZoom(goal, 17)); }
-    else { _fitKey = ''; _fit('z$_zoomStep${DateTime.now().millisecondsSinceEpoch}'); }
+    final me = _here, waiting = t['status'] == 'arrived', goal = toPickup && !waiting ? _ll('from_lat', 'from_lng') : _ll('to_lat', 'to_lng');
+    final to = switch (_cam.press(waiting)) { 1 => me, 2 => goal, _ => null };
+    if (to != null) { _map.onMessage(jsonEncode({'cmd': 'camera', 'lat': to.latitude, 'lng': to.longitude, 'zoom': 17})); _lookAt = _ms(); }
+    else { _whole(); }
   }
 
   void _toast(String m) { if (!mounted) return; ScaffoldMessenger.of(context).removeCurrentSnackBar(); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m), behavior: SnackBarBehavior.floating, margin: EdgeInsets.fromLTRB(16, 0, 16, stage == 'rate' ? 16 : 96))); }   // never over the slide button
@@ -262,15 +329,6 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
 
   Widget _steps(int st) => Row(children: List.generate(4, (i) => Expanded(child: Container(height: 4, margin: const EdgeInsets.symmetric(horizontal: 2), decoration: BoxDecoration(color: i <= st ? _red : _line, borderRadius: BorderRadius.circular(2))))));
 
-  Set<Marker> get _markers {
-    final m = <Marker>{};
-    final f = _ll('from_lat', 'from_lng'), to = _ll('to_lat', 'to_lng'), me = widget.pos.value;
-    if (f != null) m.add(Marker(markerId: const MarkerId('f'), position: f, icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen)));
-    if (to != null) m.add(Marker(markerId: const MarkerId('t'), position: to, icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed)));
-    if (me != null) m.add(Marker(markerId: const MarkerId('me'), position: me, icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueAzure), anchor: const Offset(.5, .5), zIndexInt: 3));
-    return m;
-  }
-
   Widget _tripView() {
     final st = const {'accepted': 0, 'arrived': 1, 'started': 2, 'completed': 3}[t['status']] ?? 0;
     final title = const {'accepted': 'Proceed to Pick-Up', 'arrived': 'Waiting for Customer', 'started': 'Trip in Progress'}[t['status']] ?? 'Trip';
@@ -280,15 +338,10 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
     final navU = '${(toPickup ? nav['from'] : nav['to']) ?? ''}';
     final hasCode = t['status'] == 'arrived' && (t['has_code'] == true || t['has_code'] == 1);
     final top = MediaQuery.of(context).padding.top;
+    WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _map.insets.value = EdgeInsets.only(top: top + 40); });   // the car a little below the middle: more road ahead
     return Column(children: [
       Expanded(flex: hasCode ? 3 : 4, child: Stack(children: [
-        if (noMap) Container(color: const Color(0xFFDCE3EA)) else GoogleMap(
-          initialCameraPosition: CameraPosition(target: widget.pos.value ?? _ll('from_lat', 'from_lng') ?? const LatLng(34.0151, 71.5249), zoom: 14),
-          onMapCreated: (c) { _map = c; _fitKey = ''; _fit('${t['id']}:${t['status']}'); },
-          markers: _markers,
-          polylines: {if (_road.length > 1) Polyline(polylineId: const PolylineId('r'), points: _road, color: _red, width: 6)},
-          myLocationButtonEnabled: false, zoomControlsEnabled: false, mapToolbarEnabled: false, compassEnabled: false, padding: EdgeInsets.only(top: top),
-        ),
+        if (noMap) Container(color: const Color(0xFFDCE3EA)) else BaseMap(bridge: _map, start: CameraPosition(target: _here ?? _ll('from_lat', 'from_lng') ?? const LatLng(34.0151, 71.5249), zoom: 15)),
         Positioned(right: 12, bottom: 12, child: Material(color: Colors.white, shape: const CircleBorder(), elevation: 3, child: IconButton(tooltip: 'Zoom: me, next stop or whole trip', icon: const Icon(Icons.fullscreen), onPressed: _zoom))),
         Positioned(left: 10, right: 10, top: top + 8, child: Column(children: [
           if (widget.attn?.value['fake'] == 1) _banner('Fake Location Is On', 'Your phone is using a fake-location app, so your location is not shared and you will not get requests. Turn it off in Settings › Developer Options › Select Mock Location App › No App.'),

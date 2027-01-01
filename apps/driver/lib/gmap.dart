@@ -21,7 +21,7 @@ const Color _ink = Color(0xFF111418);
 
 class GBridge {
   GBridge(this.web, this.context);
-  final WebViewController web;
+  final WebViewController? web;   // update ntm1: null = a map without a page (the app's own trip screen)
   final BuildContext Function() context;
   final _addr = StreamController<Map<String, dynamic>>.broadcast();
   final _updates = StreamController<Map<String, dynamic>>.broadcast();
@@ -90,7 +90,7 @@ class GBridge {
 
   Future<void> _js(String code) async {
     try {
-      await web.runJavaScript(code);
+      await web?.runJavaScript(code);
     } catch (_) {}
   }
 
@@ -296,8 +296,9 @@ class RenderHitFilter extends RenderProxyBox {
 
 /// Google's map under the whole app: draws what the page asks for and tells the page where the map was moved to.
 class BaseMap extends StatefulWidget {
-  const BaseMap({super.key, required this.bridge});
+  const BaseMap({super.key, required this.bridge, this.start});
   final GBridge bridge;
+  final CameraPosition? start;   // update ntm1: where the map opens
   @override
   State<BaseMap> createState() => BaseMapState();
 }
@@ -306,7 +307,7 @@ class BaseMapState extends State<BaseMap> {
   GoogleMapController? c;
   Set<Marker> markers = {};
   Set<Polyline> lines = {};
-  CameraPosition pos = const CameraPosition(target: LatLng(34.0086, 71.5249), zoom: 15);
+  late CameraPosition pos = widget.start ?? const CameraPosition(target: LatLng(34.0086, 71.5249), zoom: 15);
   Map<String, dynamic>? pending;
   StreamSubscription<Map<String, dynamic>>? sub;
   int ver = 0;
