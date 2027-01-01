@@ -49,16 +49,17 @@ void main() {
     await slide(t);
     expect(s.status, 'arrived'); expect(find.text('Waiting for Customer'), findsOneWidget);
     expect(find.text('Ask the Customer for the 4-Digit Start Code'), findsOneWidget);
-    // no code → asks for it, nothing sent
-    await slide(t);
-    expect(s.calls.where((c) => c.startsWith('POST /trips/77/started')).length, 0);
-    // wrong code → refused, screen stays, slide works again
-    for (var i = 0; i < 4; i++) { await t.enterText(find.byType(TextField).at(i), '1'); }
-    await slide(t);
-    expect(find.text('Wrong Start Code'), findsOneWidget); expect(s.status, 'arrived'); expect(find.text('Slide to Start Trip'), findsOneWidget);
-    // right code
-    final code = '4827'; for (var i = 0; i < 4; i++) { await t.enterText(find.byType(TextField).at(i), code[i]); }
-    await slide(t);
+    // update otp1: no slide here; 3 digits do nothing, the 4th one sends the code by itself
+    expect(find.byType(SlideToConfirm), findsNothing); expect(find.text('The Trip Starts Automatically After the 4th Digit'), findsOneWidget);
+    int sent() => s.calls.where((c) => c.startsWith('POST /trips/77/started')).length;
+    await t.enterText(find.byType(TextField), '111'); await t.pump(); expect(sent(), 0);
+    // wrong code → refused, boxes empty and ready for the next try, never shown as started
+    await t.enterText(find.byType(TextField), '1111'); await t.pump(); expect(find.text('Trip in Progress'), findsNothing); await t.pump(); await t.pump();
+    expect(sent(), 1); expect(find.text('Wrong Start Code'), findsOneWidget); expect(s.status, 'arrived');
+    final field = t.widget<TextField>(find.byType(TextField)); expect(field.controller!.text, ''); expect(field.focusNode!.hasFocus, true);
+    // letters and a fifth digit are left out; right code → started by itself, sent once
+    await t.enterText(find.byType(TextField), '48a27'); await t.pump(); await t.pump(); await t.pump();
+    expect(sent(), 2);
     expect(s.status, 'started'); expect(find.text('Trip in Progress'), findsOneWidget);
     expect(s.calls.any((c) => c.contains('start_code: 4827')), true);
     await slide(t);
@@ -84,10 +85,9 @@ void main() {
     await t.pump(const Duration(seconds: 6));   // a check from the server (still "accepted") must not move the screen back
     expect(find.text('Waiting for Customer'), findsOneWidget);
     s.offline = false; s.status = 'arrived';
-    for (var i = 0; i < 4; i++) { await t.enterText(find.byType(TextField).at(i), '4827'[i]); }
-    s.offline = true; await slide(t);
-    expect(find.textContaining('Starting This Trip Needs the Internet'), findsOneWidget); expect(find.text('Waiting for Customer'), findsOneWidget);
-    s.offline = false; await slide(t); expect(s.status, 'started');
+    s.offline = true; await t.enterText(find.byType(TextField), '4827'); await t.pump(); await t.pump(); await t.pump();
+    expect(find.textContaining('The Code Is Kept'), findsOneWidget); expect(find.text('Waiting for Customer'), findsOneWidget);
+    s.offline = false; await t.ensureVisible(find.text('Try Again')); await t.pump(); await t.tap(find.text('Try Again')); await t.pump(); await t.pump(); await t.pump(); expect(s.status, 'started');
     s.offline = true; await slide(t);
     expect(q.last['to'], 'completed'); expect(find.text('Collect Cash'), findsOneWidget); expect(find.text('Worked Out When Online'), findsOneWidget);
     print('DRIVER OFFLINE OK · saved steps: $q');

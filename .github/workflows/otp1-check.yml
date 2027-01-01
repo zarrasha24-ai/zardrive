@@ -1,0 +1,17 @@
+name: Check the start code box
+on: { push: { branches: [otp1-check] } }
+permissions: { contents: read }
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - working-directory: apps/driver
+        run: |
+          cp shorebird-beta.yaml shorebird.yaml
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib test
+          flutter test test/trip_flow_test.dart test/trip_stress_test.dart -r expanded
+          flutter test test/trip_drive_test.dart test/tripcam_test.dart test/glide_test.dart -r expanded

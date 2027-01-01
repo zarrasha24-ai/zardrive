@@ -60,9 +60,9 @@ void main() {
         if (find.text('Collect Cash').evaluate().isNotEmpty) { await t.pump(Duration(milliseconds: r.nextInt(3000))); if (find.text('Cash Received').evaluate().isNotEmpty) { await t.tap(find.text('Cash Received')); await t.pump(); } continue; }   // a refused Complete goes back to the trip screen
         if (find.text('Submit and Go Online').evaluate().isNotEmpty) { await t.tap(find.text('Submit and Go Online')); await t.pump(const Duration(seconds: 5)); continue; }
         final fields = find.byType(TextField);
-        if (fields.evaluate().length == 4) { final code = r.nextInt(100) < 20 ? '9999' : '1234'; for (var i = 0; i < 4; i++) { await t.enterText(fields.at(i), code[i]); } }
+        final coded = find.byType(SlideToConfirm).evaluate().isEmpty && fields.evaluate().length == 1;   // update otp1: the code box starts the trip by itself
         final sw = Stopwatch()..start();
-        await slide(t); steps++;
+        if (coded) { await t.enterText(fields, ''); await t.enterText(fields, r.nextInt(100) < 20 ? '9999' : '1234'); await t.pump(); } else { await slide(t); } steps++;
         await t.pump(Duration(milliseconds: r.nextInt(6000)));   // the driver waits 0–6 s; checks and slow answers happen meanwhile
         maxStep = max(maxStep, sw.elapsedMilliseconds);
         // the screen never shows a step behind the server unless a step is waiting on the phone
