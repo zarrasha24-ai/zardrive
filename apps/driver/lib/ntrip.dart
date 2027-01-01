@@ -116,8 +116,11 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
   LatLng? get _here => _live != null && _ms() - _liveAt < 10000 ? _live : widget.pos.value ?? _live;
   List<LatLng> _road = const [];
   String _roadKey = '', _fitKey = '';
-  final _code = List.generate(4, (_) => TextEditingController());
-  final _codeF = List.generate(4, (_) => FocusNode());
+  // update otp1 (owner, 1 Jan 2027: "start code like OTP, no swipe"): one code box; the trip starts by itself after the 4th digit
+  final _code = TextEditingController();
+  final _codeF = FocusNode();
+  String _codeMsg = ''; bool _codeBad = false, _codeRetry = false;
+  bool get _needCode => t['status'] == 'arrived' && (t['has_code'] == true || t['has_code'] == 1);
   int stars = 5; final tags = <String>{};
   num lastTip = 0;
 
@@ -139,7 +142,7 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
   }
 
   @override
-  void dispose() { WidgetsBinding.instance.removeObserver(this); _poll?.cancel(); _gpsSub?.cancel(); widget.pos.removeListener(_moved); widget.attn?.removeListener(_attn); api.close(); for (final c in _code) { c.dispose(); } for (final f in _codeF) { f.dispose(); } super.dispose(); }
+  void dispose() { WidgetsBinding.instance.removeObserver(this); _poll?.cancel(); _gpsSub?.cancel(); widget.pos.removeListener(_moved); widget.attn?.removeListener(_attn); api.close(); _code.dispose(); _codeF.dispose(); super.dispose(); }
 
   // battery: no server checks while the app is not on the screen (driver in Google Maps or phone in the pocket); ride alerts still
   // ring through the app's own notifications. Back on the screen: one check at once, then every 5 seconds again.
@@ -276,11 +279,7 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
   // ---- actions (same calls as driver.js)
   Future<void> _step(String to) async {
     final body = <String, dynamic>{};
-    if (to == 'started' && (t['has_code'] == true || t['has_code'] == 1)) {
-      final sc = _code.map((c) => c.text).join();
-      if (sc.length < 4) { setState(() => tries++); _toast('Please Enter the 4-Digit Code From the Customer'); _codeF[sc.length.clamp(0, 3)].requestFocus(); return; }   // the slide springs back
-      body['start_code'] = sc;
-    }
+    if (to == 'started' && (t['has_code'] == true || t['has_code'] == 1)) return _startWithCode();
     final was = Map<String, dynamic>.from(t);
     // shows at once (as trs2 does on the web screen); goes back if the server refuses
     setState(() { stepSaving = true; t = {...t, 'status': to}; if (to == 'completed') stage = 'collect'; });
@@ -301,6 +300,53 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
       _toast(e.toString());
     } finally { if (mounted) setState(() => stepSaving = false); _routeSoon(); }
   }
+
+  /** update otp1: runs as soon as the 4th digit is in. The next screen comes only when the server has accepted the code. */
+  Future<void> _startWithCode() async {
+    final sc = _code.text;
+    if (stepSaving || !_needCode) return;
+    if (sc.length < 4) { _codeF.requestFocus(); return; }
+    setState(() { stepSaving = true; _codeBad = _codeRetry = false; _codeMsg = 'Checking the Code…'; });
+    final id = t['id'], sw = Stopwatch()..start();
+    void started(Map v) { HapticFeedback.mediumImpact(); _codeF.unfocus(); _code.clear(); setState(() { t = Map<String, dynamic>.from(v); _codeMsg = ''; }); }
+    try {
+      final v = await api.call('POST', '/trips/$id/started', {'start_code': sc});
+      widget.perf?.call('step', sw.elapsedMilliseconds, 'started');
+      if (mounted) started(v is Map ? v : {...t, 'status': 'started'});
+    } catch (e) {
+      // the answer can get lost although the trip has started: look once
+      try { final now = await api.call('GET', '/trips/$id') as Map; if (now['status'] == 'started') { if (mounted) started(now); return; } } catch (_) {}
+      if (!mounted) return;
+      HapticFeedback.heavyImpact();
+      if (e is NErr && e.status >= 400 && e.status < 500) { _code.clear(); setState(() { _codeBad = true; _codeMsg = e.toString(); }); if (e.status == 429) { _codeF.unfocus(); } else { _codeF.requestFocus(); } }
+      else { setState(() { _codeBad = _codeRetry = true; _codeMsg = 'No Answer From the Server. The Code Is Kept. Please Tap Try Again.'; }); }
+    } finally { if (mounted) setState(() => stepSaving = false); _routeSoon(); }
+  }
+
+  Widget _codeBox() => Container(margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFF1E2328), borderRadius: BorderRadius.circular(14)), child: Column(children: [
+        const Text("Ask the Customer for the 4-Digit Start Code", style: TextStyle(color: Color(0xFFC9CED3), fontSize: 13)),
+        const SizedBox(height: 8),
+        SizedBox(width: 272, height: 60, child: Stack(children: [
+          ListenableBuilder(listenable: Listenable.merge([_code, _codeF]), builder: (_, __) => Row(children: List.generate(4, (i) {
+            final v = _code.text, on = _codeF.hasFocus && i == v.length.clamp(0, 3);
+            return Expanded(child: Container(margin: const EdgeInsets.symmetric(horizontal: 5), alignment: Alignment.center,
+                decoration: BoxDecoration(color: const Color(0xFF2E353C), borderRadius: BorderRadius.circular(10), border: Border.all(width: 2, color: _codeBad ? const Color(0xFFFF8A80) : on ? Colors.white : const Color(0xFF2E353C))),
+                child: Text(i < v.length ? v[i] : '', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white))));
+          }))),
+          // one real text field over the four boxes: a tap anywhere opens the number keys, fast typing and Back work, a copied code can be pasted
+          Positioned.fill(child: TextField(
+            controller: _code, focusNode: _codeF, keyboardType: TextInputType.number, textInputAction: TextInputAction.done, maxLength: 4, showCursor: false, autocorrect: false, enableSuggestions: false,
+            scrollPadding: const EdgeInsets.fromLTRB(20, 40, 20, 70), style: const TextStyle(color: Colors.transparent, fontSize: 26), maxLines: null, expands: true,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly, TextInputFormatter.withFunction((was, now) => stepSaving ? was : now)],
+            decoration: const InputDecoration(counterText: '', border: InputBorder.none),
+            onChanged: (v) { if (_codeMsg.isNotEmpty && !stepSaving) setState(() { _codeMsg = ''; _codeBad = _codeRetry = false; }); if (v.length == 4) _startWithCode(); },
+            onSubmitted: (_) => _startWithCode(),
+          )),
+        ])),
+        const SizedBox(height: 8),
+        Semantics(liveRegion: true, child: Text(_codeMsg.isEmpty ? 'The Trip Starts Automatically After the 4th Digit' : _codeMsg, textAlign: TextAlign.center, style: TextStyle(color: _codeBad ? const Color(0xFFFF8A80) : const Color(0xFFC9CED3), fontSize: 13, fontWeight: _codeMsg.isEmpty ? FontWeight.w400 : FontWeight.w700))),
+        if (_codeRetry) Padding(padding: const EdgeInsets.only(top: 8), child: FilledButton(style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: _ink), onPressed: stepSaving ? null : _startWithCode, child: const Text('Try Again', style: TextStyle(fontWeight: FontWeight.w700)))),
+      ]));
 
   Future<void> _quickMsg(String q) async { try { await api.call('POST', '/trips/${t['id']}/messages', {'body': q}); _toast('Message Sent'); } catch (e) { _toast(e.toString()); } }
 
@@ -336,7 +382,7 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
     final p = Map<String, dynamic>.from((t['passenger'] ?? const {}) as Map);
     final callTo = '${(t['for_name'] != null && '${t['for_name']}'.isNotEmpty ? t['for_phone'] : p['phone']) ?? ''}';
     final navU = '${(toPickup ? nav['from'] : nav['to']) ?? ''}';
-    final hasCode = t['status'] == 'arrived' && (t['has_code'] == true || t['has_code'] == 1);
+    final hasCode = _needCode;
     final top = MediaQuery.of(context).padding.top;
     WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _map.insets.value = EdgeInsets.only(top: top + 40); });   // the car a little below the middle: more road ahead
     return Column(children: [
@@ -379,17 +425,7 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
         ])),
         if (t['num_state'] != null && t['num_state'] != 'bulk' && '${p['phone'] ?? ''}'.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Customer Number Hidden${p['masked'] != null ? ' · ${p['masked']}' : ''}. ${t['num_state'] == 'pending' ? 'Waiting for the Customer to Allow It…' : t['num_state'] == 'declined' ? 'The Customer Chose Message Only.' : 'Please Send a Message Instead.'}', style: const TextStyle(color: _soft, fontSize: 13))),
         if ('${t['note'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Note: ${t['note']}', style: const TextStyle(fontSize: 13))),
-        if (hasCode) Container(margin: const EdgeInsets.only(top: 10), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFF1E2328), borderRadius: BorderRadius.circular(14)), child: Column(children: [
-          const Text("Ask the Customer for the 4-Digit Start Code", style: TextStyle(color: Color(0xFFC9CED3), fontSize: 13)),
-          const SizedBox(height: 8),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(4, (i) => Container(width: 52, margin: const EdgeInsets.symmetric(horizontal: 5), child: TextField(
-            controller: _code[i], focusNode: _codeF[i], textAlign: TextAlign.center, keyboardType: TextInputType.number, maxLength: 1,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white),
-            decoration: InputDecoration(counterText: '', filled: true, fillColor: const Color(0xFF2E353C), border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none)),
-            onChanged: (v) { if (v.isNotEmpty && i == 3) FocusScope.of(context).unfocus(); if (v.isNotEmpty && i < 3) _codeF[i + 1].requestFocus(); if (v.isEmpty && i > 0) _codeF[i - 1].requestFocus(); },
-          )))),
-        ])),
+        if (hasCode) _codeBox(),
         const SizedBox(height: 10),
         Row(children: [const Expanded(child: Text('Agreed Fare', style: TextStyle(color: _soft))), Text(rs(t['fare']), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800))]),
         if (t['status'] != 'started') Padding(padding: const EdgeInsets.only(top: 10), child: Wrap(spacing: 8, runSpacing: 8, children: [
@@ -397,7 +433,7 @@ class _NTripState extends State<NTripScreen> with WidgetsBindingObserver {
         ])),
         if (t['status'] != 'started') Center(child: TextButton(onPressed: busy ? null : _cancel, child: const Text('Cancel Trip', style: TextStyle(color: _red, fontWeight: FontWeight.w700)))),
       ])),
-        Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), child: SlideToConfirm(key: ValueKey('${t['id']}:${t['status']}:$tries'), label: btn[1], busy: stepSaving, onDone: () => _step(btn[0]))),
+        if (!hasCode) Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 12), child: SlideToConfirm(key: ValueKey('${t['id']}:${t['status']}:$tries'), label: btn[1], busy: stepSaving, onDone: () => _step(btn[0]))),
       ]))),
     ]);
   }
