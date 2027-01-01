@@ -136,10 +136,22 @@ jobs:
             VS=""; [ "${{ matrix.tag }}" = rider-live ] && VS=$(bash "$GITHUB_WORKSPACE/apps/tools/sb-live-versions.sh" | sort -u)
             # update aps3: the main ZarRide app patch goes to both live releases on phones (patch 1 went to 3181; 3185 is the newest APK)
             [ "${{ matrix.tag }}" = one-live ] && VS="0.4.7+3185 0.4.7+3181"
+            # update ntm1: the beta app's newest version is read from its APK, because an update must carry the same build number as its release
+            if [ "${{ matrix.tag }}" = rider-beta ]; then
+              gh release download rider-beta -R "$GITHUB_REPOSITORY" -p 'Zarrasha-Rider-BETA-Flutter.apk' -D /tmp/relapk --clobber || true
+              B=$("$(ls -d $ANDROID_HOME/build-tools/*/aapt2 | sort -V | tail -1)" dump badging /tmp/relapk/Zarrasha-Rider-BETA-Flutter.apk 2>/dev/null | head -1)
+              VS=$(printf '%s' "$B" | sed -n "s/.*versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/\2+\1/p")
+            fi
             if [ -z "$VS" ]; then VS=latest; fi
             echo "Releases to patch: $(echo $VS)"
             for V in $VS; do
-              shorebird patch android --release-version=$V ${{ matrix.defines }} --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }} || { [ "$V" = latest ] && exit 1; echo "Patch for $V did not go"; }
+              # update ntm1: same settings as the release had: BUILD_NO since build 199 (Play 5067), APP_VER since build 202 (not in Play bundles)
+              X=""; C=${V#*+}
+              if [ "${{ matrix.app }}" = driver ] && [ "$V" != latest ]; then
+                if [ "$C" -ge 199 ] && [ "$C" -lt 5000 ] || [ "$C" -ge 5067 ]; then X="--dart-define=BUILD_NO=$C"; fi
+                if [ "$C" -ge 202 ] && [ "$C" -lt 5000 ]; then X="$X --dart-define=APP_VER=${V%%+*}"; fi
+              fi
+              shorebird patch android --release-version=$V $X ${{ matrix.defines }} --dart-define=GMAP=$HAS_GMAP --dart-define=FB_API_KEY=$FB_KEY --dart-define=FB_APP_ID=${{ matrix.fbapp }} || { [ "$V" = latest ] && exit 1; echo "Patch for $V did not go"; }
             done
             echo "NO_APK=1" >> "$GITHUB_ENV"
           elif [ "$SB" = 1 ]; then
