@@ -393,6 +393,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           break;
         case 'f_keep': await food.invokeMethod('keepOn', {'on': n(m['on'])}); await food.invokeMethod('follow', {'on': n(m['on'])}); break;   // update jrk3: GPS stays on during a trip (one reading a second)
           // update scr1: screen stays on during a trip
+        case 'f_carry': await food.invokeMethod('carryMode', {'sec': n(m['sec'])}); break;   // update vlt1: carrying location interval from Zarrasha
         case 'f_locmode': await food.invokeMethod('locMode', {'std': n(m['std'])}); break;   // update lmd1: car drivers send the location every 7 s
         case 'f_stopring': await food.invokeMethod('stopRing'); break;   // owner (4 Dec 2026): Skip / Accept / any tap in the app stops the phone ringing (published to live)
       }

@@ -138,6 +138,7 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 // update scr1 (owner 23 Dec 2026): during a ZarRide trip the screen stays on (the trip screen asks; off again when the trip ends)
                 "keepOn" -> { val on = (call.argument<Int>("on") ?: 0) == 1; try { if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } catch (e: Throwable) {}; res.success(null) }
+                "carryMode" -> { Store.setCarryMs(a, ((call.argument<Int>("sec") ?: 20).toLong()) * 1000L); LocationService.refresh(a); res.success(null) }   // update vlt1: carrying location interval from Zarrasha
                 "locMode" -> { Store.setLocStd(a, (call.argument<Int>("std") ?: 0) == 1); LocationService.refresh(a); res.success(null) }   // update lmd1: car = location every 7 s
                 "follow" -> { follow = (call.argument<Int>("on") ?: 0) == 1; if (follow) { lastAsk = android.os.SystemClock.elapsedRealtime(); live(true) } else live(false); res.success(null) }   // update jrk3
                 "fix" -> fix(res)   // update 836y: the phone's own GPS reading for the trip screens, with the fake-location flag

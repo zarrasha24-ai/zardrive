@@ -137,6 +137,9 @@ object Store {
     // update lmd1 (owner 23 Dec 2026): car drivers send the location every 7 s while online (bikes and food keep the battery saver)
     fun locStd(c: Context) = p(c).getBoolean("locStd", false)
     fun setLocStd(c: Context, on: Boolean) = p(c).edit().putBoolean("locStd", on).apply()
+    // update vlt1 (owner, 1 Jan 2027: "go very light"): how often a carrying rider's phone reads and sends the location, set by Zarrasha (default 20 s until the server says)
+    fun carryMs(c: Context) = p(c).getLong("carryMs", 20_000L)
+    fun setCarryMs(c: Context, ms: Long) = p(c).edit().putLong("carryMs", ms.coerceIn(10_000L, 300_000L)).apply()
 }
 
 /**
@@ -293,6 +296,7 @@ class LocationService : Service() {
 
     private val fused by lazy { LocationServices.getFusedLocationProviderClient(this) }
     private var mode: String? = null
+    private var carryWas = 0L   // update vlt1
     private var lastFix: Location? = null
     // update 765 (owner, 12 Dec 2026: battery): standing still for 3 readings while waiting (not carrying) → GPS rests ("still": normal accuracy,
     // every 2 minutes, wakes after 50 m of movement); any movement or a carried order brings the normal settings back at once.
@@ -334,13 +338,14 @@ class LocationService : Service() {
         // update 817 Sleep Mode: Online, carrying nothing, app off the screen → GPS sleeps (Wi-Fi / mobile tower location every 3 minutes, wakes after 150 m)
         val sleeping = !carrying && !std && Store.sleepOn(this) && !Store.awake(this)
         val m = if (carrying) "carry" else if (sleeping) "sleep" else if (saver) "saver" else if (std) "std" else if (stillCount >= 3) "still" else "online"
-        if (mode == m) return
-        mode = m
+        val cms = Store.carryMs(this)   // update vlt1
+        if (mode == m && (m != "carry" || cms == carryWas)) return
+        mode = m; carryWas = cms
         try { fused.removeLocationUpdates(cb) } catch (e: Exception) {}
         if (carrying) stillCount = 0
-        val every = when (m) { "std" -> 7_000L; "carry" -> 20_000L; "sleep" -> 180_000L; "saver", "still" -> 120_000L; else -> 60_000L }
+        val every = when (m) { "std" -> 7_000L; "carry" -> cms; "sleep" -> 180_000L; "saver", "still" -> 120_000L; else -> 60_000L }
         val req = LocationRequest.Builder(if (m == "saver" || m == "still" || m == "sleep") Priority.PRIORITY_BALANCED_POWER_ACCURACY else Priority.PRIORITY_HIGH_ACCURACY, every)
-            .setMinUpdateIntervalMillis(when (m) { "std" -> 5_000L; "carry" -> 10_000L; "sleep" -> 120_000L; "saver", "still" -> 60_000L; else -> 30_000L })
+            .setMinUpdateIntervalMillis(when (m) { "std" -> 5_000L; "carry" -> cms / 2; "sleep" -> 120_000L; "saver", "still" -> 60_000L; else -> 30_000L })
             .setMinUpdateDistanceMeters(when (m) { "std", "carry", "online" -> 0f; "saver" -> 100f; "sleep" -> 150f; else -> 50f })   // online: readings arrive so standing still can be noticed
             .setMaxUpdateDelayMillis(every).build()
         try { fused.requestLocationUpdates(req, cb, Looper.getMainLooper()) } catch (e: SecurityException) { stopSelf() }
@@ -351,7 +356,7 @@ class LocationService : Service() {
     private val beat = object : Runnable {
         override fun run() {
             val l = lastFix
-            val gap = if (mode == "sleep") 230_000L /* update stl1 (owner 23 Dec 2026: "still here"): every ~4 min (was ~10), so ZarRide never counts a still, waiting driver as lost */ else if (mode == "saver" || mode == "still") 115_000L else 55_000L
+            val gap = if (mode == "carry") maxOf(55_000L, Store.carryMs(this@LocationService) - 5_000L) /* update vlt1 */ else if (mode == "sleep") 230_000L /* update stl1 (owner 23 Dec 2026: "still here"): every ~4 min (was ~10), so ZarRide never counts a still, waiting driver as lost */ else if (mode == "saver" || mode == "still") 115_000L else 55_000L
             if (l != null && System.currentTimeMillis() - Store.lastSent(this@LocationService) > gap) send(l, true)
             try { Meter.tick(this@LocationService, if (Store.carrying(this@LocationService)) "carry" else if (Store.awake(this@LocationService)) "on" else "off") } catch (e: Exception) {}
             handler.postDelayed(this, 60_000L)
@@ -370,7 +375,8 @@ class LocationService : Service() {
         }
         // update 817 / bty2 (owner 24 Dec 2026, "go 3 and 4"): carrying – a reading every 20 s is kept and the readings go together once a
         // minute (one radio wake instead of three), now always, not only with Sleep Mode
-        if (!beat && mode == "carry" && now - Store.lastSent(this) < 55_000L) { Trail.add(this, l.latitude, l.longitude, if (l.time > 0) l.time else now); return }
+        if (!beat && mode == "carry" && now - Store.lastSent(this) < maxOf(55_000L, Store.carryMs(this) - 5_000L)) {   // update vlt1: sent together every ~2 minutes when Zarrasha says so
+        Trail.add(this, l.latitude, l.longitude, if (l.time > 0) l.time else now); return }
         sentAt = l
         Store.setLastSent(this, now)
         thread {
