@@ -18,6 +18,7 @@ import 'gmap.dart';
 import 'push.dart';
 import 'ntrip.dart';
 import 'nreq.dart';   // update nrq1: ride requests drawn by the app
+import 'nhome.dart';   // update nhm1: the Home drawn by the app (exact copy of the web Home)
 import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 /// update v222 (owner, 31 Dec 2026: "make 2.2.2"): the menu shows the build too, e.g. "App 2.2.2 (199)", so everyone sees which app a phone has
 const _buildNo = String.fromEnvironment('BUILD_NO');
@@ -128,6 +129,19 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   // update nrq1 (owner, 2 Jan 2027: "Go native request"): a ride request full screen, drawn by the phone; a won ride goes straight to the
   // app's own Proceed to Pick-Up screen (the page's trip layer loads underneath and keeps sending the location, as before)
   bool _rOpen = false;
+  // update nhm1: the Home the page hands over (null = the web Home shows)
+  final ValueNotifier<Map<String, dynamic>?> _nHomeV = ValueNotifier(null);
+  void _nHome(String raw) {
+    try {
+      final j = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      _nHomeV.value = j['show'] == 1 ? j : null;
+    } catch (_) { _nHomeV.value = null; }
+  }
+  void _nHomeTap(String sel, bool keep) {
+    if (!keep) _nHomeV.value = null;   // the web screen the button opens shows at once
+    _toPage('window.zrNHomeTap && zrNHomeTap(${jsonEncode(sel)}, ${keep ? 1 : 0})');
+  }
+
   Future<void> _nReq(String raw) async {
     if (_rOpen || _nOpen || !mounted) return;
     Map<String, dynamic> j; try { j = Map<String, dynamic>.from(jsonDecode(raw) as Map); } catch (_) { return; }
@@ -232,11 +246,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (gmapOn || foodApp) {
       if (gmapOn) web.addJavaScriptChannel('ZRNTrip1', onMessageReceived: (_) {});   // update ntv1: tells the page this app draws trip screens itself
       if (gmapOn) web.addJavaScriptChannel('ZRNReq1', onMessageReceived: (_) {});   // update nrq1: tells the page this app draws ride requests itself
+      if (foodApp) web.addJavaScriptChannel('ZRNHome1', onMessageReceived: (_) {});   // update nhm1: tells the page this app draws the Home itself
       web.addJavaScriptChannel('ZRNative', onMessageReceived: (m) {
         if (foodApp && m.message.startsWith('{"cmd":"f_')) { _foodMsg(m.message); return; }
         if (m.message.startsWith('{"cmd":"npos"')) { _nPos(m.message); return; }   // update ntv1
         if (m.message.startsWith('{"cmd":"ntrip"')) { _nTrip(m.message); return; }   // update ntv1: the trip screens drawn by the phone
         if (m.message.startsWith('{"cmd":"nreq"')) { _nReq(m.message); return; }   // update nrq1: a ride request drawn by the phone
+        if (m.message.startsWith('{"cmd":"nhome"')) { _nHome(m.message); return; }   // update nhm1: the Home drawn by the phone
         if (m.message.startsWith('{"cmd":"nattn"')) { try { _nAttnV.value = Map<String, dynamic>.from(jsonDecode(m.message) as Map); } catch (_) {} return; }   // alert / fake location / safety check
         bridge?.onMessage(m.message);
       });
@@ -508,6 +524,11 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               )
             else
               WebViewWidget(controller: web),
+            if (foodApp)
+              ValueListenableBuilder<Map<String, dynamic>?>(
+                valueListenable: _nHomeV,
+                builder: (_, h, __) => h == null ? const SizedBox.shrink() : Positioned.fill(child: Stack(children: [NHome(spec: h, onTap: _nHomeTap)])),
+              ),
             if (loading) const Center(child: CircularProgressIndicator()),
             if (pilotTag != '')
               Positioned(
