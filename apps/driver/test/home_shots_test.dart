@@ -18,7 +18,8 @@ void main() {
     final r = Platform.environment['FONTS'] ?? 'fonts';
     await font('Roboto', ['$r/Roboto-Regular.ttf', '$r/Roboto-Medium.ttf', '$r/Roboto-SemiBold.ttf', '$r/Roboto-Bold.ttf', '$r/Roboto-ExtraBold.ttf', '$r/Roboto-Black.ttf']);
   });
-  for (final name in ['online', 'offline']) {
+  const num = {'online': '9', 'offline': '10', 'light-online': '11', 'light-offline': '12'};
+  for (final name in num.keys) {
     testWidgets('home $name', (t) async {
       t.view.physicalSize = const Size(1170, 2532); t.view.devicePixelRatio = 3;
       addTearDown(t.view.reset);
@@ -26,7 +27,7 @@ void main() {
       await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Roboto', useMaterial3: true),
         home: Scaffold(backgroundColor: Colors.black, body: Stack(children: [NHome(spec: spec, onTap: (_, __) {})]))));
       await t.pump(const Duration(milliseconds: 100));
-      await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/${name == 'online' ? '9' : '10'}-home-$name.png'));
+      await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/${num[name]}-home-$name.png'));
     });
   }
 }

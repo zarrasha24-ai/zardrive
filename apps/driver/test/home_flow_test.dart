@@ -90,4 +90,11 @@ void main() {
     expect(cssShadows('rgba(67, 160, 71, 0.16) 0px 0px 0px 12px, rgba(0, 0, 0, 0.5) 0px 14px 30px 0px').length, 2);
     expect(cssGradient('linear-gradient(145deg, rgb(76, 175, 80), rgb(46, 125, 50))'), isNotNull);
   });
+  testWidgets('Light Mode: same taps, page colour behind the radar', (t) async {
+    final s = load('light-offline'); final taps = await pumpHome(t, s);
+    expect(s['bg'], isNot('rgba(0, 0, 0, 0)'));
+    await t.tapAt(mid(s, 'go'));
+    await t.tapAt(mid(s, 'btn', text: '5 km'));
+    expect(taps, [['.rdgo', false], ['#mhMap .rdg button[data-rdr="5"]', true]]);
+  });
 }

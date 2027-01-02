@@ -224,7 +224,14 @@ class _RadarPainter extends CustomPainter {
       switch ('${e['t']}') {
         case 'circle':
           final r = _d(e['rr']);
-          if (fill != null && '${e['fill']}' != 'rgb(0, 0, 0)') c.drawCircle(Offset(cx, cy), r, Paint()..color = fill);
+          final g = (e['grad'] as List?)?.whereType<List>().toList();
+          if (g != null && g.length >= 2) {
+            // Light Mode: the radar's soft face (white in the middle to a light tint at the edge)
+            c.drawCircle(Offset(cx, cy), r, Paint()..shader = RadialGradient(colors: g.map((s) => cssColor(s[1], _d(s[2], 1) * op) ?? const Color(0x00000000)).toList(),
+                stops: g.map((s) => _d(s[0])).toList()).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: r)));
+          } else if (fill != null && '${e['fill']}' != 'rgb(0, 0, 0)') {
+            c.drawCircle(Offset(cx, cy), r, Paint()..color = fill);
+          }
           if (stroke != null) {
             final pt = Paint()..color = stroke..style = PaintingStyle.stroke..strokeWidth = sw;
             final da = '${e['da'] ?? ''}'.split(RegExp(r'[ ,]+')).map((x) => double.tryParse(x) ?? 0).where((x) => x > 0).toList();
