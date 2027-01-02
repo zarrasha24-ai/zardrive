@@ -32,7 +32,10 @@ jobs:
         run: |
           cp -n shorebird-beta.yaml shorebird.yaml
           flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib/nreq.dart lib/main.dart 2>&1 | tee /tmp/analyze.txt; test ${PIPESTATUS[0]} -eq 0
           flutter test test/trip_shots_test.dart --update-goldens
+          flutter test test/req_shots_test.dart --update-goldens
+          flutter test test/req_flow_test.dart -r expanded 2>&1 | tee /tmp/driver-req-flow.txt; test ${PIPESTATUS[0]} -eq 0
           flutter test test/trip_flow_test.dart -r expanded 2>&1 | tee /tmp/driver-flow.txt; test ${PIPESTATUS[0]} -eq 0
           flutter test test/trip_stress_test.dart -r expanded 2>&1 | tee /tmp/driver-stress.txt; test ${PIPESTATUS[0]} -eq 0
       - name: Draw the customer ride screens

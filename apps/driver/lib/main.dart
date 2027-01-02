@@ -17,6 +17,7 @@ import 'bio.dart';
 import 'gmap.dart';
 import 'push.dart';
 import 'ntrip.dart';
+import 'nreq.dart';   // update nrq1: ride requests drawn by the app
 import 'package:google_maps_flutter/google_maps_flutter.dart' show LatLng;
 /// update v222 (owner, 31 Dec 2026: "make 2.2.2"): the menu shows the build too, e.g. "App 2.2.2 (199)", so everyone sees which app a phone has
 const _buildNo = String.fromEnvironment('BUILD_NO');
@@ -124,6 +125,26 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       await Navigator.of(context).push(PageRouteBuilder(transitionDuration: Duration.zero, reverseTransitionDuration: Duration.zero, pageBuilder: (_, __, ___) => NTripScreen(start: j, toPage: back, pos: _nPosV, gps: bridge?.gps.stream, attn: _nAttnV, queue: (q) => _toPage('window.zrNTripQ && zrNTripQ(${jsonEncode(q)})'), perf: (k, ms, x) => _toPage('window.zrNTripPerf && zrNTripPerf(${jsonEncode(k)}, $ms, ${jsonEncode(x)})'))));
     } finally { _nOpen = false; if (sent == null) await _toPage("window.zrNTrip && zrNTrip('web', null)"); }
   }
+  // update nrq1 (owner, 2 Jan 2027: "Go native request"): a ride request full screen, drawn by the phone; a won ride goes straight to the
+  // app's own Proceed to Pick-Up screen (the page's trip layer loads underneath and keeps sending the location, as before)
+  bool _rOpen = false;
+  Future<void> _nReq(String raw) async {
+    if (_rOpen || _nOpen || !mounted) return;
+    Map<String, dynamic> j; try { j = Map<String, dynamic>.from(jsonDecode(raw) as Map); } catch (_) { return; }
+    if (j['req'] is! Map) return;
+    if (j['pos'] is Map) _nPos(jsonEncode(j['pos']));
+    _rOpen = true; NReqResult? res;
+    try {
+      res = await Navigator.of(context).push<NReqResult>(PageRouteBuilder(transitionDuration: Duration.zero, reverseTransitionDuration: Duration.zero, pageBuilder: (_, __, ___) => NReqScreen(start: j, pos: _nPosV, perf: (k, ms, x) => _toPage('window.zrNTripPerf && zrNTripPerf(${jsonEncode(k)}, $ms, ${jsonEncode(x)})'))));
+    } finally { _rOpen = false; }
+    final act = res?.act ?? 'close';
+    if (act == 'won' && res?.data is Map && (res!.data as Map)['status'] != null && mounted) {
+      final t = Map<String, dynamic>.from(res.data as Map);
+      _nTrip(jsonEncode({'cmd': 'ntrip', 't0': DateTime.now().millisecondsSinceEpoch, 'base': j['base'], 'fast': j['fast'], 'tok': j['tok'], 'trip': t, 'rate_tags': j['rate_tags'], 'block': j['block'],
+        'nav': {'from': navTo(t['from_lat'], t['from_lng']), 'to': navTo(t['to_lat'], t['to_lng'])}, 'pos': j['pos']}));   // not awaited: it stays open for the whole trip
+    }
+    await _toPage('window.zrNReq && zrNReq(${jsonEncode(act)}, ${jsonEncode({'id': (j['req'] as Map)['id'], ...?(res?.data is Map ? Map<String, dynamic>.from(res!.data as Map) : null)})})');
+  }
   final bio = BioLock(); // fingerprint / face unlock
   late final WebViewController web;
   bool loading = true;
@@ -210,10 +231,12 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     // one channel for the page: food rider commands start with "f_" (session, phone check …); the rest are map commands
     if (gmapOn || foodApp) {
       if (gmapOn) web.addJavaScriptChannel('ZRNTrip1', onMessageReceived: (_) {});   // update ntv1: tells the page this app draws trip screens itself
+      if (gmapOn) web.addJavaScriptChannel('ZRNReq1', onMessageReceived: (_) {});   // update nrq1: tells the page this app draws ride requests itself
       web.addJavaScriptChannel('ZRNative', onMessageReceived: (m) {
         if (foodApp && m.message.startsWith('{"cmd":"f_')) { _foodMsg(m.message); return; }
         if (m.message.startsWith('{"cmd":"npos"')) { _nPos(m.message); return; }   // update ntv1
         if (m.message.startsWith('{"cmd":"ntrip"')) { _nTrip(m.message); return; }   // update ntv1: the trip screens drawn by the phone
+        if (m.message.startsWith('{"cmd":"nreq"')) { _nReq(m.message); return; }   // update nrq1: a ride request drawn by the phone
         if (m.message.startsWith('{"cmd":"nattn"')) { try { _nAttnV.value = Map<String, dynamic>.from(jsonDecode(m.message) as Map); } catch (_) {} return; }   // alert / fake location / safety check
         bridge?.onMessage(m.message);
       });
