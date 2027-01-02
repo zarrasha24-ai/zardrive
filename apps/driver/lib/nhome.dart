@@ -157,6 +157,8 @@ class _NHomeState extends State<NHome> with SingleTickerProviderStateMixin {
       default:
         w = _text(b);
     }
+    // the Online label keeps its natural width (the phone's letters can be a hair wider than the page's)
+    if (k == 'dot') return Positioned(left: r.left, top: r.top, height: r.height, child: w);
     return Positioned(left: r.left, top: r.top, width: r.width, height: r.height, child: w);
   }
 
@@ -245,7 +247,7 @@ class _RadarPainter extends CustomPainter {
           if (stroke != null) c.drawRRect(rr, Paint()..color = stroke..style = PaintingStyle.stroke..strokeWidth = sw);
           break;
         case 'text':
-          final tp = TextPainter(text: TextSpan(text: '${e['s']}', style: TextStyle(color: fill ?? Colors.white, fontSize: _d(e['fs'], 11), fontWeight: cssWeight(e['fw']))), textDirection: TextDirection.ltr)..layout();
+          final tp = TextPainter(text: TextSpan(text: '${e['s']}', style: TextStyle(fontFamily: 'Roboto', color: fill ?? Colors.white, fontSize: _d(e['fs'], 11), fontWeight: cssWeight(e['fw']))), textDirection: TextDirection.ltr)..layout();
           // text-anchor middle, y is the baseline
           tp.paint(c, Offset(_d(e['x']) - tp.width / 2, _d(e['y']) - tp.computeDistanceToActualBaseline(TextBaseline.alphabetic)));
           break;

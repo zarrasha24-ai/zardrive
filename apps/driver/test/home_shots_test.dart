@@ -22,7 +22,7 @@ void main() {
     testWidgets('home $name', (t) async {
       t.view.physicalSize = const Size(1170, 2532); t.view.devicePixelRatio = 3;
       addTearDown(t.view.reset);
-      final spec = Map<String, dynamic>.from(jsonDecode(File('test/fixtures/nhome-$name.json').readAsStringSync()) as Map);
+      final spec = Map<String, dynamic>.from(jsonDecode(File('test/fixtures/nhome-$name.json').readAsStringSync()) as Map)..['mv'] = 0;   // still radar, like the web picture
       await t.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'Roboto', useMaterial3: true),
         home: Scaffold(backgroundColor: Colors.black, body: Stack(children: [NHome(spec: spec, onTap: (_, __) {})]))));
       await t.pump(const Duration(milliseconds: 100));
