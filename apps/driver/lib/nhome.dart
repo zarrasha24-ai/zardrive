@@ -139,7 +139,7 @@ class _NHomeState extends State<NHome> with SingleTickerProviderStateMixin {
         w = _tap(b, Opacity(opacity: _d(b['op'], 1).clamp(0, 1).toDouble(), child: DecoratedBox(decoration: _deco(b), child: Center(child: _text(b, align: TextAlign.center)))), keep: true);
         break;
       case 'go':
-        w = _tap(b, DecoratedBox(decoration: _deco(b).copyWith(shape: BoxShape.circle, borderRadius: null), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        w = _tap(b, DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: cssColor(b['bg']), gradient: cssGradient(b['bgi']), boxShadow: cssShadows(b['sh'])), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Text('${b['s']}', style: TextStyle(color: cssColor(b['fg']), fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: 2, height: 1)),
           const SizedBox(height: 5),
           Text('${b['s2']}', style: TextStyle(color: cssColor(b['fg']), fontSize: 12, fontWeight: FontWeight.w600, height: 1.2)),
